@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safari"
+version = "0.1.0"
+description = "Statement Analytics Framework for Anomaly-driven Risk and Illicit-activity Detection"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+authors = [
+    { name = "SAFARI Project Team" }
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests"
+]
+pythonpath = [
+    "backend"
+]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I"
+]

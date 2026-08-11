@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Local transaction data
+data/raw/*
+data/interim/*
+data/processed/*
+data/synthetic/*
+
+# Preserve data directory structure
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/synthetic/.gitkeep
+
+# Feature store data
+feature_store/*
+!feature_store/.gitkeep
+
+# Model artifacts and checkpoints
+models/registry/*
+models/checkpoints/*
+models/artifacts/*
+
+!models/registry/.gitkeep
+!models/checkpoints/.gitkeep
+!models/artifacts/.gitkeep
+
+# Local service state
+kafka/data/
+kafka/logs/
+database/data/
+database/logs/
+
+# Test artifacts
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
