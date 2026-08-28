@@ -489,8 +489,6 @@ Raw and generated transaction datasets remain outside version control.
 
 17. Current Development Status
 
-Project bootstrap initialized.
-
 Current implementation stage:
 
 1. GitHub repository initialized.
