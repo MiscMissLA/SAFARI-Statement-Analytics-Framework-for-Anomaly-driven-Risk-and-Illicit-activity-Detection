@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SAFARI | Fraud Risk Monitoring</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-mark">S</div>
+
+                <div>
+                    <h1>SAFARI</h1>
+                    <p>Risk Monitoring</p>
+                </div>
+            </div>
+
+
+            <nav>
+                <a class="active">
+                    <span>Overview</span>
+                </a>
+
+                <a>
+                    <span>Live Simulation</span>
+                </a>
+
+                <a>
+                    <span>Model Status</span>
+                </a>
+            </nav>
+
+
+            <div class="system-status">
+
+                <div class="status-dot"></div>
+
+                <div>
+                    <strong>System Online</strong>
+                    <span>Simulation Engine Active</span>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <!-- HEADER -->
+            <header class="topbar">
+
+                <div>
+                    <p class="eyebrow">FRAUD DETECTION PLATFORM</p>
+
+                    <h2>
+                        SAFARI Monitoring Dashboard
+                    </h2>
+
+                    <p class="subtitle">
+                        Simulated transaction monitoring across independent
+                        fraud detection models.
+                    </p>
+                </div>
+
+
+                <div class="header-status">
+
+                    <span class="online-dot"></span>
+
+                    <span>API Connected</span>
+
+                </div>
+
+            </header>
+
+
+            <!-- SIMULATION CONTROL -->
+            <section class="simulation-panel">
+
+                <div>
+
+                    <p class="section-label">
+                        SIMULATION ENGINE
+                    </p>
+
+                    <h3>
+                        Generate Incoming Event
+                    </h3>
+
+                    <p>
+                        Select a random transaction from the available
+                        datasets and route it to one fraud detection model.
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="simulateBtn"
+                    class="simulate-btn"
+                >
+
+                    <span id="buttonText">
+                        SIMULATE EVENT
+                    </span>
+
+                    <span id="buttonLoader" class="loader hidden"></span>
+
+                </button>
+
+            </section>
+
+
+            <!-- CURRENT EVENT -->
+            <section class="section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <p class="section-label">
+                            CURRENT EVENT
+                        </p>
+
+                        <h3>
+                            Detection Result
+                        </h3>
+                    </div>
+
+                    <span
+                        id="eventBadge"
+                        class="badge neutral"
+                    >
+                        WAITING
+                    </span>
+
+                </div>
+
+
+                <div class="result-grid">
+
+
+                    <!-- MODEL -->
+                    <div class="metric-card">
+
+                        <span class="metric-label">
+                            FRAUD TYPE
+                        </span>
+
+                        <strong
+                            id="modelName"
+                            class="metric-value"
+                        >
+                            —
+                        </strong>
+
+                        <span class="metric-description">
+                            Selected by simulation router
+                        </span>
+
+                    </div>
+
+
+                    <!-- PROBABILITY -->
+                    <div class="metric-card probability-card">
+
+                        <span class="metric-label">
+                            RISK PROBABILITY
+                        </span>
+
+                        <strong
+                            id="probability"
+                            class="metric-value"
+                        >
+                            —
+                        </strong>
+
+                        <div class="progress">
+                            <div
+                                id="probabilityBar"
+                                class="progress-bar"
+                                style="width: 0%"
+                            ></div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- PREDICTION -->
+                    <div class="metric-card">
+
+                        <span class="metric-label">
+                            MODEL PREDICTION
+                        </span>
+
+                        <strong
+                            id="prediction"
+                            class="metric-value"
+                        >
+                            —
+                        </strong>
+
+                        <span class="metric-description">
+                            0 = Low Risk · 1 = High Risk
+                        </span>
+
+                    </div>
+
+
+                    <!-- RISK -->
+                    <div
+                        id="riskCard"
+                        class="metric-card risk-card"
+                    >
+
+                        <span class="metric-label">
+                            RISK LEVEL
+                        </span>
+
+                        <strong
+                            id="riskLevel"
+                            class="metric-value"
+                        >
+                            —
+                        </strong>
+
+                        <span
+                            id="riskDescription"
+                            class="metric-description"
+                        >
+                            Awaiting simulation
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RECENT EVENTS -->
+            <section class="section">
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <p class="section-label">
+                            EVENT STREAM
+                        </p>
+
+                        <h3>
+                            Recent Simulations
+                        </h3>
+
+                    </div>
+
+                    <span id="eventCount">
+                        0 events
+                    </span>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>EVENT</th>
+                                <th>FRAUD TYPE</th>
+                                <th>PROBABILITY</th>
+                                <th>PREDICTION</th>
+                                <th>RISK</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="eventTable">
+
+                            <tr id="emptyRow">
+
+                                <td colspan="5">
+                                    No simulated events yet.
+                                    Click "SIMULATE EVENT" to begin.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- MODEL STATUS -->
+            <section class="section">
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <p class="section-label">
+                            MODEL STATUS
+                        </p>
+
+                        <h3>
+                            Detection Models
+                        </h3>
+
+                    </div>
+
+                </div>
+
+
+                <div class="model-grid">
+
+                    <div class="model-status-card">
+
+                        <div class="model-icon">
+                            N
+                        </div>
+
+                        <div>
+
+                            <strong>NPA</strong>
+
+                            <span>
+                                XGBoost · 35 Features
+                            </span>
+
+                        </div>
+
+                        <span class="active-pill">
+                            ACTIVE
+                        </span>
+
+                    </div>
+
+
+                    <div class="model-status-card">
+
+                        <div class="model-icon">
+                            A
+                        </div>
+
+                        <div>
+
+                            <strong>APP</strong>
+
+                            <span>
+                                LightGBM · 39 Features
+                            </span>
+
+                        </div>
+
+                        <span class="active-pill">
+                            ACTIVE
+                        </span>
+
+                    </div>
+
+
+                    <div class="model-status-card">
+
+                        <div class="model-icon">
+                            A
+                        </div>
+
+                        <div>
+
+                            <strong>ATO</strong>
+
+                            <span>
+                                XGBoost · 34 Features
+                            </span>
+
+                        </div>
+
+                        <span class="active-pill">
+                            ACTIVE
+                        </span>
+
+                    </div>
+
+
+                    <div class="model-status-card">
+
+                        <div class="model-icon">
+                            M
+                        </div>
+
+                        <div>
+
+                            <strong>MULE</strong>
+
+                            <span>
+                                Model integration pending
+                            </span>
+
+                        </div>
+
+                        <span class="pending-pill">
+                            PENDING
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
