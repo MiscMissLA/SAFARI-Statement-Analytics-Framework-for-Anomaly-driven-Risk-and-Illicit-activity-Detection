@@ -54,6 +54,7 @@ models/artifacts/*
 !models/artifacts/.gitkeep
 
 # Local service state
+data/safari_stream.db
 kafka/data/
 kafka/logs/
 database/data/
@@ -67,6 +68,7 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
 
 # Jupyter
 .ipynb_checkpoints/

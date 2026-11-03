@@ -1,8 +1,10 @@
 fastapi
-uvicorn
+uvicorn[standard]
 pandas
 numpy
 joblib
 scikit-learn
 xgboost
 lightgbm
+shap
+kafka-python>=2.0.2

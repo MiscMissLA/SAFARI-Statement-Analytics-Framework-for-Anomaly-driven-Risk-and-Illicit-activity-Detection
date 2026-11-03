@@ -90,21 +90,16 @@ print("Feature count verified!")
 # ATO SIMULATION
 # ============================================================
 
-def simulate_ato():
+def score_ato_row(row):
 
     # --------------------------------------------------------
     # Select one random real test transaction
     # --------------------------------------------------------
 
-    random_index = np.random.randint(
-        0,
-        X_test.shape[0]
-    )
-
-    row = X_test[random_index]
+    row = np.asarray(row)
 
     print("\nRandom ATO transaction selected!")
-    print("Random row index:", random_index)
+    print("Model-ready ATO row received for scoring")
 
 
     # --------------------------------------------------------
@@ -157,6 +152,10 @@ def simulate_ato():
         "prediction": prediction,
         "risk_level": risk_level
     }
+
+
+def simulate_ato():
+    return score_ato_row(X_test[np.random.randint(0, X_test.shape[0])])
 
 
 # ============================================================

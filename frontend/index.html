@@ -7,7 +7,7 @@
 
     <title>SAFARI | Fraud Risk Monitoring</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
@@ -101,12 +101,15 @@
                     </h3>
 
                     <p>
-                        Select a random transaction from the available
-                        datasets and route it to one fraud detection model.
+                        Create one test prediction, replay model-ready records, or stream synthetic business events through the routing rules.
                     </p>
 
                 </div>
 
+                <div class="stream-mode-label">
+                    DATASET ROW REPLAY
+                    <span>APP, ATO and NPA model-ready records</span>
+                </div>
 
                 <button
                     id="simulateBtn"
@@ -120,6 +123,8 @@
                     <span id="buttonLoader" class="loader hidden"></span>
 
                 </button>
+
+                <button id="streamBtn" class="simulate-btn">START EVENT STREAM</button>
 
             </section>
 
@@ -156,14 +161,14 @@
                     <div class="metric-card">
 
                         <span class="metric-label">
-                            FRAUD TYPE
+                            EVENT / DETECTOR
                         </span>
 
                         <strong
                             id="modelName"
                             class="metric-value"
                         >
-                            —
+                            &mdash;
                         </strong>
 
                         <span class="metric-description">
@@ -184,7 +189,7 @@
                             id="probability"
                             class="metric-value"
                         >
-                            —
+                            &mdash;
                         </strong>
 
                         <div class="progress">
@@ -202,18 +207,18 @@
                     <div class="metric-card">
 
                         <span class="metric-label">
-                            MODEL PREDICTION
+                            PREDICTED CLASS
                         </span>
 
                         <strong
                             id="prediction"
                             class="metric-value"
                         >
-                            —
+                            &mdash;
                         </strong>
 
                         <span class="metric-description">
-                            0 = Low Risk · 1 = High Risk
+                            Model output; not confirmed fraud
                         </span>
 
                     </div>
@@ -233,7 +238,7 @@
                             id="riskLevel"
                             class="metric-value"
                         >
-                            —
+                            &mdash;
                         </strong>
 
                         <span
@@ -245,6 +250,27 @@
 
                     </div>
 
+                </div>
+
+            </section>
+
+
+            <!-- EXPLANATION -->
+            <section class="section explanation-section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <p class="section-label">MODEL EXPLANATION</p>
+                        <h3>Why this event received its score</h3>
+                    </div>
+
+                    <span id="explanationStatus" class="badge neutral">AWAITING SCORE</span>
+
+                </div>
+
+                <div id="explanationContent" class="explanation-empty">
+                    A SHAP explanation will appear after an APP model prediction.
                 </div>
 
             </section>
@@ -262,7 +288,7 @@
                         </p>
 
                         <h3>
-                            Recent Simulations
+                            Recent Events
                         </h3>
 
                     </div>
@@ -270,6 +296,7 @@
                     <span id="eventCount">
                         0 events
                     </span>
+                    <span id="streamMetrics">Waiting for stream metrics</span>
 
                 </div>
 
@@ -282,11 +309,13 @@
 
                             <tr>
 
-                                <th>EVENT</th>
-                                <th>FRAUD TYPE</th>
-                                <th>PROBABILITY</th>
-                                <th>PREDICTION</th>
-                                <th>RISK</th>
+                                <th>EVENT ID</th>
+                                <th>TIME</th>
+                                <th>BUSINESS EVENT</th>
+                                <th>ENTITY</th>
+                                <th>DETECTOR RESULTS</th>
+                                <th>LATENCY</th>
+                                <th>DATA SOURCE</th>
 
                             </tr>
 
@@ -297,7 +326,7 @@
 
                             <tr id="emptyRow">
 
-                                <td colspan="5">
+                                <td colspan="7">
                                     No simulated events yet.
                                     Click "SIMULATE EVENT" to begin.
                                 </td>
@@ -346,7 +375,7 @@
                             <strong>NPA</strong>
 
                             <span>
-                                XGBoost · 35 Features
+                                XGBoost &middot; 35 Features
                             </span>
 
                         </div>
@@ -369,7 +398,7 @@
                             <strong>APP</strong>
 
                             <span>
-                                LightGBM · 39 Features
+                                LightGBM &middot; 39 Features
                             </span>
 
                         </div>
@@ -392,7 +421,7 @@
                             <strong>ATO</strong>
 
                             <span>
-                                XGBoost · 34 Features
+                                XGBoost &middot; 34 Features
                             </span>
 
                         </div>
@@ -435,8 +464,7 @@
     </div>
 
 
-    <script src="script.js"></script>
+    <script src="script.js?v=5"></script>
 
 </body>
 
-</html>

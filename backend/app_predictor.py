@@ -83,6 +83,13 @@ if not hasattr(model, "feature_name_"):
     )
 
 APP_FEATURES = list(model.feature_name_)
+APP_CATEGORICAL_FEATURES = [
+    name for name in APP_FEATURES if isinstance(df[name].dtype, pd.CategoricalDtype)
+]
+APP_CATEGORICAL_VALUES = list(model.booster_.pandas_categorical or [])
+if len(APP_CATEGORICAL_FEATURES) != len(APP_CATEGORICAL_VALUES):
+    raise ValueError("APP categorical feature metadata does not match the saved model")
+APP_CATEGORY_MAP = dict(zip(APP_CATEGORICAL_FEATURES, APP_CATEGORICAL_VALUES))
 
 print("\nRequired APP features:", len(APP_FEATURES))
 
@@ -116,24 +123,36 @@ print("All required APP features are present!")
 # APP SIMULATION FUNCTION
 # ============================================================
 
-def simulate_app():
+def prepare_app_input(row):
+    """Return the exact one-row DataFrame used by APP inference and SHAP."""
 
     # --------------------------------------------------------
     # 1. Select one random real transaction
     # --------------------------------------------------------
 
-    row = df.sample(
-        n=1
-    ).copy()
+    if isinstance(row, pd.DataFrame):
+        if len(row) != 1:
+            raise ValueError("APP scoring accepts exactly one event row")
+        row = row.iloc[0]
+    if not isinstance(row, pd.Series):
+        row = pd.Series(row)
 
-    print("\nRandom APP transaction selected!")
+    missing = [feature for feature in APP_FEATURES if feature not in row.index]
+    if missing:
+        raise ValueError(f"APP event is missing required features: {missing}")
+    X = pd.DataFrame([{feature: row[feature] for feature in APP_FEATURES}], columns=APP_FEATURES)
+    for feature, categories in APP_CATEGORY_MAP.items():
+        value = X.iloc[0][feature]
+        if pd.isna(value) or value not in categories:
+            raise ValueError(f"Unknown or missing APP category for {feature}: {value!r}")
+        X[feature] = pd.Categorical(X[feature], categories=categories)
+    return X
 
 
-    # --------------------------------------------------------
-    # 2. Select exact model features
-    # --------------------------------------------------------
-
-    X = row[APP_FEATURES].copy()
+def score_app_input(X):
+    """Score an already prepared APP DataFrame without altering its dtypes."""
+    if list(X.columns) != APP_FEATURES:
+        raise ValueError("APP input columns do not match the saved model feature order")
 
     print(
         "Model input shape:",
@@ -177,14 +196,20 @@ def simulate_app():
 
     return {
         "model": "APP",
-        "probability": round(
-            probability,
-            4
-        ),
+        "probability": probability,
         "threshold": threshold,
         "prediction": prediction,
         "risk_level": risk_level
     }
+
+
+def score_app_row(row):
+    print("\nAPP event received for scoring")
+    return score_app_input(prepare_app_input(row))
+
+
+def simulate_app():
+    return score_app_row(df.sample(n=1))
 
 
 # ============================================================

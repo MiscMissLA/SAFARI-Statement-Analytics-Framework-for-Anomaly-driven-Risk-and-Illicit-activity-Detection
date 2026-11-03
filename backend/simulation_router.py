@@ -1,25 +1,27 @@
-import random
+from itertools import cycle
 
-from backend.npa_predictor import simulate_npa
-from backend.app_predictor import simulate_app
-from backend.ato_predictor import simulate_ato
+from backend.event_schema import validate_event
+from backend.kafka_stream import generate_replay_event
+from backend.orchestrator import process_event
+
+
+_models = cycle([
+    "NPA",
+    "APP",
+    "ATO",
+])
 
 
 def simulate_event():
+    """Score one replay event through the same path as the live stream.
 
-    # Randomly select one available fraud model
-    models = [
-        ("NPA", simulate_npa),
-        ("APP", simulate_app),
-        ("ATO", simulate_ato)
-    ]
-
-    model_name, predictor = random.choice(models)
-
-    # Run ONLY the selected model
-    result = predictor()
-
-    # Add simulation information
-    result["event_type"] = model_name
-
+    This deliberately does not publish to Kafka or persist to SQLite: it is a
+    manual preview. It does use validation, preprocessing, prediction, and
+    SHAP, so the dashboard cannot show a misleading explanation-less result.
+    """
+    detector = next(_models)
+    event = validate_event(generate_replay_event(detector))
+    result = process_event(event)
+    result["event_status"] = "success"
+    result["simulation_mode"] = "one_off_pipeline_test"
     return result
