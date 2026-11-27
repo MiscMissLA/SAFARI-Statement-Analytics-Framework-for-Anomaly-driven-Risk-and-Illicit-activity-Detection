@@ -2996,5 +2996,7 @@
       "feedback_training_eligible": false,
       "fl_consumption_status": "NOT_APPLICABLE"
     }
-  ]
+  ],
+  "deployed_app_model": "APP_FL_HYBRID_R5_v1",
+  "deployed_npa_model": "NPA_REF_LGBM_50_R5"
 }

@@ -118,10 +118,18 @@ class TestSafariUnifiedFLGovernance(unittest.TestCase):
         gov = gov_resp.json()
         self.assertFalse(gov["auto_promotion_enabled"])
         self.assertFalse(gov["bypass_promote_button_allowed"])
+        self.assertEqual(gov["deployed_inference_version"], "APP_FL_HYBRID_R5_v1")
+        self.assertEqual(gov["deployed_npa_inference_version"], "NPA_REF_LGBM_50_R5")
+        self.assertEqual(gov["hybrid_governed_decision"], "DEPLOYED")
         self.assertTrue(gov["npa_governance"]["authorized"])
+        self.assertEqual(gov["npa_governance"]["npa_governed_decision"], "DEPLOYED")
+        self.assertEqual(gov["npa_governance"]["deployed_inference_version"], "NPA_REF_LGBM_50_R5")
         self.assertEqual(len(gov["four_stage_separation"]), 4)
         self.assertEqual(len(gov["npa_governance"]["npa_four_stage_separation"]), 4)
         self.assertTrue(gov["npa_governance"]["npa_evaluation_summary"]["available"])
+        self.assertEqual(fl["deployed_inference_version"], "APP_FL_HYBRID_R5_v1")
+        self.assertEqual(fl["deployed_npa_inference_version"], "NPA_REF_LGBM_50_R5")
+        self.assertTrue(fl["original_app_lineage"]["hybrid_experiment_candidate"]["is_deployed"])
 
 
 if __name__ == "__main__":

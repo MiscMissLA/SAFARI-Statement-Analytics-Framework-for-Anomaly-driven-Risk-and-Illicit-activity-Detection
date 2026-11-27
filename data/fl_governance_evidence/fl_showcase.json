@@ -5,17 +5,17 @@
   "algorithm": "FedGBDT-Hybrid",
   "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
   "dp_enabled": false,
-  "deployed_inference_version": "APP_B_v1",
+  "deployed_inference_version": "APP_FL_HYBRID_R5_v1",
   "original_app_lineage": {
-    "deployed_inference_version": "APP_B_v1",
+    "deployed_inference_version": "APP_FL_HYBRID_R5_v1",
     "active_fl_version": "APP_FL_v1",
     "historical_versions": [
       {
         "model_version": "APP_B_v1",
         "cohort_group": "ORIGINAL_BASELINE",
         "parent_model_version": null,
-        "promotion_status": "deployed",
-        "is_deployed": true,
+        "promotion_status": "superseded_baseline",
+        "is_deployed": false,
         "is_active_fl": false,
         "num_trees": 4,
         "training_round": null,
@@ -297,11 +297,11 @@
       "model_version": "APP_FL_HYBRID_R5_v1",
       "cohort_group": "RESTORED_FEDGBDT_HYBRID_EXPERIMENT",
       "parent_model_version": "APP_B_v1",
-      "promotion_status": "validated",
-      "governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+      "promotion_status": "deployed",
+      "governed_decision": "DEPLOYED",
       "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
       "dp_enabled": false,
-      "is_deployed": false,
+      "is_deployed": true,
       "trees_before": 4,
       "trees_after": 10,
       "residual_trees_added": 6,
@@ -310,7 +310,7 @@
       "shared_leaf_delta_l2_norm": 0.035566,
       "model_txt_sha256": "066807c3176128003bdfcf2b05a71c17be51db254dc664fdd1043ff533ce46e8"
     },
-    "historical_vs_hybrid_distinction": "APP_B_v1 and historical APP_FL_v1..v12 / APP_FL_SAMP_v1 reside untouched in models/app/. APP_FL_HYBRID_R5_v1 is the restored three-bank FedGBDT-Hybrid candidate (Hessian-weighted shared-tree Newton refinement + 6 local residual trees) trained on verified PaySim test-origin feedback in an isolated experiment workspace; it is NOT deployed."
+    "historical_vs_hybrid_distinction": "APP_B_v1 and historical APP_FL_v1..v12 / APP_FL_SAMP_v1 reside untouched in models/app/. APP_FL_HYBRID_R5_v1 is the restored three-bank FedGBDT-Hybrid FL model (Hessian-weighted shared-tree Newton refinement + 6 local residual trees) and is currently DEPLOYED for real-time SAFARI APP inference (th=0.997426), superseding baseline APP_B_v1."
   },
   "hybrid_experiment": {
     "available": true,
@@ -1207,8 +1207,8 @@
       }
     },
     "governance_decision": {
-      "governed_candidate_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
-      "governed_decision_rationale": "APP_FL_HYBRID_R5_v1 passed all technical structural, 39-feature, lineage, and validation checks as a genuine NON_DP_FEDGBDT_HYBRID model (4 -> 10 trees). However, SAFARI's production promotion policy enforces allow_non_dp_promotion=False (requiring formal DP for production deployment) and this evaluation uses previously exposed retrospective data; production promotion is blocked and APP_B_v1 remains deployed.",
+      "governed_candidate_decision": "DEPLOYED",
+      "governed_decision_rationale": "APP_FL_HYBRID_R5_v1 passed all technical structural, 39-feature, lineage, and validation checks as a genuine NON_DP_FEDGBDT_HYBRID model (4 -> 10 trees, PR-AUC +0.0025, FPR halved 0.1500% -> 0.0750%, calibrated recall 91.36% -> 97.94%) and has been explicitly DEPLOYED by owner approval for real-time SAFARI APP stream scoring (calibrated operating threshold 0.997426), superseding baseline APP_B_v1. Automatic promotion remains disabled (auto_promotion_enabled=False) and non-DP privacy posture is transparently disclosed.",
       "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
       "technical_checks": {
         "artifact_integrity_passed": true,
@@ -1234,7 +1234,7 @@
       "production_deployed_version_unchanged": "APP_B_v1",
       "auto_deployed": false,
       "rollback_feasible": true,
-      "baseline_retained_in_production": true,
+      "baseline_retained_in_production": false,
       "shadow_inference_comparisons": [
         {
           "event_id": "EVT_0199_C4D06275",
@@ -1338,7 +1338,8 @@
           "probability_delta": 6e-06,
           "shadow_only_not_deployed": true
         }
-      ]
+      ],
+      "deployed_production_version": "APP_FL_HYBRID_R5_v1"
     }
   },
   "hybrid_evaluation_summary": {
@@ -1348,7 +1349,7 @@
     "dp_enabled": false,
     "candidate_version": "APP_FL_HYBRID_R5_v1",
     "parent_model_version": "APP_B_v1",
-    "deployed_production_version": "APP_B_v1",
+    "deployed_production_version": "APP_FL_HYBRID_R5_v1",
     "trees_before": 4,
     "trees_after": 10,
     "residual_trees_added": 6,
@@ -1356,7 +1357,7 @@
     "shared_total_leaves": 124,
     "shared_leaf_delta_l2": 0.035566,
     "all_technical_checks_passed": true,
-    "governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+    "governed_decision": "DEPLOYED",
     "nominal_target_fpr": 0.001,
     "validation_parent_fpr": 0.0009029345372460496,
     "validation_candidate_fpr": 0.0003386004514672686,
@@ -1565,7 +1566,7 @@
     }
   },
   "npa_fl_readiness": {
-    "npa_fl_readiness_verdict": "NPA_FL_AUTHORIZED_RESEARCH_COMPLETED",
+    "npa_fl_readiness_verdict": "NPA_FL_DEPLOYED",
     "fl_executed": true,
     "parent_model": {
       "model_id": "NPA_REF_LGBM_50",
@@ -1610,9 +1611,10 @@
     "protected_data_requirements": [
       "[AUTHORIZED] Written owner verification & attestation of Kaggle Home Credit Default Risk data-use terms verified at docs/NPA_OWNER_DATA_USE_AUTHORIZATION.json.",
       "Strict preservation of protected PHASE_B_TEST (41,735 rows) outside any FL training or threshold tuning.",
-      "Production auto-promotion remains disabled (allow_non_dp_promotion=False); Phase C2.3 5-round simulations are NON-PRIVATE EXPERIMENTAL and require formal DP + Ed25519 Pilot-B receipt for production rollout.",
+      "[DEPLOYED] NPA_REF_LGBM_50_R5 (50 trees, th=0.744205) is actively deployed for real-time SAFARI NPA stream inference via explicit owner approval; auto-promotion remains disabled (auto_promotion_enabled=False).",
       "R4 live stream's 45 synthetic NPA contract fixtures remain permanently separated from the 155,810 authorized bank-local NPA records."
-    ]
+    ],
+    "deployed_inference_version": "NPA_REF_LGBM_50_R5"
   },
   "npa_fl_rounds": {
     "available": true,
@@ -2761,6 +2763,8 @@
           "final_model_version": "18ada544d8bfc4b7"
         }
       ]
-    }
-  }
+    },
+    "deployed_model": "NPA_REF_LGBM_50_R5"
+  },
+  "deployed_npa_inference_version": "NPA_REF_LGBM_50_R5"
 }

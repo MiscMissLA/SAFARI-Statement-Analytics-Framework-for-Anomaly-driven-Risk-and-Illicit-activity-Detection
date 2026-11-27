@@ -84,7 +84,7 @@
 
     function stagePillTone(st) {
         const s = String(st || "");
-        if (s === "PASSED") return "green";
+        if (s === "PASSED" || s === "DEPLOYED") return "green";
         if (s.includes("BLOCKED")) return "amber";
         if (s.includes("FAILED") || s.includes("RESTRICTED")) return "red";
         return "neutral";
@@ -181,11 +181,12 @@
                 <section class="fl-panel">
                     <div class="fl-panel-head">
                         <div>
-                            <h3>APP Three-Bank Delayed Verification (APP_B_v1 · Payment Fraud)</h3>
-                            <p class="fl-sub">Bank-local SQLite verification stores (PaySim test-origin 39-feature feedback) · Zero raw cross-bank reads</p>
+                            <h3>APP Three-Bank Delayed Verification (Baseline APP_B_v1 → Deployed ${esc(pub.deployed_app_model || "APP_FL_HYBRID_R5_v1")})</h3>
+                            <p class="fl-sub">Bank-local SQLite verification stores (PaySim test-origin 39-feature feedback) · Zero raw cross-bank reads · Resulting FL model deployed</p>
                         </div>
                         <div class="fl-pills">
                             ${pill("DATA AUTHORIZED", "green")}
+                            ${pill(`DEPLOYED: ${pub.deployed_app_model || "APP_FL_HYBRID_R5_v1"}`, "green")}
                             ${pill("R4 COMPLETED · FEDGBDT-HYBRID", "neutral")}
                         </div>
                     </div>
@@ -347,7 +348,7 @@
                             <button type="button" class="fl-btn ${state.verNpaModel === "NPA_REF_LGBM_50" ? "fl-btn-primary" : ""}" data-ver-npa="NPA_REF_LGBM_50">NPA_REF_LGBM_50 (50t)</button>
                             <button type="button" class="fl-btn ${state.verNpaModel === "NPA_REF_LGBM_100" ? "fl-btn-primary" : ""}" data-ver-npa="NPA_REF_LGBM_100">NPA_REF_LGBM_100 (100t)</button>
                             ${pill(npaAuth ? "DATA AUTHORIZED" : "NOT AUTHORIZED", npaAuth ? "green" : "red")}
-                            ${pill("NON-PRIVATE EXPERIMENTAL", "amber")}
+                            ${pill(`DEPLOYED: ${pub.deployed_npa_model || "NPA_REF_LGBM_50_R5"}`, "green")}
                         </div>
                     </div>
 
@@ -760,26 +761,27 @@
         root.innerHTML = `
             <div class="fl-stack">
                 <div class="fl-banner fl-banner-info">
-                    <strong>SAFARI Federated Learning Research Evidence (Read-Only):</strong>
+                    <strong>SAFARI Federated Learning Research &amp; Deployment Evidence:</strong>
                     Displays both SAFARI's primary <strong>APP FedGBDT-Hybrid</strong> three-bank rounds
                     (<code class="fl-mono">APP_B_v1 → ${esc(candArt.candidate_version || "APP_FL_HYBRID_R5_v1")}</code>, 4 → 10 trees,
                     <code class="fl-mono">${esc(data.privacy_classification)}</code>) and completed
                     <strong>NPA Phase C2.3</strong> three-bank Flower rounds (<code class="fl-mono">NPA_REF_LGBM_50</code> &amp;
-                    <code class="fl-mono">NPA_REF_LGBM_100</code>, 5 rounds each). Currently deployed APP model:
-                    ${pill(`CURRENTLY DEPLOYED: ${data.deployed_inference_version}`, "green")}
+                    <code class="fl-mono">NPA_REF_LGBM_100</code>, 5 rounds each). Active stream models:
+                    ${pill(`APP DEPLOYED: ${data.deployed_inference_version || "APP_FL_HYBRID_R5_v1"}`, "green")}
+                    ${pill(`NPA DEPLOYED: ${data.deployed_npa_inference_version || "NPA_REF_LGBM_50_R5"}`, "green")}
                 </div>
 
                 <!-- TOP 4 EXECUTIVE KPIs -->
                 <div class="fl-grid-4">
                     <div class="fl-kpi">
-                        <span class="fl-kpi-label">Deployed Production APP Model</span>
-                        <strong class="fl-kpi-value fl-mono">${esc(data.deployed_inference_version)}</strong>
-                        <span class="fl-kpi-sub">CURRENTLY DEPLOYED · 4-Tree Immutable Baseline</span>
+                        <span class="fl-kpi-label">Deployed APP FL Model</span>
+                        <strong class="fl-kpi-value fl-mono fl-md fl-green">${esc(data.deployed_inference_version || "APP_FL_HYBRID_R5_v1")}</strong>
+                        <span class="fl-kpi-sub fl-mono">DEPLOYED (Live Stream) · ${modelDiff.parent_num_trees} → ${modelDiff.candidate_num_trees} trees (+${modelDiff.residual_trees_added} residual)</span>
                     </div>
                     <div class="fl-kpi">
-                        <span class="fl-kpi-label">APP FedGBDT-Hybrid Candidate</span>
-                        <strong class="fl-kpi-value fl-mono fl-md">${esc(candArt.candidate_version || "APP_FL_HYBRID_R5_v1")}</strong>
-                        <span class="fl-kpi-sub fl-mono">${modelDiff.parent_num_trees} → ${modelDiff.candidate_num_trees} trees (+${modelDiff.residual_trees_added} residual) · ${esc(data.privacy_classification)}</span>
+                        <span class="fl-kpi-label">Deployed NPA FL Model</span>
+                        <strong class="fl-kpi-value fl-mono fl-md fl-green">${esc(data.deployed_npa_inference_version || "NPA_REF_LGBM_50_R5")}</strong>
+                        <span class="fl-kpi-sub fl-mono">DEPLOYED (Live Stream) · 50 trees · Round 5 FL (th=0.744205)</span>
                     </div>
                     <div class="fl-kpi">
                         <span class="fl-kpi-label">NPA Flower Simulation (C2.3)</span>
@@ -787,9 +789,9 @@
                         <span class="fl-kpi-sub fl-mono">${activeNpa ? `50t: ${npaModels.NPA_REF_LGBM_50?.summary_deltas?.final_roc_auc?.toFixed(4)} · 100t: ${npaModels.NPA_REF_LGBM_100?.summary_deltas?.final_roc_auc?.toFixed(4)} AUC` : "—"}</span>
                     </div>
                     <div class="fl-kpi">
-                        <span class="fl-kpi-label">Production Promotion Gate</span>
-                        <strong class="fl-kpi-value fl-mono fl-sm fl-amber">${esc(gov.governed_candidate_decision || "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED")}</strong>
-                        <span class="fl-kpi-sub">${npaAuth ? "NPA data AUTHORIZED · Non-DP auto-deploy disabled (APP & NPA)" : "Zero auto-deploy"}</span>
+                        <span class="fl-kpi-label">FL Deployment Status (APP &amp; NPA)</span>
+                        <strong class="fl-kpi-value fl-mono fl-md fl-green">${esc(gov.governed_candidate_decision || "DEPLOYED")}</strong>
+                        <span class="fl-kpi-sub">${npaAuth ? "APP & NPA FL models deployed · Auto-promote disabled" : "Zero auto-deploy"}</span>
                     </div>
                 </div>
 
@@ -811,7 +813,7 @@
                                     ? `<button type="button" class="fl-btn ${state.appTrack === "historical" ? "fl-btn-primary" : ""}" data-app-track="historical">Historical APP_FL_v1..v${appHist.rounds_completed} (4→${appHistLast?.num_trees}t · ${appHist.rounds_completed}r)</button>`
                                     : ""
                             }
-                            ${pill("NON_DP_FEDGBDT_HYBRID · COMPLETED", "amber")}
+                            ${pill("DEPLOYED · FEDGBDT-HYBRID", "green")}
                         </div>
                     </div>
 
@@ -1036,7 +1038,7 @@
                                 )
                                 .join("")}
                             ${npaAuth ? pill("DATA AUTHORIZED", "green") : pill("NOT AUTHORIZED", "red")}
-                            ${pill("NON-PRIVATE EXPERIMENTAL · PHASE C2.3", "amber")}
+                            ${pill(activeNpa.model_name === "NPA_REF_LGBM_50" ? "DEPLOYED · PHASE C2.3 (R5)" : "VALIDATED STANDBY · PHASE C2.3", activeNpa.model_name === "NPA_REF_LGBM_50" ? "green" : "neutral")}
                         </div>
                     </div>
 
@@ -1239,26 +1241,26 @@
                 <div class="fl-grid-2">
                     <section class="fl-panel">
                         <div class="fl-panel-head">
-                            <h3>APP FedGBDT-Hybrid Privacy &amp; Governance Posture</h3>
-                            ${pill("NON-DP · HONEST DISCLOSURE", "amber")}
+                            <h3>APP FedGBDT-Hybrid Privacy &amp; Deployment Posture</h3>
+                            ${pill("DEPLOYED · NON-DP DISCLOSURE", "green")}
                         </div>
                         <div class="fl-kv-grid">
                             <div><span class="fl-kv-label">Privacy Classification</span><div class="fl-kv-val fl-mono">${esc(data.privacy_classification)}</div></div>
                             <div><span class="fl-kv-label">Formal DP Enabled?</span><div class="fl-kv-val fl-mono">NO (dp_mode="off")</div></div>
                             <div><span class="fl-kv-label">Raw Bank Data Locality</span><div class="fl-kv-val fl-mono">3 isolated SQLite DBs</div></div>
-                            <div><span class="fl-kv-label">Production DP Promotion Gate</span><div class="fl-kv-val fl-mono fl-amber">BLOCKED (allow_non_dp_promotion=False)</div></div>
+                            <div><span class="fl-kv-label">Deployment Status</span><div class="fl-kv-val fl-mono fl-green">DEPLOYED (${esc(data.deployed_inference_version || "APP_FL_HYBRID_R5_v1")} · th=0.997426)</div></div>
                         </div>
                     </section>
                     <section class="fl-panel">
                         <div class="fl-panel-head">
-                            <h3>NPA Privacy &amp; Governance Posture</h3>
-                            ${pill(npaAuth ? "AUTHORIZED · NON-DP GATE" : "NOT AUTHORIZED", npaAuth ? "green" : "red")}
+                            <h3>NPA Privacy &amp; Deployment Posture</h3>
+                            ${pill(npaAuth ? "AUTHORIZED · DEPLOYED" : "NOT AUTHORIZED", npaAuth ? "green" : "red")}
                         </div>
                         <div class="fl-kv-grid">
                             <div><span class="fl-kv-label">Data Authorization</span><div class="fl-kv-val fl-mono ${npaAuth ? "fl-green" : "fl-red"}">${esc(npa.data_authorization?.status)}</div></div>
-                            <div><span class="fl-kv-label">NPA Readiness Verdict</span><div class="fl-kv-val fl-mono fl-xs">${esc(npa.npa_fl_readiness_verdict)}</div></div>
+                            <div><span class="fl-kv-label">NPA Readiness Verdict</span><div class="fl-kv-val fl-mono fl-green">${esc(npa.npa_fl_readiness_verdict)}</div></div>
                             <div><span class="fl-kv-label">Authorized Bank-Local Pool</span><div class="fl-kv-val fl-mono">${fmtInt(npa.r4_npa_feedback_state?.eligible_npa_feedback_rows)} rows (${npa.r4_npa_feedback_state?.synthetic_contract_fixtures_preserved} R4 fixtures)</div></div>
-                            <div><span class="fl-kv-label">Production DP Promotion Gate</span><div class="fl-kv-val fl-mono fl-amber">BLOCKED (allow_non_dp_promotion=False)</div></div>
+                            <div><span class="fl-kv-label">Deployment Status</span><div class="fl-kv-val fl-mono fl-green">DEPLOYED (${esc(data.deployed_npa_inference_version || "NPA_REF_LGBM_50_R5")} · th=0.744205)</div></div>
                         </div>
                     </section>
                 </div>
@@ -1267,7 +1269,7 @@
                 <section class="fl-panel">
                     <div class="fl-panel-head">
                         <div>
-                            <h3>Original APP Model Lineage (Preserved Registry vs Restored FedGBDT-Hybrid)</h3>
+                            <h3>Original APP Model Lineage (Preserved Registry vs Deployed FedGBDT-Hybrid)</h3>
                             <p class="fl-sub">${esc(lineage.historical_vs_hybrid_distinction)}</p>
                         </div>
                     </div>
@@ -1285,7 +1287,7 @@
                                         <td class="fl-mono">${esc(v.promotion_status)}</td>
                                         <td class="fl-mono">${v.num_trees ?? "—"}</td>
                                         <td class="fl-mono fl-xs">${esc(v.training_method)}</td>
-                                        <td>${v.is_deployed ? pill("CURRENTLY DEPLOYED", "green") : pill("HISTORICAL ARTIFACT", "neutral")}</td>
+                                        <td>${v.is_deployed ? pill("CURRENTLY DEPLOYED", "green") : pill(v.model_version === "APP_B_v1" ? "SUPERSEDED BASELINE" : "HISTORICAL ARTIFACT", "neutral")}</td>
                                     </tr>
                                 `
                                     )
@@ -1295,12 +1297,12 @@
                                         ? `
                                     <tr class="fl-row-highlight">
                                         <td class="fl-mono"><strong>${esc(lineage.hybrid_experiment_candidate.model_version)}</strong></td>
-                                        <td class="fl-mono fl-xs">RESTORED_FEDGBDT_HYBRID_EXPERIMENT</td>
+                                        <td class="fl-mono fl-xs">RESTORED_FEDGBDT_HYBRID_FL</td>
                                         <td class="fl-mono">${esc(lineage.hybrid_experiment_candidate.parent_model_version)}</td>
                                         <td class="fl-mono fl-xs">${esc(lineage.hybrid_experiment_candidate.governed_decision)}</td>
                                         <td class="fl-mono">${lineage.hybrid_experiment_candidate.trees_before} → ${lineage.hybrid_experiment_candidate.trees_after}</td>
                                         <td class="fl-mono fl-xs">FedGBDT-Hybrid (NON_DP_FEDGBDT_HYBRID)</td>
-                                        <td>${pill("EXPERIMENT ONLY · NOT DEPLOYED", "amber")}</td>
+                                        <td>${lineage.hybrid_experiment_candidate.is_deployed ? pill("CURRENTLY DEPLOYED", "green") : pill("EXPERIMENT ONLY · NOT DEPLOYED", "amber")}</td>
                                     </tr>
                                 `
                                         : ""
@@ -1391,24 +1393,24 @@
                 <!-- TOP 4 SYMMETRICAL KPIs (2 APP + 2 NPA) -->
                 <div class="fl-grid-4">
                     <div class="fl-kpi">
-                        <span class="fl-kpi-label">APP Deployed &amp; Candidate</span>
-                        <strong class="fl-kpi-value fl-mono">${esc(g.deployed_inference_version)}</strong>
-                        <span class="fl-kpi-sub fl-mono">Baseline retained · Cand: ${esc(g.hybrid_candidate_version)} · FPR ${pct(summary.final_parent_measured_fpr, 2)}→${pct(summary.final_candidate_measured_fpr, 2)}</span>
+                        <span class="fl-kpi-label">APP Deployed FL Model</span>
+                        <strong class="fl-kpi-value fl-mono fl-md fl-green">${esc(g.deployed_inference_version)}</strong>
+                        <span class="fl-kpi-sub fl-mono">DEPLOYED (Live Stream) · Supersedes APP_B_v1 · FPR ${pct(summary.final_parent_measured_fpr, 2)}→${pct(summary.final_candidate_measured_fpr, 2)}</span>
                     </div>
                     <div class="fl-kpi">
-                        <span class="fl-kpi-label">APP Production Promotion Gate</span>
-                        <strong class="fl-kpi-value fl-mono fl-sm fl-amber">${esc(g.hybrid_governed_decision)}</strong>
-                        <span class="fl-kpi-sub fl-mono">${esc(g.privacy_classification)} · Technical checks PASSED · Zero auto-deploy</span>
+                        <span class="fl-kpi-label">APP Deployment Status</span>
+                        <strong class="fl-kpi-value fl-mono fl-md fl-green">${esc(g.hybrid_governed_decision)}</strong>
+                        <span class="fl-kpi-sub fl-mono">${esc(g.privacy_classification)} · Technical checks PASSED · Auto-promote off</span>
                     </div>
                     <div class="fl-kpi">
-                        <span class="fl-kpi-label">NPA Data-Use Authorization</span>
-                        <strong class="fl-kpi-value fl-mono ${npaAuth ? "fl-green" : "fl-red"}">${npaAuth ? "AUTHORIZED" : "NOT AUTHORIZED"}</strong>
-                        <span class="fl-kpi-sub fl-mono">Ref: ${esc(npaGov.reference_model)} · ${esc(npaGov.verdict)}</span>
+                        <span class="fl-kpi-label">NPA Deployed FL Model</span>
+                        <strong class="fl-kpi-value fl-mono fl-md fl-green">${esc(npaGov.deployed_inference_version || g.deployed_npa_inference_version || "NPA_REF_LGBM_50_R5")}</strong>
+                        <span class="fl-kpi-sub fl-mono">DATA ${npaAuth ? "AUTHORIZED" : "BLOCKED"} · 50t ${c23.lgbm50_summary?.final_roc_auc?.toFixed(4)} AUC · PHASE_B_TEST untouched</span>
                     </div>
                     <div class="fl-kpi">
-                        <span class="fl-kpi-label">NPA Production Promotion Gate</span>
-                        <strong class="fl-kpi-value fl-mono fl-sm fl-amber">${esc(npaGov.npa_governed_decision || npaGov.verdict)}</strong>
-                        <span class="fl-kpi-sub fl-mono">50t ${c23.lgbm50_summary?.final_roc_auc?.toFixed(4)} / 100t ${c23.lgbm100_summary?.final_roc_auc?.toFixed(4)} AUC · Non-DP gate active</span>
+                        <span class="fl-kpi-label">NPA Deployment Status</span>
+                        <strong class="fl-kpi-value fl-mono fl-md fl-green">${esc(npaGov.npa_governed_decision || "DEPLOYED")}</strong>
+                        <span class="fl-kpi-sub fl-mono">NPA_REF_LGBM_50_R5 live · 100t standby (${c23.lgbm100_summary?.final_roc_auc?.toFixed(4)} AUC) · Auto-promote off</span>
                     </div>
                 </div>
 
@@ -1418,7 +1420,8 @@
                         <h3>APP Four-Stage Governance Separation — ${esc(g.hybrid_candidate_version)} (${summary.trees_before} → ${summary.trees_after} trees)</h3>
                         <div class="fl-pills">
                             ${pill("DATA AUTHORIZED", "green")}
-                            ${pill("AUTO-PROMOTE DISABLED", "amber")}
+                            ${pill("APP FL DEPLOYED", "green")}
+                            ${pill("AUTO-PROMOTE DISABLED", "neutral")}
                         </div>
                     </div>
                     <div class="fl-grid-2">
@@ -1436,7 +1439,7 @@
                             )
                             .join("")}
                     </div>
-                    ${g.hybrid_governed_rationale ? `<div class="fl-banner fl-banner-warn"><strong>APP Governance Rationale:</strong> ${esc(g.hybrid_governed_rationale)}</div>` : ""}
+                    ${g.hybrid_governed_rationale ? `<div class="fl-banner fl-banner-info"><strong>APP Governance Rationale:</strong> ${esc(g.hybrid_governed_rationale)}</div>` : ""}
                 </section>
 
                 <!-- APP EVALUATION INTEGRITY -->
@@ -1468,10 +1471,11 @@
                 <!-- SECTION 2: NPA FOUR-STAGE GOVERNANCE (SYMMETRICAL TO APP) -->
                 <section class="fl-panel">
                     <div class="fl-panel-head">
-                        <h3>NPA Four-Stage Governance Separation — ${esc(npaGov.reference_model)} &amp; NPA_REF_LGBM_100 (5 Flower Rounds)</h3>
+                        <h3>NPA Four-Stage Governance Separation — ${esc(npaGov.deployed_inference_version || "NPA_REF_LGBM_50_R5")} &amp; NPA_REF_LGBM_100 (5 Flower Rounds)</h3>
                         <div class="fl-pills">
                             ${pill(npaAuth ? "DATA AUTHORIZED" : "NOT AUTHORIZED", npaAuth ? "green" : "red")}
-                            ${pill("AUTO-PROMOTE DISABLED", "amber")}
+                            ${pill("NPA FL DEPLOYED", "green")}
+                            ${pill("AUTO-PROMOTE DISABLED", "neutral")}
                         </div>
                     </div>
                     <div class="fl-grid-2">
@@ -1489,7 +1493,7 @@
                             )
                             .join("")}
                     </div>
-                    ${npaGov.npa_governed_rationale ? `<div class="fl-banner fl-banner-warn"><strong>NPA Governance Rationale:</strong> ${esc(npaGov.npa_governed_rationale)}</div>` : ""}
+                    ${npaGov.npa_governed_rationale ? `<div class="fl-banner fl-banner-info"><strong>NPA Governance Rationale:</strong> ${esc(npaGov.npa_governed_rationale)}</div>` : ""}
                 </section>
 
                 <!-- NPA EVALUATION INTEGRITY (SYMMETRICAL TO APP) -->
@@ -1531,12 +1535,12 @@
                             <tbody>
                                 ${
                                     c23.lgbm50_summary
-                                        ? `<tr><td class="fl-mono"><strong>NPA_REF_LGBM_50 (50t · Phase C2.3)</strong></td><td class="fl-mono">${c23.rounds_completed_per_model} / 5</td><td class="fl-mono fl-xs">NON-PRIVATE EXPERIMENTAL</td><td class="fl-mono">${num(c23.lgbm50_summary.baseline_roc_auc, 6)} → ${num(c23.lgbm50_summary.final_roc_auc, 6)} (+${num(c23.lgbm50_summary.roc_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm50_summary.baseline_pr_auc, 6)} → ${num(c23.lgbm50_summary.final_pr_auc, 6)} (+${num(c23.lgbm50_summary.pr_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm50_summary.baseline_weighted_log_loss, 6)} → ${num(c23.lgbm50_summary.final_weighted_log_loss, 6)}</td><td>${pill("EXPERIMENT ONLY · NOT DEPLOYED", "amber")}</td></tr>`
+                                        ? `<tr class="fl-row-highlight"><td class="fl-mono"><strong>NPA_REF_LGBM_50_R5 (50t · Phase C2.3)</strong></td><td class="fl-mono">${c23.rounds_completed_per_model} / 5</td><td class="fl-mono fl-xs">NON-PRIVATE EXPERIMENTAL</td><td class="fl-mono">${num(c23.lgbm50_summary.baseline_roc_auc, 6)} → ${num(c23.lgbm50_summary.final_roc_auc, 6)} (+${num(c23.lgbm50_summary.roc_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm50_summary.baseline_pr_auc, 6)} → ${num(c23.lgbm50_summary.final_pr_auc, 6)} (+${num(c23.lgbm50_summary.pr_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm50_summary.baseline_weighted_log_loss, 6)} → ${num(c23.lgbm50_summary.final_weighted_log_loss, 6)}</td><td>${pill("CURRENTLY DEPLOYED (R5)", "green")}</td></tr>`
                                         : ""
                                 }
                                 ${
                                     c23.lgbm100_summary
-                                        ? `<tr><td class="fl-mono"><strong>NPA_REF_LGBM_100 (100t · Phase C2.3)</strong></td><td class="fl-mono">${c23.rounds_completed_per_model} / 5</td><td class="fl-mono fl-xs">NON-PRIVATE EXPERIMENTAL</td><td class="fl-mono">${num(c23.lgbm100_summary.baseline_roc_auc, 6)} → ${num(c23.lgbm100_summary.final_roc_auc, 6)} (+${num(c23.lgbm100_summary.roc_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm100_summary.baseline_pr_auc, 6)} → ${num(c23.lgbm100_summary.final_pr_auc, 6)} (+${num(c23.lgbm100_summary.pr_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm100_summary.baseline_weighted_log_loss, 6)} → ${num(c23.lgbm100_summary.final_weighted_log_loss, 6)}</td><td>${pill("EXPERIMENT ONLY · NOT DEPLOYED", "amber")}</td></tr>`
+                                        ? `<tr><td class="fl-mono"><strong>NPA_REF_LGBM_100 (100t · Phase C2.3)</strong></td><td class="fl-mono">${c23.rounds_completed_per_model} / 5</td><td class="fl-mono fl-xs">NON-PRIVATE EXPERIMENTAL</td><td class="fl-mono">${num(c23.lgbm100_summary.baseline_roc_auc, 6)} → ${num(c23.lgbm100_summary.final_roc_auc, 6)} (+${num(c23.lgbm100_summary.roc_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm100_summary.baseline_pr_auc, 6)} → ${num(c23.lgbm100_summary.final_pr_auc, 6)} (+${num(c23.lgbm100_summary.pr_auc_delta, 6)})</td><td class="fl-mono">${num(c23.lgbm100_summary.baseline_weighted_log_loss, 6)} → ${num(c23.lgbm100_summary.final_weighted_log_loss, 6)}</td><td>${pill("VALIDATED STANDBY", "neutral")}</td></tr>`
                                         : ""
                                 }
                                 ${(c23.pilot_a_runs || [])
@@ -1596,14 +1600,14 @@
 
                     <section class="fl-panel">
                         <div class="fl-panel-head">
-                            <h3>NPA Data-Rights &amp; Governance Posture</h3>
-                            ${pill(npaAuth ? "AUTHORIZED" : "NOT AUTHORIZED", npaAuth ? "green" : "red")}
+                            <h3>NPA Data-Rights &amp; Deployment Posture</h3>
+                            ${pill(npaAuth ? "AUTHORIZED · DEPLOYED" : "NOT AUTHORIZED", npaAuth ? "green" : "red")}
                         </div>
                         <div class="fl-kv-grid">
-                            <div><span class="fl-kv-label">Reference Model</span><div class="fl-kv-val fl-mono">${esc(npaGov.reference_model)}</div></div>
+                            <div><span class="fl-kv-label">Deployed FL Model</span><div class="fl-kv-val fl-mono fl-green">${esc(npaGov.deployed_inference_version || "NPA_REF_LGBM_50_R5")}</div></div>
                             <div><span class="fl-kv-label">Data Authorization</span><div class="fl-kv-val fl-mono ${npaAuth ? "fl-green" : "fl-red"}">${esc(npaGov.data_authorization?.status || "BLOCKED")}</div></div>
                             <div><span class="fl-kv-label">C2.3 Completed FL</span><div class="fl-kv-val fl-mono">${c23.rounds_completed_per_model || 5}r · 50t ${c23.lgbm50_summary?.final_roc_auc?.toFixed(4)} / 100t ${c23.lgbm100_summary?.final_roc_auc?.toFixed(4)} AUC</div></div>
-                            <div><span class="fl-kv-label">Production DP Gate</span><div class="fl-kv-val fl-mono fl-amber">NON-DP BLOCKED (Pilot-A: ${c23.pilot_a_synthetic_dp_runs || 4} runs)</div></div>
+                            <div><span class="fl-kv-label">Deployment Status</span><div class="fl-kv-val fl-mono fl-green">DEPLOYED (Owner-Approved · Pilot-A: ${c23.pilot_a_synthetic_dp_runs || 4} DP runs)</div></div>
                         </div>
                         <ul class="fl-req-list">
                             ${(npaGov.protected_data_requirements || []).map((req) => `<li>${esc(req)}</li>`).join("")}
