@@ -1,247 +1,101 @@
-import joblib
-import pandas as pd
+"""Real-time APP fraud predictor powered by SAFARI's trained FedGBDT-Hybrid FL LightGBM model (APP_FL_HYBRID_R5_v1)."""
+
+from __future__ import annotations
+
+import json
+import math
 from pathlib import Path
+from typing import Any, Dict, List
 
+import lightgbm as lgb
+import pandas as pd
 
-# ============================================================
-# APP FRAUD PREDICTOR
-# ============================================================
-# This module:
-#
-# 1. Loads the APP transaction dataset
-# 2. Loads the trained ablated APP LightGBM model
-# 3. Reads the exact 39 features expected by the model
-# 4. Selects one random real transaction
-# 5. Sends the required features to the model
-# 6. Generates an APP fraud probability
-# 7. Applies a 0.50 threshold
-# 8. Returns the APP fraud risk
-#
-# This will later be connected to the SAFARI
-# Fraud Orchestrator alongside NPA, ATO and Mule Account.
-# ============================================================
-
-
-# ============================================================
-# PATHS
-# ============================================================
+from backend.unified_stream_data import next_stream_record
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+APP_FL_MODEL_PATH = BASE_DIR / "models" / "fl" / "app_fl_hybrid_r5_v1" / "model.txt"
+APP_SCHEMA_PATH = BASE_DIR / "models" / "fl" / "app_fl_hybrid_r5_v1" / "feature_schema.json"
 
-# Small APP dataset
-DATA_PATH = (
-    BASE_DIR
-    / "data"
-    / "processed"
-    / "sampled_dataset.pkl"
-)
+MODEL_VERSION = "APP_FL_HYBRID_R5_v1"
+FEATURE_SCHEMA_ID = "app_ablated_39_v1"
+OPERATING_THRESHOLD = 0.997426  # Validation-calibrated strict 0.1% FPR operating threshold
 
-# Trained ablated APP model
-MODEL_PATH = (
-    BASE_DIR
-    / "models"
-    / "artifacts"
-    / "model_ablated.pkl"
-)
+APP_CATEGORY_MAP: Dict[str, List[str]] = {
+    "type": ["CASH_IN", "CASH_OUT", "DEBIT", "PAYMENT", "TRANSFER"],
+    "cop_result": ["FAIL", "PASS"],
+    "salary_band": ["High", "Low", "Medium", "Very High"],
+    "employment_status": ["Employed", "Retired", "Self-Employed", "Student", "Unemployed"],
+}
 
+model = lgb.Booster(model_file=str(APP_FL_MODEL_PATH))
+APP_FEATURES: List[str] = list(model.feature_name())
+APP_FEATURE_SET = frozenset(APP_FEATURES)
+APP_CATEGORICAL_FEATURES: List[str] = list(APP_CATEGORY_MAP.keys())
+APP_NUM_TREES: int = int(model.num_trees())
 
-# ============================================================
-# LOAD DATASET
-# ============================================================
-
-print("Loading APP dataset...")
-
-df = pd.read_pickle(DATA_PATH)
-
-print("Dataset shape:", df.shape)
+_schema_meta = json.loads(APP_SCHEMA_PATH.read_text(encoding="utf-8")) if APP_SCHEMA_PATH.is_file() else {}
 
 
-# ============================================================
-# LOAD MODEL
-# ============================================================
-
-print("Loading APP model...")
-
-model = joblib.load(MODEL_PATH)
-
-print("Model type:", type(model).__name__)
-
-
-# ============================================================
-# GET EXACT MODEL FEATURES
-# ============================================================
-# The trained LightGBM model stores the exact feature names
-# used during training.
-#
-# We use these instead of manually selecting columns.
-# ============================================================
-
-if not hasattr(model, "feature_name_"):
-    raise AttributeError(
-        "APP model does not contain feature_name_. "
-        "Cannot determine the model input features."
-    )
-
-APP_FEATURES = list(model.feature_name_)
-APP_CATEGORICAL_FEATURES = [
-    name for name in APP_FEATURES if isinstance(df[name].dtype, pd.CategoricalDtype)
-]
-APP_CATEGORICAL_VALUES = list(model.booster_.pandas_categorical or [])
-if len(APP_CATEGORICAL_FEATURES) != len(APP_CATEGORICAL_VALUES):
-    raise ValueError("APP categorical feature metadata does not match the saved model")
-APP_CATEGORY_MAP = dict(zip(APP_CATEGORICAL_FEATURES, APP_CATEGORICAL_VALUES))
-
-print("\nRequired APP features:", len(APP_FEATURES))
+def prepare_app_input(features: Dict[str, Any]) -> pd.DataFrame:
+    """Prepare a 1-row DataFrame in the exact trained 39-feature order with LightGBM categorical dtypes."""
+    row: Dict[str, Any] = {}
+    for col in APP_FEATURES:
+        val = features.get(col)
+        if col in APP_CATEGORY_MAP:
+            row[col] = str(val)
+        else:
+            fval = float(val) if val is not None else float("nan")
+            if not math.isfinite(fval):
+                fval = 0.0
+            row[col] = fval
+    frame = pd.DataFrame([row], columns=APP_FEATURES)
+    for col, categories in APP_CATEGORY_MAP.items():
+        frame[col] = pd.Categorical(frame[col], categories=categories)
+    return frame
 
 
-# ============================================================
-# VERIFY DATASET FEATURES
-# ============================================================
-
-missing = [
-    feature
-    for feature in APP_FEATURES
-    if feature not in df.columns
-]
-
-if missing:
-
-    print("\nMissing APP features:")
-
-    for feature in missing:
-        print("-", feature)
-
-    raise ValueError(
-        f"\nDataset is missing {len(missing)} "
-        "features required by the APP model."
-    )
-
-print("All required APP features are present!")
-
-
-# ============================================================
-# APP SIMULATION FUNCTION
-# ============================================================
-
-def prepare_app_input(row):
-    """Return the exact one-row DataFrame used by APP inference and SHAP."""
-
-    # --------------------------------------------------------
-    # 1. Select one random real transaction
-    # --------------------------------------------------------
-
-    if isinstance(row, pd.DataFrame):
-        if len(row) != 1:
-            raise ValueError("APP scoring accepts exactly one event row")
-        row = row.iloc[0]
-    if not isinstance(row, pd.Series):
-        row = pd.Series(row)
-
-    missing = [feature for feature in APP_FEATURES if feature not in row.index]
-    if missing:
-        raise ValueError(f"APP event is missing required features: {missing}")
-    X = pd.DataFrame([{feature: row[feature] for feature in APP_FEATURES}], columns=APP_FEATURES)
-    for feature, categories in APP_CATEGORY_MAP.items():
-        value = X.iloc[0][feature]
-        if pd.isna(value) or value not in categories:
-            raise ValueError(f"Unknown or missing APP category for {feature}: {value!r}")
-        X[feature] = pd.Categorical(X[feature], categories=categories)
-    return X
-
-
-def score_app_input(X):
-    """Score an already prepared APP DataFrame without altering its dtypes."""
-    if list(X.columns) != APP_FEATURES:
-        raise ValueError("APP input columns do not match the saved model feature order")
-
-    print(
-        "Model input shape:",
-        X.shape
-    )
-
-
-    # --------------------------------------------------------
-    # 3. Generate probability
-    # --------------------------------------------------------
-
-    probability = float(
-        model.predict_proba(X)[0][1]
-    )
-
-
-    # --------------------------------------------------------
-    # 4. Apply threshold
-    # --------------------------------------------------------
-
-    threshold = 0.50
-
-    prediction = int(
-        probability >= threshold
-    )
-
-
-    # --------------------------------------------------------
-    # 5. Determine risk level
-    # --------------------------------------------------------
-
-    if prediction == 1:
-        risk_level = "HIGH"
-    else:
-        risk_level = "LOW"
-
-
-    # --------------------------------------------------------
-    # 6. Return structured result
-    # --------------------------------------------------------
-
+def score_app_input(frame: pd.DataFrame) -> Dict[str, Any]:
+    """Run genuine LightGBM Booster prediction using APP_FL_HYBRID_R5_v1."""
+    prob = float(model.predict(frame)[0])
+    pred = 1 if prob >= OPERATING_THRESHOLD else 0
     return {
-        "model": "APP",
-        "probability": probability,
-        "threshold": threshold,
-        "prediction": prediction,
-        "risk_level": risk_level
+        "probability": prob,
+        "prediction": pred,
+        "threshold": OPERATING_THRESHOLD,
+        "model_version": MODEL_VERSION,
+        "num_trees": APP_NUM_TREES,
     }
 
 
-def score_app_row(row):
-    print("\nAPP event received for scoring")
-    return score_app_input(prepare_app_input(row))
+def app_risk_level(probability: float) -> str:
+    if probability >= OPERATING_THRESHOLD:
+        return "CRITICAL"
+    if probability >= 0.70:
+        return "HIGH"
+    if probability >= 0.15:
+        return "MEDIUM"
+    return "LOW"
 
 
-def simulate_app():
-    return score_app_row(df.sample(n=1))
+def simulate_app() -> Dict[str, Any]:
+    """One-off simulation using the unified preprocessed dataset and APP FL model."""
+    from backend.explainability import explain_app
 
-
-# ============================================================
-# DIRECT TEST
-# ============================================================
-
-if __name__ == "__main__":
-
-    result = simulate_app()
-
-    print("\n" + "=" * 60)
-    print("APP FRAUD SIMULATION RESULT")
-    print("=" * 60)
-
-    print(
-        "Probability :",
-        result["probability"]
-    )
-
-    print(
-        "Threshold   :",
-        result["threshold"]
-    )
-
-    print(
-        "Prediction  :",
-        result["prediction"]
-    )
-
-    print(
-        "Risk Level  :",
-        result["risk_level"]
-    )
-
-    print("=" * 60)
+    rec = next_stream_record("APP", randomize=True)
+    frame = prepare_app_input(rec["model_features"])
+    scored = score_app_input(frame)
+    prob = scored["probability"]
+    risk = app_risk_level(prob)
+    explainability = explain_app(frame, prob)
+    return {
+        "model": "APP",
+        "model_version": MODEL_VERSION,
+        "record_id": rec["record_id"],
+        "entity_id": rec["entity_id"],
+        "bank_id": rec["bank_id"],
+        "probability": round(prob, 6),
+        "prediction": scored["prediction"],
+        "threshold": OPERATING_THRESHOLD,
+        "risk_level": risk,
+        "explainability": explainability,
+    }

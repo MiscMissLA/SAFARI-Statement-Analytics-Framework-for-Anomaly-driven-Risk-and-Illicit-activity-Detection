@@ -7,7 +7,7 @@
 
     <title>SAFARI | Fraud Risk Monitoring</title>
 
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -33,12 +33,8 @@
                     <span>Overview</span>
                 </a>
 
-                <a href="#overview" data-view="overview" data-scroll="simulationPanel">
+                <a href="#live-simulation" data-view="live">
                     <span>Live Simulation</span>
-                </a>
-
-                <a href="#overview" data-view="overview" data-scroll="modelStatusSection">
-                    <span>Model Status</span>
                 </a>
 
                 <div class="nav-group-label">FEDERATED LEARNING &amp; GOVERNANCE</div>
@@ -62,7 +58,7 @@
 
                 <div>
                     <strong>System Online</strong>
-                    <span>Simulation Engine Active</span>
+                    <span>APP &amp; NPA FL Models Active</span>
                 </div>
 
             </div>
@@ -77,15 +73,14 @@
             <header class="topbar">
 
                 <div>
-                    <p id="headerEyebrow" class="eyebrow">FRAUD DETECTION PLATFORM</p>
+                    <p id="headerEyebrow" class="eyebrow">SAFARI COMMAND CENTER</p>
 
                     <h2 id="headerTitle">
-                        SAFARI Monitoring Dashboard
+                        Stream Session Overview
                     </h2>
 
                     <p id="headerSubtitle" class="subtitle">
-                        Simulated transaction monitoring across independent
-                        fraud detection models.
+                        Real-time session analytics across SAFARI's trained APP &amp; NPA Federated Learning models.
                     </p>
                 </div>
 
@@ -101,379 +96,304 @@
             </header>
 
 
+            <!-- OVERVIEW COMMAND CENTER (PER-SESSION ANALYTICS) -->
             <div id="view-overview" class="view-panel">
-            <!-- SIMULATION CONTROL -->
-            <section id="simulationPanel" class="simulation-panel">
-
-                <div>
-
-                    <p class="section-label">
-                        SIMULATION ENGINE
-                    </p>
-
-                    <h3>
-                        Generate Incoming Event
-                    </h3>
-
-                    <p>
-                        Create one test prediction, replay model-ready records, or stream synthetic business events through the routing rules.
-                    </p>
-
-                </div>
-
-                <div class="stream-mode-label">
-                    DATASET ROW REPLAY
-                    <span>APP, ATO and NPA model-ready records</span>
-                </div>
-
-                <button
-                    id="simulateBtn"
-                    class="simulate-btn"
-                >
-
-                    <span id="buttonText">
-                        SIMULATE EVENT
-                    </span>
-
-                    <span id="buttonLoader" class="loader hidden"></span>
-
-                </button>
-
-                <button id="streamBtn" class="simulate-btn">START EVENT STREAM</button>
-
-            </section>
-
-
-            <!-- CURRENT EVENT -->
-            <section class="section">
-
-                <div class="section-heading">
-
-                    <div>
-                        <p class="section-label">
-                            CURRENT EVENT
-                        </p>
-
-                        <h3>
-                            Detection Result
-                        </h3>
-                    </div>
-
-                    <span
-                        id="eventBadge"
-                        class="badge neutral"
-                    >
-                        WAITING
-                    </span>
-
-                </div>
-
-
-                <div class="result-grid">
-
-
-                    <!-- MODEL -->
-                    <div class="metric-card">
-
-                        <span class="metric-label">
-                            EVENT / DETECTOR
-                        </span>
-
-                        <strong
-                            id="modelName"
-                            class="metric-value"
-                        >
-                            &mdash;
-                        </strong>
-
-                        <span class="metric-description">
-                            Selected by simulation router
-                        </span>
-
-                    </div>
-
-
-                    <!-- PROBABILITY -->
-                    <div class="metric-card probability-card">
-
-                        <span class="metric-label">
-                            RISK PROBABILITY
-                        </span>
-
-                        <strong
-                            id="probability"
-                            class="metric-value"
-                        >
-                            &mdash;
-                        </strong>
-
-                        <div class="progress">
-                            <div
-                                id="probabilityBar"
-                                class="progress-bar"
-                                style="width: 0%"
-                            ></div>
-                        </div>
-
-                    </div>
-
-
-                    <!-- PREDICTION -->
-                    <div class="metric-card">
-
-                        <span class="metric-label">
-                            PREDICTED CLASS
-                        </span>
-
-                        <strong
-                            id="prediction"
-                            class="metric-value"
-                        >
-                            &mdash;
-                        </strong>
-
-                        <span class="metric-description">
-                            Model output; not confirmed fraud
-                        </span>
-
-                    </div>
-
-
-                    <!-- RISK -->
-                    <div
-                        id="riskCard"
-                        class="metric-card risk-card"
-                    >
-
-                        <span class="metric-label">
-                            RISK LEVEL
-                        </span>
-
-                        <strong
-                            id="riskLevel"
-                            class="metric-value"
-                        >
-                            &mdash;
-                        </strong>
-
-                        <span
-                            id="riskDescription"
-                            class="metric-description"
-                        >
-                            Awaiting simulation
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- EXPLANATION -->
-            <section class="section explanation-section">
-
-                <div class="section-heading">
-
-                    <div>
-                        <p class="section-label">MODEL EXPLANATION</p>
-                        <h3>Why this event received its score</h3>
-                    </div>
-
-                    <span id="explanationStatus" class="badge neutral">AWAITING SCORE</span>
-
-                </div>
-
-                <div id="explanationContent" class="explanation-empty">
-                    A SHAP explanation will appear after an APP model prediction.
-                </div>
-
-            </section>
-
-
-            <!-- RECENT EVENTS -->
-            <section class="section">
-
-                <div class="section-heading">
-
-                    <div>
-
-                        <p class="section-label">
-                            EVENT STREAM
-                        </p>
-
-                        <h3>
-                            Recent Events
-                        </h3>
-
-                    </div>
-
-                    <span id="eventCount">
-                        0 events
-                    </span>
-                    <span id="streamMetrics">Waiting for stream metrics</span>
-
-                </div>
-
-
-                <div class="table-container">
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-
-                                <th>EVENT ID</th>
-                                <th>TIME</th>
-                                <th>BUSINESS EVENT</th>
-                                <th>ENTITY</th>
-                                <th>DETECTOR RESULTS</th>
-                                <th>LATENCY</th>
-                                <th>DATA SOURCE</th>
-
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody id="eventTable">
-
-                            <tr id="emptyRow">
-
-                                <td colspan="7">
-                                    No simulated events yet.
-                                    Click "SIMULATE EVENT" to begin.
-                                </td>
-
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-
-            <!-- MODEL STATUS -->
-            <section id="modelStatusSection" class="section">
-
-                <div class="section-heading">
-
-                    <div>
-
-                        <p class="section-label">
-                            MODEL STATUS
-                        </p>
-
-                        <h3>
-                            Detection Models
-                        </h3>
-
-                    </div>
-
-                </div>
-
-
-                <div class="model-grid">
-
-                    <div class="model-status-card">
-
-                        <div class="model-icon">
-                            N
-                        </div>
-
-                        <div>
-
-                            <strong>NPA</strong>
-
-                            <span>
-                                XGBoost &middot; 35 Features
-                            </span>
-
-                        </div>
-
-                        <span class="active-pill">
-                            ACTIVE
-                        </span>
-
-                    </div>
-
-
-                    <div class="model-status-card">
-
-                        <div class="model-icon">
-                            A
-                        </div>
-
-                        <div>
-
-                            <strong>APP</strong>
-
-                            <span>
-                                LightGBM &middot; 39 Features
-                            </span>
-
-                        </div>
-
-                        <span class="active-pill">
-                            ACTIVE
-                        </span>
-
-                    </div>
-
-
-                    <div class="model-status-card">
-
-                        <div class="model-icon">
-                            A
-                        </div>
-
-                        <div>
-
-                            <strong>ATO</strong>
-
-                            <span>
-                                XGBoost &middot; 34 Features
-                            </span>
-
-                        </div>
-
-                        <span class="active-pill">
-                            ACTIVE
-                        </span>
-
-                    </div>
-
-
-                    <div class="model-status-card">
-
-                        <div class="model-icon">
-                            M
-                        </div>
-
-                        <div>
-
-                            <strong>MULE</strong>
-
-                            <span>
-                                Model integration pending
-                            </span>
-
-                        </div>
-
-                        <span class="pending-pill">
-                            PENDING
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </section>
+                <div id="overviewRoot"></div>
             </div>
+
+
+            <!-- LIVE SIMULATION VIEW (2 ACTIVE FL MODELS + FEATURE-MATCH ROUTING + SHAP) -->
+            <div id="view-live" class="view-panel hidden">
+
+                <!-- SIMULATION CONTROL -->
+                <section id="simulationPanel" class="simulation-panel">
+
+                    <div>
+
+                        <p class="section-label">
+                            FL STREAMING ENGINE
+                        </p>
+
+                        <h3>
+                            Real-Time APP &amp; NPA FL Simulation
+                        </h3>
+
+                        <p>
+                            Streams label-free records from the unified preprocessed APP (39f) + NPA (35f) dataset through exact feature-signature matching to the trained FL models.
+                        </p>
+
+                    </div>
+
+                    <div class="stream-mode-label">
+                        UNIFIED FL DATASET STREAM
+                        <span>APP_FL_HYBRID_R5_v1 &amp; NPA_REF_LGBM_50_R5</span>
+                    </div>
+
+                    <button
+                        id="simulateBtn"
+                        class="simulate-btn"
+                    >
+
+                        <span id="buttonText">
+                            SIMULATE EVENT
+                        </span>
+
+                        <span id="buttonLoader" class="loader hidden"></span>
+
+                    </button>
+
+                    <button id="streamBtn" class="simulate-btn">START EVENT STREAM</button>
+
+                </section>
+
+
+                <!-- CURRENT EVENT -->
+                <section class="section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <p class="section-label">
+                                CURRENT EVENT
+                            </p>
+
+                            <h3>
+                                Detection Result
+                            </h3>
+                        </div>
+
+                        <div class="fl-pills">
+                            <span id="featureMatchBadge" class="badge neutral">FEATURE MATCH: WAITING</span>
+                            <span id="eventBadge" class="badge neutral">WAITING</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-grid">
+
+                        <!-- MODEL -->
+                        <div class="metric-card">
+
+                            <span class="metric-label">
+                                EVENT / MATCHED FL MODEL
+                            </span>
+
+                            <strong id="modelName" class="metric-value">
+                                &mdash;
+                            </strong>
+
+                            <span id="modelMatchDetail" class="metric-description">
+                                Routed strictly by trained feature-signature match
+                            </span>
+
+                        </div>
+
+                        <!-- PROBABILITY -->
+                        <div class="metric-card probability-card">
+
+                            <span class="metric-label">
+                                RISK PROBABILITY
+                            </span>
+
+                            <strong id="probability" class="metric-value">
+                                &mdash;
+                            </strong>
+
+                            <div class="progress">
+                                <div id="probabilityBar" class="progress-bar" style="width: 0%"></div>
+                            </div>
+
+                        </div>
+
+                        <!-- PREDICTION -->
+                        <div class="metric-card">
+
+                            <span class="metric-label">
+                                PREDICTED CLASS
+                            </span>
+
+                            <strong id="prediction" class="metric-value">
+                                &mdash;
+                            </strong>
+
+                            <span id="thresholdNote" class="metric-description">
+                                Calibrated FL operating threshold; not confirmed fraud
+                            </span>
+
+                        </div>
+
+                        <!-- RISK -->
+                        <div id="riskCard" class="metric-card risk-card">
+
+                            <span class="metric-label">
+                                RISK LEVEL
+                            </span>
+
+                            <strong id="riskLevel" class="metric-value">
+                                &mdash;
+                            </strong>
+
+                            <span id="riskDescription" class="metric-description">
+                                Awaiting simulation
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- EXPLANATION -->
+                <section class="section explanation-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <p class="section-label">MODEL EXPLANATION</p>
+                            <h3>Why this event received its score</h3>
+                        </div>
+
+                        <span id="explanationStatus" class="badge neutral">AWAITING SCORE</span>
+
+                    </div>
+
+                    <div id="explanationContent" class="explanation-empty">
+                        A local SHAP TreeExplainer breakdown will appear after an APP or NPA FL model prediction.
+                    </div>
+
+                </section>
+
+
+                <!-- RECENT EVENTS -->
+                <section class="section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <p class="section-label">
+                                EVENT STREAM
+                            </p>
+
+                            <h3>
+                                Recent Events
+                            </h3>
+                        </div>
+
+                        <span id="eventCount">
+                            0 events
+                        </span>
+                        <span id="streamMetrics">Waiting for stream metrics</span>
+
+                    </div>
+
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>EVENT ID</th>
+                                    <th>TIME</th>
+                                    <th>BUSINESS EVENT</th>
+                                    <th>ENTITY</th>
+                                    <th>FEATURE-MATCH &amp; DETECTOR RESULTS</th>
+                                    <th>LATENCY</th>
+                                    <th>DATA SOURCE</th>
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="eventTable">
+
+                                <tr id="emptyRow">
+
+                                    <td colspan="7">
+                                        No simulated events yet.
+                                        Click "SIMULATE EVENT" or "START EVENT STREAM" to begin.
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- MODEL STATUS (2 ACTIVE TRAINED FL MODELS) -->
+                <section id="modelStatusSection" class="section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <p class="section-label">
+                                ACTIVE FL MODELS
+                            </p>
+
+                            <h3>
+                                Real-Time Detection Models (Feature-Matched Routing)
+                            </h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="model-grid model-grid-2">
+
+                        <div class="model-status-card">
+
+                            <div class="model-icon">
+                                A
+                            </div>
+
+                            <div>
+                                <strong>APP · APP_FL_HYBRID_R5_v1</strong>
+
+                                <span>
+                                    FedGBDT-Hybrid LightGBM · 10 Trees · 39 Trained Features · Calibrated th=0.997426
+                                </span>
+                            </div>
+
+                            <span class="active-pill">
+                                ACTIVE FL
+                            </span>
+
+                        </div>
+
+                        <div class="model-status-card">
+
+                            <div class="model-icon">
+                                N
+                            </div>
+
+                            <div>
+                                <strong>NPA · NPA_REF_LGBM_50_R5</strong>
+
+                                <span>
+                                    Phase C2.3 Flower LightGBM · 50 Trees · 35 Trained Features · Calibrated th=0.744205
+                                </span>
+                            </div>
+
+                            <span class="active-pill">
+                                ACTIVE FL
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
 
             <!-- THREE-BANK VERIFICATION VIEW -->
             <div id="view-verification" class="view-panel hidden">
@@ -495,9 +415,11 @@
     </div>
 
 
-    <script src="script.js?v=5"></script>
-    <script src="fl_charts.js?v=1"></script>
-    <script src="fl_pages.js?v=1"></script>
+    <script src="script.js?v=6"></script>
+    <script src="fl_charts.js?v=2"></script>
+    <script src="overview_analytics.js?v=1"></script>
+    <script src="fl_pages.js?v=2"></script>
 
 </body>
 
+</html>

@@ -1,13 +1,26 @@
-"""Rule-based event routing and detector invocation."""
+"""Feature-Signature Matching Router & FL Detector Orchestrator (APP_FL_HYBRID_R5_v1 & NPA_REF_LGBM_50_R5).
+
+Routing invariant:
+  Every incoming stream entry's `model_features` dictionary is validated against the EXACT
+  trained feature list loaded from each LightGBM Booster (`model.feature_name()`):
+    - APP_FL_HYBRID_R5_v1: 39 trained PaySim features + categorical vocabularies
+    - NPA_REF_LGBM_50_R5:  35 trained Home Credit features + categorical vocabularies
+  ONLY the model whose trained features match the incoming entry 100% (zero missing,
+  zero unexpected features, and valid categorical values) is invoked. Any non-matching
+  model is deterministically skipped with a full feature-match audit report.
+"""
+
+from __future__ import annotations
 
 import math
-import json
-import os
 import time
 from datetime import datetime, timezone
+from typing import Any, Dict, List
 
-from backend import app_predictor, ato_predictor, npa_predictor
+from backend import app_predictor, npa_predictor
 from backend.explainability import explain_detection
+
+ACTIVE_FL_MODELS = ("APP", "NPA")
 
 DEFAULT_DETECTOR_EVENT_RULES = {
     "payment.initiated": ("APP",),
@@ -16,190 +29,258 @@ DEFAULT_DETECTOR_EVENT_RULES = {
     "loan.repayment_posted": ("NPA",),
 }
 
-
-def _load_routing_rules():
-    configured = os.getenv("SAFARI_EVENT_ROUTING")
-    if not configured:
-        return DEFAULT_DETECTOR_EVENT_RULES
-    value = json.loads(configured)
-    if not isinstance(value, dict):
-        raise ValueError("SAFARI_EVENT_ROUTING must be a JSON object")
-    rules = {}
-    for event_type, detectors in value.items():
-        if event_type not in DEFAULT_DETECTOR_EVENT_RULES:
-            raise ValueError(f"Unsupported event type in SAFARI_EVENT_ROUTING: {event_type}")
-        if not isinstance(detectors, list) or any(name not in {"APP", "ATO", "NPA"} for name in detectors):
-            raise ValueError(f"Invalid detector list for {event_type}")
-        rules[event_type] = tuple(dict.fromkeys(detectors))
-    return rules
-
-
-DETECTOR_EVENT_RULES = _load_routing_rules()
-MODEL_VERSIONS = {
-    "APP": "model_ablated.pkl",
-    "ATO": "xgboost_improved_fraud_model.json",
-    "NPA": "safari_npa_xgboost_35_features.pkl",
+MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
+    "APP": {
+        "model_version": app_predictor.MODEL_VERSION,
+        "feature_schema_id": app_predictor.FEATURE_SCHEMA_ID,
+        "trained_features": app_predictor.APP_FEATURES,
+        "trained_feature_set": app_predictor.APP_FEATURE_SET,
+        "operating_threshold": app_predictor.OPERATING_THRESHOLD,
+        "num_trees": app_predictor.APP_NUM_TREES,
+    },
+    "NPA": {
+        "model_version": npa_predictor.MODEL_VERSION,
+        "feature_schema_id": npa_predictor.FEATURE_SCHEMA_ID,
+        "trained_features": npa_predictor.NPA_FEATURES,
+        "trained_feature_set": npa_predictor.NPA_FEATURE_SET,
+        "operating_threshold": npa_predictor.OPERATING_THRESHOLD,
+        "num_trees": npa_predictor.NPA_NUM_TREES,
+    },
 }
-PREDICTORS = {"APP": app_predictor, "ATO": ato_predictor, "NPA": npa_predictor}
+
+MODEL_VERSIONS = {k: v["model_version"] for k, v in MODEL_REGISTRY.items()}
 
 
-def risk_level(probability):
-    if probability >= 0.95:
-        return "CRITICAL"
-    if probability >= 0.80:
-        return "HIGH"
-    if probability >= 0.65:
-        return "MEDIUM"
-    return "LOW"
+def inspect_feature_match(detector: str, model_features: Any) -> Dict[str, Any]:
+    """Compare an incoming entry's features strictly against the model's trained Booster feature names."""
+    meta = MODEL_REGISTRY[detector]
+    expected_list: List[str] = meta["trained_features"]
+    expected_set = meta["trained_feature_set"]
 
+    if not isinstance(model_features, dict) or not model_features:
+        return {
+            "detector": detector,
+            "model_version": meta["model_version"],
+            "expected_count": len(expected_list),
+            "incoming_count": 0,
+            "matched_count": 0,
+            "match_ratio": 0.0,
+            "exact_feature_match": False,
+            "categories_valid": False,
+            "eligible": False,
+            "missing_features": list(expected_list),
+            "unexpected_features": [],
+            "invalid_categories": [],
+            "reason": f"{detector} requires a dictionary containing all {len(expected_list)} trained features.",
+        }
 
-def detectors_for_event(event):
-    payload = event["payload"]
-    detectors = list(DETECTOR_EVENT_RULES.get(event["event_type"], ()))
-    # A payment only invokes ATO when the event also carries explicit account
-    # activity context. Ordinary payments are never sent to NPA or ATO.
-    if event["event_type"].startswith("payment.") and payload.get("account_activity_context") is not None:
-        detectors.append("ATO")
-    replay_detector = payload.get("replay_detector")
-    if replay_detector:
-        if replay_detector not in detectors:
-            raise ValueError(f"Replay detector {replay_detector!r} is not applicable to {event['event_type']}")
-        return [replay_detector]
-    return detectors
+    incoming_keys = set(model_features.keys())
+    matched = incoming_keys & expected_set
+    missing = [f for f in expected_list if f not in incoming_keys]
+    unexpected = sorted(incoming_keys - expected_set)
+    exact_names = len(missing) == 0 and len(unexpected) == 0
 
+    invalid_cats: List[str] = []
+    if exact_names:
+        if detector == "APP":
+            for col, cats in app_predictor.APP_CATEGORY_MAP.items():
+                val = model_features.get(col)
+                if not isinstance(val, str) or val not in cats:
+                    invalid_cats.append(col)
+        elif detector == "NPA":
+            for col in npa_predictor.NPA_CATEGORICAL_FEATURES:
+                if not npa_predictor.validate_npa_category_value(col, model_features.get(col)):
+                    invalid_cats.append(col)
 
-def _insufficient(detector, reason, missing=None):
-    return {"detector": detector, "status": "insufficient_features",
-            "invoked": False,
-            "probability": None, "predicted_class": None, "risk_level": None,
-            "model_version": MODEL_VERSIONS[detector],
-            "processing_timestamp": datetime.now(timezone.utc).isoformat(),
-            "latency_ms": 0.0, "explanation": reason,
-            "explainability": {"status": "not_run", "message": "Model input was incomplete."},
-            "missing_features": missing or []}
+    categories_valid = exact_names and len(invalid_cats) == 0
+    eligible = exact_names and categories_valid
 
-
-def _skipped(detector, event_type):
-    return {"detector": detector, "status": "skipped", "invoked": False,
-            "probability": None, "predicted_class": None, "risk_level": None,
-            "model_version": MODEL_VERSIONS[detector],
-            "processing_timestamp": datetime.now(timezone.utc).isoformat(),
-            "latency_ms": 0.0,
-            "explanation": f"Not applicable to {event_type} under the configured routing rules; model was not invoked.",
-            "explainability": {"status": "not_run", "message": "Model was not applicable to this event."},
-            "missing_features": []}
-
-
-def _score(detector, event):
-    payload = event["payload"]
-    ato_context = payload.get("account_activity_context", {})
-    if not isinstance(ato_context, dict):
-        ato_context = {}
-    predictor = PREDICTORS[detector]
-    model_features = payload.get("model_features")
-    if detector == "APP":
-        required = app_predictor.APP_FEATURES
-        if not isinstance(model_features, dict):
-            return _insufficient(detector,
-                "APP requires model_features from the saved 39-feature preprocessing pipeline.", required)
-        if payload.get("feature_schema_id") != "app_ablated_39_v1":
-            return _insufficient(detector,
-                "APP feature schema is unknown; expected app_ablated_39_v1.",
-                ["payload.feature_schema_id"])
-        missing = [name for name in required if name not in model_features]
-        if missing:
-            return _insufficient(detector, "APP event is missing required model features.", missing)
-        invalid_categories = [name for name, categories in app_predictor.APP_CATEGORY_MAP.items()
-                              if not isinstance(model_features[name], str)
-                              or model_features[name] not in categories]
-        if invalid_categories:
-            return _insufficient(detector, "APP event has missing or unknown categorical values.",
-                                 invalid_categories)
-        score_input = predictor.prepare_app_input(model_features)
-        scorer = predictor.score_app_input
-    elif detector == "ATO":
-        if event["event_type"].startswith("payment."):
-            model_features = ato_context.get("model_features")
-            feature_schema_id = ato_context.get("feature_schema_id")
-        else:
-            feature_schema_id = payload.get("feature_schema_id")
-        if not isinstance(model_features, list):
-            return _insufficient(detector,
-                "ATO requires the ordered 34-feature model-ready vector; raw login fields are not that vector.",
-                ["payload.model_features (34 ordered values)"])
-        if feature_schema_id != "ato_X_test_v1":
-            return _insufficient(detector,
-                "ATO feature order is unknown; feature_schema_id must be ato_X_test_v1.",
-                ["payload.feature_schema_id"])
-        if len(model_features) != 34:
-            return _insufficient(detector, f"ATO requires 34 features; received {len(model_features)}.")
-        try:
-            if not all(math.isfinite(float(value)) for value in model_features):
-                raise ValueError("non-finite feature")
-        except (TypeError, ValueError):
-            return _insufficient(detector, "ATO model features must all be finite numeric values.")
-        score_input = model_features
-        scorer = predictor.score_ato_row
+    if eligible:
+        reason = (
+            f"Exact feature-signature match ({len(matched)}/{len(expected_list)} trained features verified) "
+            f"→ routed to {meta['model_version']}."
+        )
+    elif len(matched) == 0:
+        reason = (
+            f"Disjoint feature signature ({len(matched)}/{len(expected_list)} trained features matched); "
+            f"{meta['model_version']} skipped."
+        )
+    elif missing or unexpected:
+        reason = (
+            f"Feature contract mismatch ({len(matched)}/{len(expected_list)} matched; "
+            f"{len(missing)} missing, {len(unexpected)} unexpected); model not invoked."
+        )
     else:
-        required = npa_predictor.NPA_FEATURES
-        if not isinstance(model_features, dict):
-            return _insufficient(detector,
-                "NPA requires borrower/loan context transformed to the saved 35-feature schema.", required)
-        if payload.get("feature_schema_id") != "npa_processed_35_v1":
-            return _insufficient(detector,
-                "NPA feature schema is unknown; expected npa_processed_35_v1.",
-                ["payload.feature_schema_id"])
-        missing = [name for name in required if name not in model_features]
-        if missing:
-            return _insufficient(detector, "NPA event is missing required model features.", missing)
-        invalid_categories = []
-        for name, categories in npa_predictor.NPA_CATEGORY_MAPS.items():
-            value = model_features[name]
-            if not isinstance(value, str) or value not in categories:
-                invalid_categories.append(name)
-        if invalid_categories:
-            return _insufficient(detector, "NPA event has missing or unknown categorical values.",
-                                 invalid_categories)
-        score_input = predictor.prepare_npa_input(model_features)
-        scorer = predictor.score_npa_input
+        reason = f"Invalid categorical value(s) in {invalid_cats}; {meta['model_version']} abstained."
 
+    return {
+        "detector": detector,
+        "model_version": meta["model_version"],
+        "expected_count": len(expected_list),
+        "incoming_count": len(incoming_keys),
+        "matched_count": len(matched),
+        "match_ratio": round(len(matched) / len(expected_list), 4),
+        "exact_feature_match": exact_names,
+        "categories_valid": categories_valid,
+        "eligible": eligible,
+        "missing_features": missing,
+        "unexpected_features": unexpected,
+        "invalid_categories": invalid_cats,
+        "reason": reason,
+    }
+
+
+def match_event_to_models(event: Dict[str, Any]) -> Dict[str, Any]:
+    """Determine which FL model(s) match the incoming event's feature signature."""
+    payload = event.get("payload") or {}
+    model_features = payload.get("model_features")
+    per_model = {det: inspect_feature_match(det, model_features) for det in ACTIVE_FL_MODELS}
+    matched_models = [det for det in ACTIVE_FL_MODELS if per_model[det]["eligible"]]
+
+    # Guard against conflicting explicit replay_detector tags if present
+    replay_hint = payload.get("replay_detector")
+    if replay_hint and replay_hint in ACTIVE_FL_MODELS and matched_models and replay_hint not in matched_models:
+        raise ValueError(
+            f"Feature-signature conflict: payload claims replay_detector={replay_hint!r} "
+            f"but features match {matched_models}."
+        )
+
+    summary = " · ".join(
+        f"{det} {'MATCHED' if per_model[det]['eligible'] else 'skipped'} "
+        f"({per_model[det]['matched_count']}/{per_model[det]['expected_count']})"
+        for det in ACTIVE_FL_MODELS
+    )
+    return {
+        "matched_models": matched_models,
+        "per_model": per_model,
+        "routing_summary": summary,
+    }
+
+
+def detectors_for_event(event: Dict[str, Any]) -> List[str]:
+    """Return models selected strictly by trained feature-signature matching (falling back to event_type when features absent)."""
+    match = match_event_to_models(event)
+    if match["matched_models"]:
+        return match["matched_models"]
+    return list(DEFAULT_DETECTOR_EVENT_RULES.get(event["event_type"], ()))
+
+
+def _abstained_result(detector: str, status: str, match_info: Dict[str, Any]) -> Dict[str, Any]:
+    missing = match_info.get("invalid_categories") or match_info.get("missing_features") or []
+    return {
+        "detector": detector,
+        "status": status,
+        "invoked": False,
+        "probability": None,
+        "predicted_class": None,
+        "risk_level": None,
+        "threshold": MODEL_REGISTRY[detector]["operating_threshold"],
+        "model_version": MODEL_REGISTRY[detector]["model_version"],
+        "processing_timestamp": datetime.now(timezone.utc).isoformat(),
+        "latency_ms": 0.0,
+        "explanation": match_info["reason"],
+        "feature_match": match_info,
+        "explainability": {"status": "not_run", "message": match_info["reason"]},
+        "missing_features": missing,
+    }
+
+
+def _score_matched_model(detector: str, event: Dict[str, Any], match_info: Dict[str, Any]) -> Dict[str, Any]:
+    payload = event["payload"]
+    model_features = payload["model_features"]
     started = time.perf_counter()
     try:
-        prediction = scorer(score_input)
-        probability = float(prediction["probability"])
-        if not math.isfinite(probability) or not 0 <= probability <= 1:
-            raise ValueError("Model returned a probability outside [0, 1]")
-        explanation = "Risk score from the saved model; this is not a confirmed fraud finding."
-        explainability = explain_detection(detector, score_input, probability)
-        return {"detector": detector, "status": "success", "invoked": True,
-                "probability": probability,
-                "predicted_class": int(prediction["prediction"]),
-                "risk_level": risk_level(probability), "model_version": MODEL_VERSIONS[detector],
-                "processing_timestamp": datetime.now(timezone.utc).isoformat(),
-                "latency_ms": round((time.perf_counter() - started) * 1000, 3),
-                "explanation": explanation,
-                "explainability": explainability,
-                "missing_features": []}
+        if detector == "APP":
+            score_input = app_predictor.prepare_app_input(model_features)
+            scored = app_predictor.score_app_input(score_input)
+            prob = float(scored["probability"])
+            risk = app_predictor.app_risk_level(prob)
+        else:
+            score_input = npa_predictor.prepare_npa_input(model_features)
+            scored = npa_predictor.score_npa_input(score_input)
+            prob = float(scored["probability"])
+            risk = npa_predictor.npa_risk_level(prob)
+
+        if not math.isfinite(prob) or not 0.0 <= prob <= 1.0:
+            raise ValueError(f"Model returned invalid probability: {prob}")
+
+        explainability = explain_detection(detector, score_input, prob)
+        return {
+            "detector": detector,
+            "status": "success",
+            "invoked": True,
+            "probability": round(prob, 6),
+            "predicted_class": int(scored["prediction"]),
+            "risk_level": risk,
+            "threshold": float(scored["threshold"]),
+            "model_version": str(scored["model_version"]),
+            "processing_timestamp": datetime.now(timezone.utc).isoformat(),
+            "latency_ms": round((time.perf_counter() - started) * 1000, 3),
+            "explanation": (
+                f"Scored by {scored['model_version']} after exact {match_info['matched_count']}/"
+                f"{match_info['expected_count']} feature-contract match (calibrated threshold {scored['threshold']:.6f})."
+            ),
+            "feature_match": match_info,
+            "explainability": explainability,
+            "missing_features": [],
+        }
     except Exception as exc:
-        return {"detector": detector, "status": "failed", "invoked": True,
-                "probability": None,
-                "predicted_class": None, "risk_level": None,
-                "model_version": MODEL_VERSIONS[detector],
-                "processing_timestamp": datetime.now(timezone.utc).isoformat(),
-                "latency_ms": round((time.perf_counter() - started) * 1000, 3),
-                "explanation": f"{type(exc).__name__}: {exc}",
-                "explainability": {"status": "not_run", "message": "Prediction failed before explanation."},
-                "missing_features": []}
+        return {
+            "detector": detector,
+            "status": "failed",
+            "invoked": True,
+            "probability": None,
+            "predicted_class": None,
+            "risk_level": None,
+            "threshold": MODEL_REGISTRY[detector]["operating_threshold"],
+            "model_version": MODEL_REGISTRY[detector]["model_version"],
+            "processing_timestamp": datetime.now(timezone.utc).isoformat(),
+            "latency_ms": round((time.perf_counter() - started) * 1000, 3),
+            "explanation": f"{type(exc).__name__}: {exc}",
+            "feature_match": match_info,
+            "explainability": {"status": "not_run", "message": "Prediction failed before explanation."},
+            "missing_features": [],
+        }
 
 
-def process_event(event):
+def process_event(event: Dict[str, Any]) -> Dict[str, Any]:
+    """Route incoming event strictly via trained feature-signature matching and invoke ONLY the matching FL model."""
     started = time.perf_counter()
-    applicable = detectors_for_event(event)
-    results = [(_score(name, event) if name in applicable else _skipped(name, event["event_type"]))
-               for name in ("APP", "ATO", "NPA")]
+    match_report = match_event_to_models(event)
+    matched_models = match_report["matched_models"]
+    per_model = match_report["per_model"]
+    fallback_expected = set(DEFAULT_DETECTOR_EVENT_RULES.get(event["event_type"], ()))
+
+    detections: List[Dict[str, Any]] = []
+    for det in ACTIVE_FL_MODELS:
+        m_info = per_model[det]
+        if det in matched_models:
+            detections.append(_score_matched_model(det, event, m_info))
+        elif not matched_models and (det in fallback_expected or m_info["matched_count"] > 0):
+            detections.append(_abstained_result(det, "insufficient_features", m_info))
+        else:
+            detections.append(_abstained_result(det, "skipped", m_info))
+
     total_latency = round((time.perf_counter() - started) * 1000, 3)
-    return {"event": event, "detections": results, "applicable_detectors": applicable,
-            "invoked_detectors": [item["detector"] for item in results if item["invoked"]],
-            "processing_latency_ms": total_latency,
-            "processed_at": datetime.now(timezone.utc).isoformat(),
-            "simulated_data": event["simulated_data"]}
+    return {
+        "event": event,
+        "detections": detections,
+        "applicable_detectors": matched_models if matched_models else list(fallback_expected),
+        "invoked_detectors": [d["detector"] for d in detections if d["invoked"]],
+        "feature_routing": {
+            "matched_models": matched_models,
+            "routing_summary": match_report["routing_summary"],
+            "per_model": {
+                det: {
+                    "matched_count": per_model[det]["matched_count"],
+                    "expected_count": per_model[det]["expected_count"],
+                    "exact_feature_match": per_model[det]["exact_feature_match"],
+                    "eligible": per_model[det]["eligible"],
+                }
+                for det in ACTIVE_FL_MODELS
+            },
+        },
+        "processing_latency_ms": total_latency,
+        "processed_at": datetime.now(timezone.utc).isoformat(),
+        "simulated_data": event["simulated_data"],
+    }

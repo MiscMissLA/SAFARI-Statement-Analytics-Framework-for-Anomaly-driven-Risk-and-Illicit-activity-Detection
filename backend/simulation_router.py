@@ -1,27 +1,39 @@
-from itertools import cycle
+"""One-off event simulation router using the unified preprocessed APP + NPA dataset and Feature-Match FL Orchestrator."""
+
+from __future__ import annotations
+
+import itertools
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict
 
 from backend.event_schema import validate_event
-from backend.kafka_stream import generate_replay_event
 from backend.orchestrator import process_event
+from backend.unified_stream_data import next_stream_record
+
+_cycle = itertools.cycle(["APP", "NPA"])
 
 
-_models = cycle([
-    "NPA",
-    "APP",
-    "ATO",
-])
-
-
-def simulate_event():
-    """Score one replay event through the same path as the live stream.
-
-    This deliberately does not publish to Kafka or persist to SQLite: it is a
-    manual preview. It does use validation, preprocessing, prediction, and
-    SHAP, so the dashboard cannot show a misleading explanation-less result.
-    """
-    detector = next(_models)
-    event = validate_event(generate_replay_event(detector))
-    result = process_event(event)
-    result["event_status"] = "success"
-    result["simulation_mode"] = "one_off_pipeline_test"
-    return result
+def simulate_event(detector: str | None = None) -> Dict[str, Any]:
+    target = (detector or next(_cycle)).upper()
+    if target not in ("APP", "NPA"):
+        target = "APP"
+    rec = next_stream_record(target, randomize=True)
+    event = validate_event(
+        {
+            "event_id": str(uuid.uuid4()),
+            "event_type": rec["event_type"],
+            "event_time": datetime.now(timezone.utc).isoformat(),
+            "entity_id": rec["entity_id"],
+            "source": rec["source"],
+            "schema_version": "1.0",
+            "payload": {
+                "record_id": rec["record_id"],
+                "bank_id": rec["bank_id"],
+                "feature_schema_id": rec["feature_schema_id"],
+                "model_features": rec["model_features"],
+            },
+            "simulated_data": True,
+        }
+    )
+    return process_event(event)

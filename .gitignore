@@ -55,6 +55,7 @@ models/artifacts/*
 
 # Local service state
 data/safari_stream.db
+data/safari_stream.db-*
 kafka/data/
 kafka/logs/
 database/data/

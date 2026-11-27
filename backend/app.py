@@ -1,28 +1,40 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi import WebSocket, WebSocketDisconnect
-from fastapi.staticfiles import StaticFiles
+"""SAFARI Unified Backend — Real-Time FL Kafka Streaming (APP_FL_HYBRID_R5_v1 & NPA_REF_LGBM_50_R5),
+Feature-Signature Matching Router, SHAP Explainability, Session Analytics, and FL/Verification/Governance APIs.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections import deque
 from pathlib import Path
-from backend.npa_predictor import simulate_npa
-from backend.app_predictor import simulate_app
-from backend.ato_predictor import simulate_ato
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from backend import app_predictor, npa_predictor
 from backend.fl_governance_router import fl_governance_router
-# ============================================================
-# SAFARI BACKEND
-# ============================================================
+from backend.orchestrator import MODEL_REGISTRY
+from backend.simulation_router import simulate_event
+from backend.unified_stream_data import load_unified_manifest
 
 app = FastAPI(
     title="SAFARI",
-    description="Fraud Risk Detection Backend",
-    version="1.0.0"
+    description="Unified Fraud Risk Detection Backend (APP & NPA Trained FL Models + Kafka Stream + Governance)",
+    version="2.0.0",
 )
 
 
 @app.on_event("startup")
-def initialize_explainability():
-    """Build reusable SHAP explainers before the first event is consumed."""
+def initialize_runtime():
+    """Initialize SQLite stream store and reusable SHAP explainers for both FL LightGBM models."""
     from backend.explainability import initialize_explainers
+    from backend.kafka_stream import initialize_db
+
+    initialize_db()
     initialize_explainers()
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,82 +46,135 @@ app.add_middleware(
 
 app.include_router(fl_governance_router)
 
-# Serve the plain HTML dashboard from the same origin as the API. Opening the
-# file directly works inconsistently across browsers when it needs HTTP and
-# WebSocket connections to the local backend.
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/ui", StaticFiles(directory=FRONTEND_DIR, html=True), name="safari-ui")
 
-# ============================================================
-# HOME
-# ============================================================
 
+# ============================================================
+# HOME & FL MODEL CONTRACTS
+# ============================================================
 @app.get("/")
 def home():
-
     return {
         "system": "SAFARI",
-        "status": "running"
+        "status": "running",
+        "active_fl_models": {
+            "APP": app_predictor.MODEL_VERSION,
+            "NPA": npa_predictor.MODEL_VERSION,
+        },
+        "ui": "/ui/",
+    }
+
+
+@app.get("/api/v1/stream/models")
+def get_active_fl_models():
+    manifest = load_unified_manifest()
+    return {
+        "routing_mode": "EXACT_FEATURE_SIGNATURE_MATCHING",
+        "models": {
+            det: {
+                "model_version": meta["model_version"],
+                "feature_schema_id": meta["feature_schema_id"],
+                "feature_count": len(meta["trained_features"]),
+                "num_trees": meta["num_trees"],
+                "operating_threshold": meta["operating_threshold"],
+                "trained_features": meta["trained_features"],
+            }
+            for det, meta in MODEL_REGISTRY.items()
+        },
+        "unified_dataset": {
+            "file": manifest.get("dataset_file"),
+            "total_records": manifest.get("total_records", 0),
+            "app_records": manifest.get("app_records", 0),
+            "npa_records": manifest.get("npa_records", 0),
+            "labels_stripped": manifest.get("labels_stripped", True),
+        },
     }
 
 
 # ============================================================
-# NPA SIMULATION
+# ONE-OFF FL SIMULATIONS (APP & NPA)
 # ============================================================
-
 @app.get("/simulate/npa")
 def simulate_npa_endpoint():
-
-    return simulate_npa()
-# ============================================================
-# APP SIMULATION
-# ==============================
+    return simulate_event("NPA")
 
 
 @app.get("/simulate/app")
 def simulate_app_endpoint():
-
-    return simulate_app()
-
-@app.get("/simulate/ato")
-def simulate_ato_endpoint():
-    return simulate_ato()
-
-from backend.simulation_router import simulate_event
+    return simulate_event("APP")
 
 
 @app.get("/simulate")
-def simulate_event_endpoint():
-    return simulate_event()
+def simulate_event_endpoint(detector: Optional[str] = Query(default=None)):
+    return simulate_event(detector)
 
 
+# ============================================================
+# KAFKA STREAM & SESSION ANALYTICS ENDPOINTS
+# ============================================================
 @app.get("/stream/results")
-def stream_results(limit: int = 100):
+def stream_results(limit: int = 100, session_id: Optional[str] = Query(default=None)):
     from backend.kafka_stream import recent_results
-    return recent_results(max(1, min(limit, 500)))
+
+    return recent_results(max(1, min(limit, 500)), session_id=session_id)
 
 
 @app.get("/stream/status")
 def stream_status_endpoint():
     from backend.kafka_stream import stream_status
+
     return stream_status()
 
 
 @app.get("/stream/metrics")
 def stream_metrics_endpoint():
     from backend.kafka_stream import stream_metrics
+
     return stream_metrics()
+
+
+@app.get("/api/v1/stream/sessions")
+def list_sessions_endpoint(limit: int = Query(default=25, ge=1, le=100)):
+    from backend.kafka_stream import list_stream_sessions
+
+    sessions = list_stream_sessions(limit=limit)
+    return {"total": len(sessions), "sessions": sessions}
+
+
+@app.get("/api/v1/stream/sessions/{session_id}/analytics")
+def session_analytics_endpoint(session_id: str, domain: str = Query(default="ALL")):
+    from backend.kafka_stream import get_session_analytics
+
+    return get_session_analytics(session_id=session_id, domain=domain)
+
+
+@app.post("/api/v1/stream/sessions/run-local-batch")
+def run_local_session_batch(
+    count: int = Query(default=40, ge=4, le=200),
+    detector: str = Query(default="ALL"),
+    label: Optional[str] = Query(default=None),
+):
+    """Run a local FL stream session without Kafka (useful when Docker is offline)."""
+    from backend.kafka_stream import run_local_fl_stream_session
+
+    try:
+        return run_local_fl_stream_session(count=count, detector=detector, label=label)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/stream/consumer/start")
 def start_stream_consumer():
     from backend.kafka_stream import start_consumer
+
     return {"started": start_consumer(), "status": "running"}
 
 
 @app.post("/stream/consumer/stop")
 def stop_stream_consumer():
     from backend.kafka_stream import stop_consumer
+
     stop_consumer()
     return {"status": "stopping"}
 
@@ -118,10 +183,14 @@ def stop_stream_consumer():
 def publish_business_event(event: dict):
     from backend.event_schema import EventValidationError, validate_event
     from backend.kafka_stream import publish_event
+
     try:
         validate_event(event)
-        return {"accepted": True, "event_id": publish_event(event),
-                "simulated_data": event["simulated_data"]}
+        return {
+            "accepted": True,
+            "event_id": publish_event(event),
+            "simulated_data": event["simulated_data"],
+        }
     except EventValidationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
@@ -129,34 +198,44 @@ def publish_business_event(event: dict):
 
 
 @app.post("/stream/producer/start")
-def start_stream_producer(events_per_second: float = 1.0, detector: str = "ALL",
-                          interval: float | None = None, event_type: str | None = None):
+def start_stream_producer(
+    events_per_second: float = 1.0,
+    detector: str = "ALL",
+    interval: float | None = None,
+    event_type: str | None = None,
+):
     from backend.kafka_stream import start_producer
-    # Compatibility with the previous ?interval=1&event_type=APP API.
+
     if event_type is not None:
         detector = event_type.upper()
     if interval is not None:
         events_per_second = 1.0 / max(0.05, interval)
     try:
-        started = start_producer(events_per_second, detector)
+        res = start_producer(events_per_second, detector)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return {"started": started, "events_per_second": events_per_second,
-            "mode": "dataset_replay", "detector": detector.upper(), "simulated_data": True}
+    return {
+        "started": res["started"],
+        "session_id": res["session_id"],
+        "events_per_second": events_per_second,
+        "mode": "unified_app_npa_fl_stream",
+        "detector": detector.upper(),
+        "simulated_data": True,
+    }
 
 
 @app.post("/stream/producer/stop")
 def stop_stream_producer():
     from backend.kafka_stream import stop_producer
-    stop_producer()
-    return {"status": "stopping"}
+
+    ended_sid = stop_producer()
+    return {"status": "stopping", "session_id": ended_sid}
 
 
 @app.websocket("/ws/events")
 async def event_socket(websocket: WebSocket):
-    import asyncio
-    from collections import deque
     from backend.kafka_stream import recent_results
+
     await websocket.accept()
     seen = set()
     recent_ids = deque(maxlen=500)

@@ -1626,9 +1626,14 @@
        ====================================================================== */
     const VIEW_META = {
         overview: {
-            eyebrow: "FRAUD DETECTION PLATFORM",
-            title: "SAFARI Monitoring Dashboard",
-            subtitle: "Simulated transaction monitoring across independent fraud detection models.",
+            eyebrow: "SAFARI COMMAND CENTER",
+            title: "Stream Session Overview",
+            subtitle: "Per-session real-time analytics across SAFARI's trained APP & NPA Federated Learning models.",
+        },
+        live: {
+            eyebrow: "REAL-TIME FL STREAMING · KAFKA + SHAP",
+            title: "Live Simulation",
+            subtitle: "Unified preprocessed APP (39f) + NPA (35f) stream routed strictly by trained feature-signature matching.",
         },
         verification: {
             eyebrow: "FEDERATED VERIFICATION · APP & NPA",
@@ -1669,7 +1674,9 @@
         if (titleEl) titleEl.textContent = meta.title;
         if (subEl) subEl.textContent = meta.subtitle;
 
-        if (normalized === "verification" && !state.verPub && !state.verLoading) {
+        if (normalized === "overview") {
+            void window.SafariOverview?.loadOverviewAnalytics();
+        } else if (normalized === "verification" && !state.verPub && !state.verLoading) {
             void loadVerificationPublic();
         } else if (normalized === "fl" && !state.flData && !state.flLoading) {
             void loadFLShowcase();
@@ -1686,6 +1693,7 @@
 
     function parseHash() {
         const h = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase();
+        if (h === "live" || h === "live-simulation") return "live";
         if (h === "verification" || h === "three-bank-verification") return "verification";
         if (h === "fl" || h === "federated-learning") return "fl";
         if (h === "governance" || h === "evaluation-governance") return "governance";
@@ -1700,6 +1708,7 @@
                 const scrollTarget = link.getAttribute("data-scroll");
                 const hashMap = {
                     overview: "#overview",
+                    live: "#live-simulation",
                     verification: "#verification",
                     fl: "#federated-learning",
                     governance: "#governance",

@@ -14,6 +14,9 @@ const prediction = document.getElementById("prediction");
 const riskLevel = document.getElementById("riskLevel");
 const riskDescription = document.getElementById("riskDescription");
 const eventBadge = document.getElementById("eventBadge");
+const featureMatchBadge = document.getElementById("featureMatchBadge");
+const modelMatchDetail = document.getElementById("modelMatchDetail");
+const thresholdNote = document.getElementById("thresholdNote");
 const riskCard = document.getElementById("riskCard");
 const eventTable = document.getElementById("eventTable");
 const eventCount = document.getElementById("eventCount");
@@ -89,6 +92,8 @@ streamBtn.addEventListener("click", async () => {
             streamRunning = false;
             streamSocket?.close();
             streamBtn.textContent = "START EVENT STREAM";
+            // Refresh Overview so the newly completed Kafka stream session is immediately selectable
+            window.SafariOverview?.loadOverviewAnalytics("latest");
         }
     } catch (error) {
         console.error(error);
@@ -134,12 +139,28 @@ function updateDashboard(data) {
     const primary = scored || detections.find((item) => item.status !== "skipped") || detections[0];
     const percentage = scored ? (Number(scored.probability) * 100).toFixed(2) : null;
 
-    modelName.textContent = data.event
-        ? `${data.event.event_type} | ${detections.map((item) => item.detector).join(", ") || "No detector"}`
-        : (scored?.detector || data.model || "No detector result");
+    modelName.textContent = scored
+        ? `${scored.detector} · ${scored.model_version}`
+        : (data.event
+            ? `${data.event.event_type} | ${detections.map((item) => item.detector).join(", ") || "No detector"}`
+            : (data.model || "No detector result"));
+    if (featureMatchBadge) {
+        const routingSummary = data.feature_routing?.routing_summary;
+        featureMatchBadge.textContent = routingSummary
+            ? `FEATURE MATCH: ${routingSummary}`
+            : (scored ? `FEATURE MATCH: ${scored.detector} VERIFIED` : "FEATURE MATCH: ABSTAINED");
+        featureMatchBadge.className = `badge ${scored ? "low" : "neutral"}`;
+    }
+    if (modelMatchDetail) {
+        modelMatchDetail.textContent = data.feature_routing?.routing_summary
+            || "Routed strictly by trained feature-signature match";
+    }
+    if (thresholdNote && scored?.threshold != null) {
+        thresholdNote.textContent = `Calibrated FL threshold: ${Number(scored.threshold).toFixed(6)} · ${scored.predicted_class === 1 ? "FLAGGED" : "NORMAL"}`;
+    }
     probability.textContent = percentage === null ? "—" : `${percentage}%`;
     probabilityBar.style.width = percentage === null ? "0%" : `${percentage}%`;
-    prediction.textContent = scored ? scored.predicted_class : "—";
+    prediction.textContent = scored ? (scored.predicted_class === 1 ? "1 (FLAGGED)" : "0 (NORMAL)") : "—";
     riskLevel.textContent = scored
         ? scored.risk_level
         : (primary?.status || "—").replaceAll("_", " ").toUpperCase();
@@ -213,7 +234,8 @@ function addEventToTable(data) {
     document.getElementById("emptyRow")?.remove();
 
     const event = data.event || {};
-    const results = detectionsFor(data)
+    const routingLine = data.feature_routing?.routing_summary ? `[${data.feature_routing.routing_summary}]\n` : "";
+    const results = routingLine + detectionsFor(data)
         .map((item) => {
             const score = item.risk_level
                 ? ` (${item.risk_level}, ${(Number(item.probability) * 100).toFixed(1)}%)`

@@ -1,27 +1,32 @@
-"""Reusable local SHAP explanations for SAFARI detector predictions."""
+"""Reusable local TreeSHAP explanations for SAFARI's trained APP & NPA Federated Learning LightGBM Boosters.
+
+Uses LightGBM's exact native C++ TreeSHAP (`predict(..., pred_contrib=True)`).
+For merged FedGBDT-Hybrid models where Hessian leaf refitting can leave unvisited leaves with
+`leaf_count=0`, builds an in-memory SHAP-only booster copy with strictly consistent positive
+bottom-up `leaf_count`/`internal_count` weights (zero change to split thresholds, leaf values,
+or predictions — bit-exact prediction parity).
+"""
+
+from __future__ import annotations
 
 import math
 import threading
 import time
+from typing import Any, Callable, Dict, List, Optional
 
+import lightgbm as lgb
 import numpy as np
 
 from backend import app_predictor, npa_predictor
 
-try:
-    import shap
-except ImportError:  # The pipeline must still score if the optional package is absent.
-    shap = None
-
-
 _lock = threading.Lock()
-_app_explainer = None
-_app_initialization_error = None
-_npa_explainer = None
-_npa_initialization_error = None
+_app_explainer: Optional[Any] = None
+_app_init_error: Optional[str] = None
+_npa_explainer: Optional[Any] = None
+_npa_init_error: Optional[str] = None
 
 
-def _json_value(value):
+def _json_value(value: Any) -> Any:
     if isinstance(value, np.generic):
         return value.item()
     if hasattr(value, "isoformat"):
@@ -31,7 +36,7 @@ def _json_value(value):
     return str(value)
 
 
-def _unavailable(status, message):
+def _unavailable(status: str, message: str) -> Dict[str, Any]:
     return {
         "status": status,
         "message": message,
@@ -47,160 +52,202 @@ def _unavailable(status, message):
     }
 
 
-def initialize_explainers():
-    """Build verified detector explainers once and reuse them for every event."""
-    global _app_explainer, _app_initialization_error, _npa_explainer, _npa_initialization_error
-    if (( _app_explainer is not None or _app_initialization_error is not None)
-            and (_npa_explainer is not None or _npa_initialization_error is not None)):
+def _rebalance_tree_covers_for_shap(booster: lgb.Booster) -> lgb.Booster:
+    """Return an in-memory Booster copy with consistent positive leaf/internal counts for TreeSHAP.
+
+    Recomputes exact `tree_sizes=` byte offsets required by LightGBM's text model loader.
+    Does NOT alter split features, thresholds, categorical decisions, or leaf values.
+    """
+    lines = booster.model_to_string().splitlines()
+    header_lines: List[str] = []
+    tree_blocks: List[str] = []
+    footer_lines: List[str] = []
+
+    i = 0
+    n = len(lines)
+    # 1. Read header up to first Tree=
+    while i < n and not lines[i].startswith("Tree="):
+        if not lines[i].startswith("tree_sizes="):
+            header_lines.append(lines[i])
+        i += 1
+    # Strip trailing blank lines in header
+    while header_lines and header_lines[-1].strip() == "":
+        header_lines.pop()
+
+    # 2. Read each Tree=k block
+    while i < n and lines[i].startswith("Tree="):
+        block: List[str] = []
+        while i < n and lines[i].strip() != "":
+            block.append(lines[i])
+            i += 1
+        while i < n and lines[i].strip() == "":
+            i += 1
+
+        kv: Dict[str, str] = {}
+        for line in block:
+            if "=" in line:
+                k, v = line.split("=", 1)
+                kv[k] = v
+
+        if "left_child" in kv and "right_child" in kv and "leaf_count" in kv:
+            left_children = [int(x) for x in kv["left_child"].split()]
+            right_children = [int(x) for x in kv["right_child"].split()]
+            leaf_counts = [max(1, int(x)) for x in kv["leaf_count"].split()]
+            internal_counts = [0] * len(left_children)
+
+            def _cover(node: int) -> int:
+                if node < 0:
+                    return leaf_counts[~node]
+                total = _cover(left_children[node]) + _cover(right_children[node])
+                internal_counts[node] = total
+                return total
+
+            if left_children:
+                _cover(0)
+
+            repaired: List[str] = []
+            for line in block:
+                if line.startswith("leaf_count="):
+                    repaired.append("leaf_count=" + " ".join(str(x) for x in leaf_counts))
+                elif line.startswith("internal_count="):
+                    repaired.append("internal_count=" + " ".join(str(x) for x in internal_counts))
+                else:
+                    repaired.append(line)
+            tree_blocks.append("\n".join(repaired) + "\n\n")
+        else:
+            tree_blocks.append("\n".join(block) + "\n\n")
+
+    # 3. Read remaining footer (end of trees, feature_importances, parameters, etc.)
+    footer_lines = lines[i:]
+    tree_sizes_line = "tree_sizes=" + " ".join(str(len(tb.encode("utf-8"))) for tb in tree_blocks)
+    rebuilt = "\n".join(header_lines + [tree_sizes_line, ""]) + "\n" + "".join(tree_blocks) + "\n".join(footer_lines) + "\n"
+    return lgb.Booster(model_str=rebuilt)
+
+
+class _NativeLGBMTreeShapExplainer:
+    """Thin callable wrapper around LightGBM native exact TreeSHAP (`pred_contrib=True`)."""
+
+    def __init__(self, booster: lgb.Booster):
+        self.booster = booster
+
+    def __call__(self, X: Any) -> tuple[np.ndarray, float]:
+        contrib = np.asarray(self.booster.predict(X, pred_contrib=True), dtype=float)
+        row = contrib[0] if contrib.ndim == 2 else contrib.reshape(-1)
+        return row[:-1], float(row[-1])
+
+
+def initialize_explainers() -> None:
+    """Build reusable TreeSHAP explainers once for both LightGBM FL Boosters."""
+    global _app_explainer, _app_init_error, _npa_explainer, _npa_init_error
+    if (_app_explainer is not None or _app_init_error is not None) and (
+        _npa_explainer is not None or _npa_init_error is not None
+    ):
         return
     with _lock:
-        if shap is None:
-            _app_initialization_error = "SHAP is not installed"
-            _npa_initialization_error = "SHAP is not installed"
-            return
-        if _app_explainer is None and _app_initialization_error is None:
+        if _app_explainer is None and _app_init_error is None:
             try:
-                # The saved APP LightGBM model contains native categorical splits.
-                # SHAP 0.51 rejects external background matrices for this model type,
-                # so TreeExplainer must use the model's tree-path training distribution.
-                _app_explainer = shap.TreeExplainer(
-                    app_predictor.model,
-                    feature_perturbation="tree_path_dependent",
-                    model_output="raw",
-                )
-            except Exception as exc:  # Keep model scoring independent from SHAP startup.
-                _app_initialization_error = f"{type(exc).__name__}: {exc}"
-        if _npa_explainer is None and _npa_initialization_error is None:
+                _app_explainer = _NativeLGBMTreeShapExplainer(_rebalance_tree_covers_for_shap(app_predictor.model))
+            except Exception as exc:
+                _app_init_error = f"{type(exc).__name__}: {exc}"
+        if _npa_explainer is None and _npa_init_error is None:
             try:
-                background = npa_predictor.npa_background_sample()
-                _npa_explainer = shap.TreeExplainer(
-                    npa_predictor.model,
-                    data=background,
-                    feature_perturbation="interventional",
-                    model_output="raw",
-                )
-            except Exception as exc:  # Never block NPA scoring if SHAP setup fails.
-                _npa_initialization_error = f"{type(exc).__name__}: {exc}"
+                _npa_explainer = _NativeLGBMTreeShapExplainer(_rebalance_tree_covers_for_shap(npa_predictor.model))
+            except Exception as exc:
+                _npa_init_error = f"{type(exc).__name__}: {exc}"
 
 
-def explain_app(X, prediction_probability):
-    """Explain the exact prepared APP DataFrame used for prediction.
-
-    Values are raw-margin SHAP contributions. `explained_probability` is the
-    sigmoid of base value plus contributions and is used only for additivity
-    validation, not to present SHAP values as percentages.
-    """
+def _run_tree_shap(
+    explainer: Any,
+    init_error: Optional[str],
+    detector: str,
+    X: Any,
+    feature_names: List[str],
+    prediction_probability: float,
+    display_fn: Optional[Callable[[str, Any], Any]] = None,
+) -> Dict[str, Any]:
     initialize_explainers()
-    if _app_explainer is None:
-        return _unavailable(
-            "failed",
-            f"APP TreeExplainer is unavailable: {_app_initialization_error or 'unknown initialization error'}",
-        )
+    if explainer is None:
+        return _unavailable("failed", f"{detector} TreeSHAP unavailable: {init_error or 'unknown error'}")
 
     started = time.perf_counter()
     try:
-        shap_result = _app_explainer(X, check_additivity=True)
-        contributions = np.asarray(shap_result.values)[0]
-        base_value = float(np.asarray(shap_result.base_values).reshape(-1)[0])
-        explained_output = float(base_value + contributions.sum())
-        explained_probability = float(1.0 / (1.0 + math.exp(-explained_output)))
+        contributions, base_value = explainer(X)
+        if not np.all(np.isfinite(contributions)) or not math.isfinite(base_value):
+            raise ValueError("Non-finite SHAP contribution detected")
+
+        explained_output = float(base_value + float(np.sum(contributions)))
+        explained_probability = float(1.0 / (1.0 + math.exp(-max(-60.0, min(60.0, explained_output)))))
         additivity_error = abs(explained_probability - float(prediction_probability))
 
-        feature_rows = [
-            {
-                "name": name,
-                "value": _json_value(X.iloc[0][name]),
-                "contribution": float(contribution),
-            }
-            for name, contribution in zip(app_predictor.APP_FEATURES, contributions, strict=True)
-        ]
-        increasing = sorted((row for row in feature_rows if row["contribution"] > 0),
-                            key=lambda row: row["contribution"], reverse=True)[:5]
-        decreasing = sorted((row for row in feature_rows if row["contribution"] < 0),
-                            key=lambda row: row["contribution"])[:5]
+        feature_rows = []
+        for name, contrib in zip(feature_names, contributions, strict=True):
+            raw_v = _json_value(X.iloc[0][name])
+            disp_v = display_fn(name, raw_v) if display_fn else raw_v
+            if isinstance(disp_v, float):
+                disp_v = round(disp_v, 4)
+            feature_rows.append(
+                {
+                    "name": name,
+                    "value": disp_v,
+                    "contribution": round(float(contrib), 6),
+                }
+            )
+
+        increasing = sorted(
+            (r for r in feature_rows if r["contribution"] > 0),
+            key=lambda r: r["contribution"],
+            reverse=True,
+        )[:5]
+        decreasing = sorted(
+            (r for r in feature_rows if r["contribution"] < 0),
+            key=lambda r: r["contribution"],
+        )[:5]
+
         return {
             "status": "success",
-            "message": (
-                "TreeExplainer contributions are in raw-margin (log-odds) space; "
-                "they are not percentages."
-            ),
+            "message": f"Local TreeSHAP raw-margin contributions for {detector} FL LightGBM Booster.",
             "model_output_space": "raw_margin_log_odds",
-            "base_value": base_value,
-            "explained_output": explained_output,
-            "explained_probability": explained_probability,
-            "additivity_error": additivity_error,
+            "base_value": round(base_value, 6),
+            "explained_output": round(explained_output, 6),
+            "explained_probability": round(explained_probability, 6),
+            "additivity_error": round(additivity_error, 8),
             "latency_ms": round((time.perf_counter() - started) * 1000, 3),
             "features": feature_rows,
             "top_increasing": increasing,
             "top_decreasing": decreasing,
         }
     except Exception as exc:
-        result = _unavailable("failed", f"{type(exc).__name__}: {exc}")
-        result["latency_ms"] = round((time.perf_counter() - started) * 1000, 3)
-        return result
+        return _unavailable("failed", f"{detector} SHAP explanation failed: {type(exc).__name__}: {exc}")
 
 
-def explain_npa(X, prediction_probability):
-    """Explain the exact verified, encoded 35-column NPA input used to score."""
+def explain_app(X: Any, prediction_probability: float) -> Dict[str, Any]:
     initialize_explainers()
-    if _npa_explainer is None:
-        return _unavailable(
-            "failed",
-            f"NPA TreeExplainer is unavailable: {_npa_initialization_error or 'unknown initialization error'}",
-        )
-
-    started = time.perf_counter()
-    try:
-        shap_result = _npa_explainer(X, check_additivity=True)
-        contributions = np.asarray(shap_result.values)[0]
-        base_value = float(np.asarray(shap_result.base_values).reshape(-1)[0])
-        explained_output = float(base_value + contributions.sum())
-        explained_probability = float(1.0 / (1.0 + math.exp(-explained_output)))
-        additivity_error = abs(explained_probability - float(prediction_probability))
-        feature_rows = [
-            {
-                "name": name,
-                "value": _json_value(X.iloc[0][name]),
-                "contribution": float(contribution),
-            }
-            for name, contribution in zip(npa_predictor.NPA_FEATURES, contributions, strict=True)
-        ]
-        increasing = sorted((row for row in feature_rows if row["contribution"] > 0),
-                            key=lambda row: row["contribution"], reverse=True)[:5]
-        decreasing = sorted((row for row in feature_rows if row["contribution"] < 0),
-                            key=lambda row: row["contribution"])[:5]
-        return {
-            "status": "success",
-            "message": (
-                "TreeExplainer contributions are in raw-margin (log-odds) space; "
-                "they are not percentages. NPA categorical codes match the "
-                "training notebook's LabelEncoder ordering."
-            ),
-            "model_output_space": "raw_margin_log_odds",
-            "base_value": base_value,
-            "explained_output": explained_output,
-            "explained_probability": explained_probability,
-            "additivity_error": additivity_error,
-            "latency_ms": round((time.perf_counter() - started) * 1000, 3),
-            "features": feature_rows,
-            "top_increasing": increasing,
-            "top_decreasing": decreasing,
-        }
-    except Exception as exc:
-        result = _unavailable("failed", f"{type(exc).__name__}: {exc}")
-        result["latency_ms"] = round((time.perf_counter() - started) * 1000, 3)
-        return result
+    return _run_tree_shap(
+        _app_explainer,
+        _app_init_error,
+        "APP",
+        X,
+        app_predictor.APP_FEATURES,
+        prediction_probability,
+    )
 
 
-def explain_detection(detector, prepared_input, prediction_probability):
-    """Return a genuine explanation where the input schema is verified."""
+def explain_npa(X: Any, prediction_probability: float) -> Dict[str, Any]:
+    initialize_explainers()
+    return _run_tree_shap(
+        _npa_explainer,
+        _npa_init_error,
+        "NPA",
+        X,
+        npa_predictor.NPA_FEATURES,
+        prediction_probability,
+        display_fn=npa_predictor.display_npa_feature_value,
+    )
+
+
+def explain_detection(detector: str, score_input: Any, prediction_probability: float) -> Dict[str, Any]:
     if detector == "APP":
-        return explain_app(prepared_input, prediction_probability)
-    if detector == "ATO":
-        return _unavailable(
-            "unsupported_schema",
-            "ATO SHAP is disabled: the saved 34-column artifact has no verified original feature names or encoder.",
-        )
+        return explain_app(score_input, prediction_probability)
     if detector == "NPA":
-        return explain_npa(prepared_input, prediction_probability)
-    return _unavailable("unsupported_detector", f"No SHAP service is configured for {detector}.")
+        return explain_npa(score_input, prediction_probability)
+    return _unavailable("unsupported_schema", f"SHAP is enabled for active FL models (APP & NPA), not {detector}.")
