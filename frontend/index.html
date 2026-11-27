@@ -7,7 +7,7 @@
 
     <title>SAFARI | Fraud Risk Monitoring</title>
 
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
@@ -28,16 +28,30 @@
 
 
             <nav>
-                <a class="active">
+                <div class="nav-group-label">LIVE MONITORING</div>
+                <a class="active" href="#overview" data-view="overview">
                     <span>Overview</span>
                 </a>
 
-                <a>
+                <a href="#overview" data-view="overview" data-scroll="simulationPanel">
                     <span>Live Simulation</span>
                 </a>
 
-                <a>
+                <a href="#overview" data-view="overview" data-scroll="modelStatusSection">
                     <span>Model Status</span>
+                </a>
+
+                <div class="nav-group-label">FEDERATED LEARNING &amp; GOVERNANCE</div>
+                <a href="#verification" data-view="verification">
+                    <span>Three-Bank Verification</span>
+                </a>
+
+                <a href="#federated-learning" data-view="fl">
+                    <span>Federated Learning</span>
+                </a>
+
+                <a href="#governance" data-view="governance">
+                    <span>Evaluation &amp; Governance</span>
                 </a>
             </nav>
 
@@ -63,13 +77,13 @@
             <header class="topbar">
 
                 <div>
-                    <p class="eyebrow">FRAUD DETECTION PLATFORM</p>
+                    <p id="headerEyebrow" class="eyebrow">FRAUD DETECTION PLATFORM</p>
 
-                    <h2>
+                    <h2 id="headerTitle">
                         SAFARI Monitoring Dashboard
                     </h2>
 
-                    <p class="subtitle">
+                    <p id="headerSubtitle" class="subtitle">
                         Simulated transaction monitoring across independent
                         fraud detection models.
                     </p>
@@ -87,8 +101,9 @@
             </header>
 
 
+            <div id="view-overview" class="view-panel">
             <!-- SIMULATION CONTROL -->
-            <section class="simulation-panel">
+            <section id="simulationPanel" class="simulation-panel">
 
                 <div>
 
@@ -343,7 +358,7 @@
 
 
             <!-- MODEL STATUS -->
-            <section class="section">
+            <section id="modelStatusSection" class="section">
 
                 <div class="section-heading">
 
@@ -458,6 +473,22 @@
                 </div>
 
             </section>
+            </div>
+
+            <!-- THREE-BANK VERIFICATION VIEW -->
+            <div id="view-verification" class="view-panel hidden">
+                <div id="verificationRoot"></div>
+            </div>
+
+            <!-- FEDERATED LEARNING VIEW -->
+            <div id="view-fl" class="view-panel hidden">
+                <div id="flRoot"></div>
+            </div>
+
+            <!-- EVALUATION & GOVERNANCE VIEW -->
+            <div id="view-governance" class="view-panel hidden">
+                <div id="governanceRoot"></div>
+            </div>
 
         </main>
 
@@ -465,6 +496,8 @@
 
 
     <script src="script.js?v=5"></script>
+    <script src="fl_charts.js?v=1"></script>
+    <script src="fl_pages.js?v=1"></script>
 
 </body>
 

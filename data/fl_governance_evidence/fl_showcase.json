@@ -1,0 +1,2766 @@
+{
+  "generated_at": "2026-11-27T15:42:16Z",
+  "read_only_historical_evidence": true,
+  "training_executed_by_this_request": false,
+  "algorithm": "FedGBDT-Hybrid",
+  "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+  "dp_enabled": false,
+  "deployed_inference_version": "APP_B_v1",
+  "original_app_lineage": {
+    "deployed_inference_version": "APP_B_v1",
+    "active_fl_version": "APP_FL_v1",
+    "historical_versions": [
+      {
+        "model_version": "APP_B_v1",
+        "cohort_group": "ORIGINAL_BASELINE",
+        "parent_model_version": null,
+        "promotion_status": "deployed",
+        "is_deployed": true,
+        "is_active_fl": false,
+        "num_trees": 4,
+        "training_round": null,
+        "training_method": "centralized_temporal_baseline",
+        "created_at": "2026-08-14T12:23:41Z",
+        "val_pr_auc": 0.85668,
+        "val_roc_auc": 0.996663,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162
+        }
+      },
+      {
+        "model_version": "APP_FL_v1",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_B_v1",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": true,
+        "num_trees": 10,
+        "training_round": 1,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-09T14:09:29.779630+00:00",
+        "val_pr_auc": 0.9610516701531878,
+        "val_roc_auc": 0.9982212111009271,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9973157303974397,
+          "calibrated_standard_10_fpr": 0.0010866794499262804
+        }
+      },
+      {
+        "model_version": "APP_FL_v2",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v1",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 16,
+        "training_round": 2,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:41:22.822917+00:00",
+        "val_pr_auc": 0.956680170045532,
+        "val_roc_auc": 0.9981876975739324,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.997363370333478,
+          "calibrated_standard_10_fpr": 0.0011063103462602255
+        }
+      },
+      {
+        "model_version": "APP_FL_v3",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v2",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 22,
+        "training_round": 3,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:41:30.396409+00:00",
+        "val_pr_auc": 0.9555126218665999,
+        "val_roc_auc": 0.9982605700105374,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9971247797050443,
+          "calibrated_standard_10_fpr": 0.0012376710029769404
+        }
+      },
+      {
+        "model_version": "APP_FL_v4",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v3",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 28,
+        "training_round": 4,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:41:38.218806+00:00",
+        "val_pr_auc": 0.9552198654407874,
+        "val_roc_auc": 0.9984971910988073,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9960460962260999,
+          "calibrated_standard_10_fpr": 0.0016933140451989345
+        }
+      },
+      {
+        "model_version": "APP_FL_v5",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v4",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 34,
+        "training_round": 5,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:41:46.089916+00:00",
+        "val_pr_auc": 0.9551566440915079,
+        "val_roc_auc": 0.9983735807411009,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9959230736763979,
+          "calibrated_standard_10_fpr": 0.0018017980344470848
+        }
+      },
+      {
+        "model_version": "APP_FL_v6",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v5",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 40,
+        "training_round": 6,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:41:54.970195+00:00",
+        "val_pr_auc": 0.9547197653957272,
+        "val_roc_auc": 0.9983373393688858,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9958007664092966,
+          "calibrated_standard_10_fpr": 0.0018284065893123113
+        }
+      },
+      {
+        "model_version": "APP_FL_v7",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v6",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 46,
+        "training_round": 7,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:42:02.988437+00:00",
+        "val_pr_auc": 0.954861398121207,
+        "val_roc_auc": 0.9983628252370887,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9943991799912885,
+          "calibrated_standard_10_fpr": 0.0018633315316737517
+        }
+      },
+      {
+        "model_version": "APP_FL_v8",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v7",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 52,
+        "training_round": 8,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:42:12.046025+00:00",
+        "val_pr_auc": 0.954701251049377,
+        "val_roc_auc": 0.9983582268694313,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.8395643383583007,
+          "calibrated_standard_10_fpr": 0.0019044459960422119
+        }
+      },
+      {
+        "model_version": "APP_FL_v9",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v8",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 58,
+        "training_round": 9,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:42:20.410106+00:00",
+        "val_pr_auc": 0.9558453709846887,
+        "val_roc_auc": 0.998370268357619,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.8590826808862927,
+          "calibrated_standard_10_fpr": 0.001995695801238438
+        }
+      },
+      {
+        "model_version": "APP_FL_v10",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v9",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 64,
+        "training_round": 10,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:42:30.194516+00:00",
+        "val_pr_auc": 0.9554847521583065,
+        "val_roc_auc": 0.9983023839808458,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9150976269056494,
+          "calibrated_standard_10_fpr": 0.0024685746607261286
+        }
+      },
+      {
+        "model_version": "APP_FL_v11",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_B_v1",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 4,
+        "training_round": 1,
+        "training_method": "FedGBDT-DP-record_level (Fixed-Topology add_remove Adjacency, sigma=2.5)",
+        "created_at": "2026-11-11T15:49:42.270238+00:00",
+        "val_pr_auc": 0.9590896895290706,
+        "val_roc_auc": 0.9979200569885835,
+        "thresholds": {
+          "strict_01_fpr": 0.998776268560098,
+          "standard_10_fpr": 0.001158622481125492,
+          "calibrated_strict_01_fpr": 0.998776268560098,
+          "calibrated_standard_10_fpr": 0.001158622481125492,
+          "baseline_strict_01_fpr": 0.998786,
+          "baseline_standard_10_fpr": 0.001162
+        }
+      },
+      {
+        "model_version": "APP_FL_v12",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_FL_v11",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 4,
+        "training_round": 2,
+        "training_method": "FedGBDT-DP-record_level (Fixed-Topology add_remove Adjacency, sigma=2.5)",
+        "created_at": "2026-11-11T15:49:47.012652+00:00",
+        "val_pr_auc": 0.9590895524040582,
+        "val_roc_auc": 0.9979166276974493,
+        "thresholds": {
+          "strict_01_fpr": 0.9987666839809197,
+          "standard_10_fpr": 0.0011554756806493392,
+          "calibrated_strict_01_fpr": 0.9987666839809197,
+          "calibrated_standard_10_fpr": 0.0011554756806493392,
+          "baseline_strict_01_fpr": 0.998786,
+          "baseline_standard_10_fpr": 0.001162
+        }
+      },
+      {
+        "model_version": "APP_FL_SAMP_v1",
+        "cohort_group": "HISTORICAL_ORIGINAL_FL",
+        "parent_model_version": "APP_B_v1",
+        "promotion_status": "validated",
+        "is_deployed": false,
+        "is_active_fl": false,
+        "num_trees": 10,
+        "training_round": 1,
+        "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+        "created_at": "2026-10-06T12:41:06.793921+00:00",
+        "val_pr_auc": 0.9610517048802512,
+        "val_roc_auc": 0.9982219904852759,
+        "thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162,
+          "calibrated_strict_01_fpr": 0.9973157452171978,
+          "calibrated_standard_10_fpr": 0.0010867488369628055
+        }
+      }
+    ],
+    "hybrid_experiment_candidate": {
+      "model_version": "APP_FL_HYBRID_R5_v1",
+      "cohort_group": "RESTORED_FEDGBDT_HYBRID_EXPERIMENT",
+      "parent_model_version": "APP_B_v1",
+      "promotion_status": "validated",
+      "governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+      "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+      "dp_enabled": false,
+      "is_deployed": false,
+      "trees_before": 4,
+      "trees_after": 10,
+      "residual_trees_added": 6,
+      "shared_changed_leaves": 50,
+      "shared_total_leaves": 124,
+      "shared_leaf_delta_l2_norm": 0.035566,
+      "model_txt_sha256": "066807c3176128003bdfcf2b05a71c17be51db254dc664fdd1043ff533ce46e8"
+    },
+    "historical_vs_hybrid_distinction": "APP_B_v1 and historical APP_FL_v1..v12 / APP_FL_SAMP_v1 reside untouched in models/app/. APP_FL_HYBRID_R5_v1 is the restored three-bank FedGBDT-Hybrid candidate (Hessian-weighted shared-tree Newton refinement + 6 local residual trees) trained on verified PaySim test-origin feedback in an isolated experiment workspace; it is NOT deployed."
+  },
+  "hybrid_experiment": {
+    "available": true,
+    "executed_at_utc": "2026-11-21T20:49:06.849032+00:00",
+    "preregistered_plan": {
+      "algorithm": "FedGBDT-Hybrid (Hessian-Weighted Shared-Tree Newton Refinement + Local Residual-Tree Expansion)",
+      "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+      "dp_enabled": false,
+      "dp_mode": "off",
+      "privacy_disclosure": "NON_DP_FEDGBDT_HYBRID: Raw bank training records stay physically bank-local and are never sent to the Flower coordinator, but this algorithm is NOT formally differentially private and does NOT use secure aggregation. Model parameter updates can still leak information without additional privacy protections.",
+      "parent_model_version": "APP_B_v1",
+      "parent_model_txt_sha256": "7c822b8abeb4db717cd49698e71c0fdf1f7d48cabd28f3868448cdbd8053aa07",
+      "parent_tree_count": 4,
+      "feature_schema_version": "app_39_ablated_v1",
+      "feature_count": 39,
+      "coordinator": "flwr.server.Server + SimpleClientManager + InProcessFlowerClientProxy + LightGBMHybridFedStrategy",
+      "candidate_version_prefix": "APP_FL_HYBRID_R5_v",
+      "num_rounds": 1,
+      "leaf_aggregation_mode": "hessian",
+      "local_trees_per_round": 2,
+      "expected_trees_after_round_1": 10,
+      "leaf_refit_decay": 0.75,
+      "newton_step_size": 0.0625,
+      "newton_l2_reg": 100.0,
+      "residual_tree_learning_rate": 0.015,
+      "residual_tree_num_leaves": 15,
+      "max_total_trees": 30,
+      "protected_base_trees": 4,
+      "pruning_strategy": "combined",
+      "expand_from_approved_pool": true,
+      "reproducibility_seed": 42,
+      "auto_deploy": false
+    },
+    "sufficiency_and_expansion_audit": {
+      "audit_verdict": "EXPANSION_JUSTIFIED_AND_APPROVED",
+      "ready": true,
+      "blockers": [],
+      "base_180_assessment": {
+        "sufficient_for_hybrid_residual_growth": false,
+        "total_rows": 180,
+        "total_positives": 37,
+        "sample_prevalence": 0.205556,
+        "enrichment_factor_vs_pool": 9.4161,
+        "deficiencies": [
+          "Severe shared-tree leaf sparsity: only 17.7%-20.2% (22-25/124) of APP_B_v1 leaves are occupied per bank, leaving ~80% of leaves unrefined by Newton updates.",
+          "Extreme 9.42x artificial fraud enrichment (20.56% vs 2.18% natural pool prevalence) distorts scale_pos_weight and residual-tree splits.",
+          "Tiny per-bank sample counts (45-81 rows, 11-14 positives, min_data_in_leaf=11..20) severely limit 15-leaf residual tree splits and elevate overfitting risk.",
+          "client_1 has 0 strict FNs and 0 strict FPs in the 180-record subset (zero strict-threshold error signal)."
+        ],
+        "per_bank": {
+          "client_1": {
+            "rows": 81,
+            "positives": 11,
+            "negatives": 70,
+            "prevalence": 0.135802,
+            "occupied_leaves": 25,
+            "total_leaves": 124,
+            "leaf_coverage_ratio": 0.2016,
+            "min_data_in_leaf_1x": 20,
+            "outcome_breakdown_strict": {
+              "TP": 11,
+              "TN": 70,
+              "FP": 0,
+              "FN": 0
+            },
+            "overlap_historical_consumed": 0,
+            "overlap_validation": 0,
+            "overlap_final_eval": 0
+          },
+          "client_2": {
+            "rows": 54,
+            "positives": 12,
+            "negatives": 42,
+            "prevalence": 0.222222,
+            "occupied_leaves": 23,
+            "total_leaves": 124,
+            "leaf_coverage_ratio": 0.1855,
+            "min_data_in_leaf_1x": 13,
+            "outcome_breakdown_strict": {
+              "TP": 10,
+              "TN": 42,
+              "FP": 0,
+              "FN": 2
+            },
+            "overlap_historical_consumed": 0,
+            "overlap_validation": 0,
+            "overlap_final_eval": 0
+          },
+          "client_3": {
+            "rows": 45,
+            "positives": 14,
+            "negatives": 31,
+            "prevalence": 0.311111,
+            "occupied_leaves": 22,
+            "total_leaves": 124,
+            "leaf_coverage_ratio": 0.1774,
+            "min_data_in_leaf_1x": 11,
+            "outcome_breakdown_strict": {
+              "TP": 13,
+              "TN": 31,
+              "FP": 0,
+              "FN": 1
+            },
+            "overlap_historical_consumed": 0,
+            "overlap_validation": 0,
+            "overlap_final_eval": 0
+          }
+        }
+      },
+      "approved_pool_expansion_plan": {
+        "expansion_applied": true,
+        "source_partition": "TEST_ORIGIN_FEEDBACK_CANDIDATE (PaySim step 651..688)",
+        "total_pool_rows": 17407,
+        "existing_r4_verified_rows_preserved": 180,
+        "additional_unused_pool_rows": 17227,
+        "pool_positives": 380,
+        "pool_negatives": 17027,
+        "natural_prevalence": 0.02183,
+        "enrichment_factor_after_expansion": 1.0,
+        "sampling_protocol": "Complete non-cherry-picked enumeration of all 17,407 approved 39-feature records in PaySim steps 651..688 preserving exact deterministic R2.1 non-IID bank assignment (seed=143). Eliminates the 9.42x stratified enrichment bias completely, raises per-bank leaf occupancy to 38.7%-49.2%, and passes all 17,227 additional records through genuine APP_B_v1 inference FIRST, followed by privileged delayed verification before bank-local FL eligibility.",
+        "r4_180_evidence_preserved_immutable": true,
+        "per_bank": {
+          "client_1": {
+            "total_approved_pool_rows": 5453,
+            "existing_r4_verified_rows": 81,
+            "additional_unused_pool_rows": 5372,
+            "positives": 77,
+            "negatives": 5376,
+            "natural_prevalence": 0.014121,
+            "occupied_leaves": 48,
+            "total_leaves": 124,
+            "leaf_coverage_ratio": 0.3871,
+            "min_data_in_leaf_1x": 50,
+            "overlap_historical_consumed": 0,
+            "overlap_validation": 0,
+            "overlap_final_eval": 0
+          },
+          "client_2": {
+            "total_approved_pool_rows": 7077,
+            "existing_r4_verified_rows": 54,
+            "additional_unused_pool_rows": 7023,
+            "positives": 210,
+            "negatives": 6867,
+            "natural_prevalence": 0.029674,
+            "occupied_leaves": 61,
+            "total_leaves": 124,
+            "leaf_coverage_ratio": 0.4919,
+            "min_data_in_leaf_1x": 50,
+            "overlap_historical_consumed": 0,
+            "overlap_validation": 0,
+            "overlap_final_eval": 0
+          },
+          "client_3": {
+            "total_approved_pool_rows": 4877,
+            "existing_r4_verified_rows": 45,
+            "additional_unused_pool_rows": 4832,
+            "positives": 93,
+            "negatives": 4784,
+            "natural_prevalence": 0.019069,
+            "occupied_leaves": 50,
+            "total_leaves": 124,
+            "leaf_coverage_ratio": 0.4032,
+            "min_data_in_leaf_1x": 50,
+            "overlap_historical_consumed": 0,
+            "overlap_validation": 0,
+            "overlap_final_eval": 0
+          }
+        }
+      },
+      "partition_disjointness": {
+        "baseline_training_step_max": 550,
+        "historical_tuning_gating_step_range": [
+          551,
+          650
+        ],
+        "historical_consumed_fl_rows": 361,
+        "feedback_pool_step_range": [
+          651,
+          688
+        ],
+        "reserved_candidate_validation_step_range": [
+          689,
+          700
+        ],
+        "reserved_candidate_validation_rows": 9012,
+        "reserved_final_evaluation_step_range": [
+          701,
+          743
+        ],
+        "reserved_final_evaluation_rows": 4485,
+        "cross_bank_duplicate_r4_ids": 0,
+        "pool_overlap_historical_consumed_fl": 0,
+        "pool_overlap_reserved_validation": 0,
+        "pool_overlap_reserved_final_evaluation": 0,
+        "retrospective_exposure_disclosure": "All three post-650 cohorts (651..688, 689..700, 701..743) originate from previously inspected PaySim global_test.pkl. Disjointness prevents intra-experiment train/val/eval leakage, but does NOT constitute an independently blind holdout."
+      }
+    },
+    "three_bank_clients": {
+      "client_1": {
+        "bank_id": "client_1",
+        "r4_original_180_rows": 81,
+        "approved_pool_expansion_rows": 5372,
+        "total_verified_rows": 5453,
+        "positives": 77,
+        "negatives": 5376,
+        "prevalence": 0.014121,
+        "verified_strict_outcomes_pre_fl": {
+          "TP": 72,
+          "TN": 5373,
+          "FP": 3,
+          "FN": 5
+        },
+        "sandbox_feedback_db": "serving/simulation_data/r5_hybrid_experiment/clients/client_1/hybrid_local_feedback.db",
+        "local_update_executed": true,
+        "local_trees_before": 4,
+        "local_trees_after": 6,
+        "local_residual_trees_trained": 2,
+        "local_shared_changed_leaves": 42,
+        "local_shared_leaf_delta_l2": 0.243214,
+        "local_shared_leaf_delta_linf": 0.124224,
+        "local_model_sha256": "b16864c3cbfef14da8da72ed4fa45ab30f7bc96a4b44732524562fec6709ebc6"
+      },
+      "client_2": {
+        "bank_id": "client_2",
+        "r4_original_180_rows": 54,
+        "approved_pool_expansion_rows": 7023,
+        "total_verified_rows": 7077,
+        "positives": 210,
+        "negatives": 6867,
+        "prevalence": 0.029674,
+        "verified_strict_outcomes_pre_fl": {
+          "TP": 198,
+          "TN": 6851,
+          "FP": 16,
+          "FN": 12
+        },
+        "sandbox_feedback_db": "serving/simulation_data/r5_hybrid_experiment/clients/client_2/hybrid_local_feedback.db",
+        "local_update_executed": true,
+        "local_trees_before": 4,
+        "local_trees_after": 6,
+        "local_residual_trees_trained": 2,
+        "local_shared_changed_leaves": 49,
+        "local_shared_leaf_delta_l2": 0.214659,
+        "local_shared_leaf_delta_linf": 0.10881,
+        "local_model_sha256": "54880421feb251c4632d96ae184cfed9930af369eb220e55c52eab7e63a2e16f"
+      },
+      "client_3": {
+        "bank_id": "client_3",
+        "r4_original_180_rows": 45,
+        "approved_pool_expansion_rows": 4832,
+        "total_verified_rows": 4877,
+        "positives": 93,
+        "negatives": 4784,
+        "prevalence": 0.019069,
+        "verified_strict_outcomes_pre_fl": {
+          "TP": 87,
+          "TN": 4773,
+          "FP": 11,
+          "FN": 6
+        },
+        "sandbox_feedback_db": "serving/simulation_data/r5_hybrid_experiment/clients/client_3/hybrid_local_feedback.db",
+        "local_update_executed": true,
+        "local_trees_before": 4,
+        "local_trees_after": 6,
+        "local_residual_trees_trained": 2,
+        "local_shared_changed_leaves": 41,
+        "local_shared_leaf_delta_l2": 0.398413,
+        "local_shared_leaf_delta_linf": 0.253247,
+        "local_model_sha256": "829d9f968aad66e3aa76cf5d588521615ee98e570f8f09f140ef0657dcb55ce0"
+      }
+    },
+    "fl_round_evidence": {
+      "candidate_artifacts": {
+        "candidate_version": "APP_FL_HYBRID_R5_v1",
+        "parent_model_version": "APP_B_v1",
+        "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+        "dp_enabled": false,
+        "candidate_dir": "serving/simulation_data/r5_hybrid_experiment/models/app/federated/APP_FL_HYBRID_R5_v1",
+        "model_txt_sha256": "066807c3176128003bdfcf2b05a71c17be51db254dc664fdd1043ff533ce46e8",
+        "model_pkl_sha256": "6ba3d790f185fa77c99035d0fe7406367b214325a4b8d1fd075ff1f1d2a3bff3",
+        "metadata_json_sha256": "c7bef1534ee195c588bcdc8b0858caa6e92cd94b69e2ff5519f2f00a83f30107",
+        "trees_before": 4,
+        "trees_after": 10,
+        "reload_inference_parity_verified": true,
+        "reload_max_abs_diff": 0.0,
+        "promotion_status_in_sandbox": "validated",
+        "strategy_validation_gate_passed": true,
+        "aggregation_metadata": {
+          "leaf_aggregation_mode": "hessian",
+          "client_count": 3,
+          "normalized_client_weights": [
+            0.313265,
+            0.406561,
+            0.280175
+          ],
+          "base_trees_count": 4,
+          "residual_trees_collected": 6,
+          "pre_prune_trees_count": 10,
+          "trees_pruned_count": 0,
+          "final_trees_count": 10,
+          "max_total_trees": 30,
+          "protected_base_trees": 4,
+          "pruning_strategy": "combined",
+          "pruning_applied": false,
+          "kept_tree_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "pruned_tree_indices": [],
+          "post_prune_scale_factor": 1.0,
+          "selected_shared_leaf_step": 0.1,
+          "selected_residual_tree_scale": 0.5,
+          "zero_hessian_fallback_leaves": 65,
+          "shared_topology_verified": true,
+          "aggregation_time_sec": 1.9156
+        },
+        "flower_elapsed_sec": 9.3918,
+        "round_duration_sec": 9.4748,
+        "failed_clients": 0,
+        "skipped_clients": 0,
+        "client_fit_metrics": [
+          {
+            "site_id": "client_1",
+            "server_round": 1,
+            "dp_mode": "off",
+            "train_samples": 43624,
+            "train_positives": 616,
+            "confirmed_feedback_rows": 5453,
+            "pre_val_pr_auc": 0.9970760233918129,
+            "post_val_pr_auc": 1.0,
+            "post_val_roc_auc": 1.0,
+            "post_val_recall_01_fpr": 0.7777777777777778,
+            "post_val_precision_01_fpr": 1.0,
+            "post_val_recall_10_fpr": 1.0,
+            "training_time_sec": 1.7841,
+            "payload_bytes": 20643,
+            "trees_after": 6
+          },
+          {
+            "site_id": "client_2",
+            "server_round": 1,
+            "dp_mode": "off",
+            "train_samples": 56616,
+            "train_positives": 1680,
+            "confirmed_feedback_rows": 7077,
+            "pre_val_pr_auc": 0.9970760233918129,
+            "post_val_pr_auc": 1.0,
+            "post_val_roc_auc": 1.0,
+            "post_val_recall_01_fpr": 0.7777777777777778,
+            "post_val_precision_01_fpr": 1.0,
+            "post_val_recall_10_fpr": 1.0,
+            "training_time_sec": 0.7013,
+            "payload_bytes": 20808,
+            "trees_after": 6
+          },
+          {
+            "site_id": "client_3",
+            "server_round": 1,
+            "dp_mode": "off",
+            "train_samples": 39016,
+            "train_positives": 744,
+            "confirmed_feedback_rows": 4877,
+            "pre_val_pr_auc": 0.9970760233918129,
+            "post_val_pr_auc": 1.0,
+            "post_val_roc_auc": 1.0,
+            "post_val_recall_01_fpr": 0.9444444444444444,
+            "post_val_precision_01_fpr": 1.0,
+            "post_val_recall_10_fpr": 1.0,
+            "training_time_sec": 1.772,
+            "payload_bytes": 20612,
+            "trees_after": 6
+          }
+        ]
+      },
+      "model_diff": {
+        "parent_num_trees": 4,
+        "candidate_num_trees": 10,
+        "residual_trees_added": 6,
+        "shared_topology_preserved": true,
+        "shared_topology_mismatches": [],
+        "shared_total_leaves": 124,
+        "shared_changed_leaves": 50,
+        "shared_leaf_delta_l2_norm": 0.035566,
+        "shared_leaf_delta_linf_norm": 0.024618,
+        "shared_leaf_delta_mean_abs": 0.000897,
+        "shared_per_tree_deltas": [
+          {
+            "tree_index": 0,
+            "num_leaves": 31,
+            "changed_leaves": 15,
+            "l2_norm_delta": 0.012511,
+            "max_abs_delta": 0.012243,
+            "mean_delta": 0.000211
+          },
+          {
+            "tree_index": 1,
+            "num_leaves": 31,
+            "changed_leaves": 8,
+            "l2_norm_delta": 0.011868,
+            "max_abs_delta": 0.011475,
+            "mean_delta": 0.000205
+          },
+          {
+            "tree_index": 2,
+            "num_leaves": 31,
+            "changed_leaves": 10,
+            "l2_norm_delta": 0.02801,
+            "max_abs_delta": 0.024618,
+            "mean_delta": 0.000769
+          },
+          {
+            "tree_index": 3,
+            "num_leaves": 31,
+            "changed_leaves": 17,
+            "l2_norm_delta": 0.013529,
+            "max_abs_delta": 0.01041,
+            "mean_delta": 8.4e-05
+          }
+        ],
+        "residual_trees_summary": [
+          {
+            "tree_index": 4,
+            "num_leaves": 15,
+            "num_splits": 0,
+            "leaf_value_l2_norm": 1.668517,
+            "leaf_value_max_abs": 1.02913
+          },
+          {
+            "tree_index": 5,
+            "num_leaves": 15,
+            "num_splits": 0,
+            "leaf_value_l2_norm": 0.452247,
+            "leaf_value_max_abs": 0.416275
+          },
+          {
+            "tree_index": 6,
+            "num_leaves": 15,
+            "num_splits": 0,
+            "leaf_value_l2_norm": 4.014584,
+            "leaf_value_max_abs": 2.24252
+          },
+          {
+            "tree_index": 7,
+            "num_leaves": 15,
+            "num_splits": 0,
+            "leaf_value_l2_norm": 1.861185,
+            "leaf_value_max_abs": 1.860514
+          },
+          {
+            "tree_index": 8,
+            "num_leaves": 15,
+            "num_splits": 0,
+            "leaf_value_l2_norm": 5.870059,
+            "leaf_value_max_abs": 4.456704
+          },
+          {
+            "tree_index": 9,
+            "num_leaves": 15,
+            "num_splits": 0,
+            "leaf_value_l2_norm": 2.025577,
+            "leaf_value_max_abs": 1.529448
+          }
+        ]
+      }
+    },
+    "evaluation": {
+      "candidate_validation_cohort": {
+        "cohort_name": "RESERVED_CANDIDATE_VALIDATION",
+        "step_range": [
+          689,
+          700
+        ],
+        "sample_count": 9012,
+        "positives": 152,
+        "negatives": 8860,
+        "class_prevalence": 0.016866,
+        "internal_tune_subsplit": {
+          "step_range": [
+            689,
+            691
+          ],
+          "sample_count": 3432,
+          "positives": 38,
+          "negatives": 3394
+        },
+        "internal_gate_subsplit": {
+          "step_range": [
+            692,
+            700
+          ],
+          "sample_count": 5580,
+          "positives": 114,
+          "negatives": 5466
+        },
+        "calibration_method": "roc_curve quantile selection (max threshold achieving FPR <= 0.1% and <= 1.0% on step 689..700)",
+        "nominal_target_fpr": 0.001,
+        "parent_fixed_thresholds": {
+          "strict_01_fpr": 0.998786,
+          "standard_10_fpr": 0.001162
+        },
+        "parent_calibrated_thresholds": {
+          "strict_01_fpr": 0.9987860740160673,
+          "standard_10_fpr": 0.0020622911649172074
+        },
+        "candidate_calibrated_thresholds": {
+          "strict_01_fpr": 0.9974258044934189,
+          "standard_10_fpr": 0.001069238625331229
+        },
+        "fixed_threshold_comparison": {
+          "parent": {
+            "sample_count": 9012,
+            "pos_count": 152,
+            "neg_count": 8860,
+            "roc_auc": 0.9995745218011167,
+            "pr_auc": 0.95176532787787,
+            "at_01_fpr": {
+              "threshold": 0.998786,
+              "recall": 0.9605263157894737,
+              "precision": 0.948051948051948,
+              "fpr": 0.0009029345372460496,
+              "f1": 0.954248366013072,
+              "tp": 146,
+              "fp": 8,
+              "tn": 8852,
+              "fn": 6
+            },
+            "at_10_fpr": {
+              "threshold": 0.001162,
+              "recall": 1.0,
+              "precision": 0.8444444444444444,
+              "fpr": 0.003160270880361174,
+              "f1": 0.9156626506024096,
+              "tp": 152,
+              "fp": 28,
+              "tn": 8832,
+              "fn": 0
+            }
+          },
+          "candidate": {
+            "sample_count": 9012,
+            "pos_count": 152,
+            "neg_count": 8860,
+            "roc_auc": 0.9996680824521801,
+            "pr_auc": 0.9491681306799423,
+            "at_01_fpr": {
+              "threshold": 0.998786,
+              "recall": 0.9539473684210527,
+              "precision": 0.9797297297297297,
+              "fpr": 0.0003386004514672686,
+              "f1": 0.9666666666666667,
+              "tp": 145,
+              "fp": 3,
+              "tn": 8857,
+              "fn": 7
+            },
+            "at_10_fpr": {
+              "threshold": 0.001162,
+              "recall": 1.0,
+              "precision": 0.8685714285714285,
+              "fpr": 0.0025959367945823926,
+              "f1": 0.9296636085626911,
+              "tp": 152,
+              "fp": 23,
+              "tn": 8837,
+              "fn": 0
+            }
+          },
+          "roc_auc_delta": 9.4e-05,
+          "pr_auc_delta": -0.002597,
+          "recall_01_delta": -0.006579,
+          "precision_01_delta": 0.031678,
+          "fpr_01_delta": -0.000564
+        },
+        "calibrated_operating_point_comparison": {
+          "parent": {
+            "sample_count": 9012,
+            "pos_count": 152,
+            "neg_count": 8860,
+            "roc_auc": 0.9995745218011167,
+            "pr_auc": 0.95176532787787,
+            "at_01_fpr": {
+              "threshold": 0.9987860740160673,
+              "recall": 0.9605263157894737,
+              "precision": 0.948051948051948,
+              "fpr": 0.0009029345372460496,
+              "f1": 0.954248366013072,
+              "tp": 146,
+              "fp": 8,
+              "tn": 8852,
+              "fn": 6
+            },
+            "at_10_fpr": {
+              "threshold": 0.0020622911649172074,
+              "recall": 1.0,
+              "precision": 0.8444444444444444,
+              "fpr": 0.003160270880361174,
+              "f1": 0.9156626506024096,
+              "tp": 152,
+              "fp": 28,
+              "tn": 8832,
+              "fn": 0
+            }
+          },
+          "candidate": {
+            "sample_count": 9012,
+            "pos_count": 152,
+            "neg_count": 8860,
+            "roc_auc": 0.9996680824521801,
+            "pr_auc": 0.9491681306799423,
+            "at_01_fpr": {
+              "threshold": 0.9974258044934189,
+              "recall": 1.0,
+              "precision": 0.9806451612903225,
+              "fpr": 0.0003386004514672686,
+              "f1": 0.990228013029316,
+              "tp": 152,
+              "fp": 3,
+              "tn": 8857,
+              "fn": 0
+            },
+            "at_10_fpr": {
+              "threshold": 0.001069238625331229,
+              "recall": 1.0,
+              "precision": 0.6333333333333333,
+              "fpr": 0.009932279909706547,
+              "f1": 0.7755102040816326,
+              "tp": 152,
+              "fp": 88,
+              "tn": 8772,
+              "fn": 0
+            }
+          },
+          "roc_auc_delta": 9.4e-05,
+          "pr_auc_delta": -0.002597,
+          "recall_01_delta": 0.039474,
+          "precision_01_delta": 0.032593,
+          "fpr_01_delta": -0.000564
+        },
+        "full_val_gate_passed": true,
+        "full_val_gate_reasons": [
+          "All structural and statistical validation checks passed."
+        ]
+      },
+      "retrospective_final_evaluation": {
+        "designation": "PREVIOUSLY_EXPOSED_RETROSPECTIVE_FINAL_EVALUATION",
+        "blind_holdout_claim": false,
+        "step_range": [
+          701,
+          743
+        ],
+        "sample_count": 4485,
+        "positives": 486,
+        "negatives": 3999,
+        "class_prevalence": 0.108361,
+        "nominal_target_fpr": 0.001,
+        "evaluated_once_post_freeze": true,
+        "prediction_score_shift_summary": {
+          "mean_abs_shift": 0.000561,
+          "max_abs_shift": 0.73364,
+          "positives_mean_shift": -3.3e-05,
+          "negatives_mean_shift": -0.000623,
+          "rows_with_shift_gt_1e4": 58
+        },
+        "fixed_threshold_comparison": {
+          "parent": {
+            "sample_count": 4485,
+            "pos_count": 486,
+            "neg_count": 3999,
+            "roc_auc": 0.9950931662956892,
+            "pr_auc": 0.9784853831737492,
+            "at_01_fpr": {
+              "threshold": 0.998786,
+              "recall": 0.9135802469135802,
+              "precision": 0.9866666666666667,
+              "fpr": 0.0015003750937734434,
+              "f1": 0.9487179487179487,
+              "tp": 444,
+              "fp": 6,
+              "tn": 3993,
+              "fn": 42
+            },
+            "at_10_fpr": {
+              "threshold": 0.001162,
+              "recall": 0.9917695473251029,
+              "precision": 0.9582504970178927,
+              "fpr": 0.005251312828207052,
+              "f1": 0.974721941354904,
+              "tp": 482,
+              "fp": 21,
+              "tn": 3978,
+              "fn": 4
+            }
+          },
+          "candidate": {
+            "sample_count": 4485,
+            "pos_count": 486,
+            "neg_count": 3999,
+            "roc_auc": 0.9969652907053923,
+            "pr_auc": 0.9809716988499848,
+            "at_01_fpr": {
+              "threshold": 0.998786,
+              "recall": 0.8991769547325102,
+              "precision": 0.9931818181818182,
+              "fpr": 0.0007501875468867217,
+              "f1": 0.9438444924406048,
+              "tp": 437,
+              "fp": 3,
+              "tn": 3996,
+              "fn": 49
+            },
+            "at_10_fpr": {
+              "threshold": 0.001162,
+              "recall": 0.9938271604938271,
+              "precision": 0.9583333333333334,
+              "fpr": 0.005251312828207052,
+              "f1": 0.9757575757575757,
+              "tp": 483,
+              "fp": 21,
+              "tn": 3978,
+              "fn": 3
+            }
+          },
+          "roc_auc_delta": 0.001872,
+          "pr_auc_delta": 0.002486,
+          "recall_01_delta": -0.014403,
+          "precision_01_delta": 0.006515,
+          "fpr_01_delta": -0.00075
+        },
+        "calibrated_operating_point_comparison": {
+          "parent": {
+            "sample_count": 4485,
+            "pos_count": 486,
+            "neg_count": 3999,
+            "roc_auc": 0.9950931662956892,
+            "pr_auc": 0.9784853831737492,
+            "at_01_fpr": {
+              "threshold": 0.9987860740160673,
+              "recall": 0.9135802469135802,
+              "precision": 0.9866666666666667,
+              "fpr": 0.0015003750937734434,
+              "f1": 0.9487179487179487,
+              "tp": 444,
+              "fp": 6,
+              "tn": 3993,
+              "fn": 42
+            },
+            "at_10_fpr": {
+              "threshold": 0.0020622911649172074,
+              "recall": 0.9917695473251029,
+              "precision": 0.9582504970178927,
+              "fpr": 0.005251312828207052,
+              "f1": 0.974721941354904,
+              "tp": 482,
+              "fp": 21,
+              "tn": 3978,
+              "fn": 4
+            }
+          },
+          "candidate": {
+            "sample_count": 4485,
+            "pos_count": 486,
+            "neg_count": 3999,
+            "roc_auc": 0.9969652907053923,
+            "pr_auc": 0.9809716988499848,
+            "at_01_fpr": {
+              "threshold": 0.9974258044934189,
+              "recall": 0.9794238683127572,
+              "precision": 0.9937369519832986,
+              "fpr": 0.0007501875468867217,
+              "f1": 0.9865284974093265,
+              "tp": 476,
+              "fp": 3,
+              "tn": 3996,
+              "fn": 10
+            },
+            "at_10_fpr": {
+              "threshold": 0.001069238625331229,
+              "recall": 0.9938271604938271,
+              "precision": 0.927063339731286,
+              "fpr": 0.009502375593898474,
+              "f1": 0.9592850049652433,
+              "tp": 483,
+              "fp": 38,
+              "tn": 3961,
+              "fn": 3
+            }
+          },
+          "roc_auc_delta": 0.001872,
+          "pr_auc_delta": 0.002486,
+          "recall_01_delta": 0.065844,
+          "precision_01_delta": 0.00707,
+          "fpr_01_delta": -0.00075
+        },
+        "bootstrap_95_ci": {
+          "parent_calibrated": {
+            "n_bootstrap": 500,
+            "seed": 42,
+            "roc_auc": {
+              "mean": 0.995015,
+              "ci95_low": 0.989827,
+              "ci95_high": 0.99891
+            },
+            "pr_auc": {
+              "mean": 0.979035,
+              "ci95_low": 0.963681,
+              "ci95_high": 0.992554
+            },
+            "recall_at_01_fpr": {
+              "mean": 0.912535,
+              "ci95_low": 0.886128,
+              "ci95_high": 0.93744
+            },
+            "precision_at_01_fpr": {
+              "mean": 0.987075,
+              "ci95_low": 0.977294,
+              "ci95_high": 0.995827
+            },
+            "fpr_at_01": {
+              "mean": 0.00145,
+              "ci95_low": 0.000496,
+              "ci95_high": 0.002519
+            }
+          },
+          "candidate_calibrated": {
+            "n_bootstrap": 500,
+            "seed": 42,
+            "roc_auc": {
+              "mean": 0.996935,
+              "ci95_low": 0.992315,
+              "ci95_high": 0.999732
+            },
+            "pr_auc": {
+              "mean": 0.981793,
+              "ci95_low": 0.963839,
+              "ci95_high": 0.997831
+            },
+            "recall_at_01_fpr": {
+              "mean": 0.978787,
+              "ci95_low": 0.964278,
+              "ci95_high": 0.990282
+            },
+            "precision_at_01_fpr": {
+              "mean": 0.994062,
+              "ci95_low": 0.986952,
+              "ci95_high": 1.0
+            },
+            "fpr_at_01": {
+              "mean": 0.00071,
+              "ci95_low": 0.0,
+              "ci95_high": 0.001505
+            }
+          }
+        },
+        "per_bank_calibrated_breakdown": {
+          "client_1": {
+            "sample_count": 1471,
+            "positives": 84,
+            "parent_pr_auc": 0.941899,
+            "candidate_pr_auc": 0.94807,
+            "parent_recall_strict": 0.904762,
+            "candidate_recall_strict": 0.964286,
+            "parent_fpr_strict": 0.002163,
+            "candidate_fpr_strict": 0.001442
+          },
+          "client_2": {
+            "sample_count": 1787,
+            "positives": 286,
+            "parent_pr_auc": 0.990324,
+            "candidate_pr_auc": 0.991159,
+            "parent_recall_strict": 0.912587,
+            "candidate_recall_strict": 0.98951,
+            "parent_fpr_strict": 0.001999,
+            "candidate_fpr_strict": 0.000666
+          },
+          "client_3": {
+            "sample_count": 1227,
+            "positives": 116,
+            "parent_pr_auc": 0.978171,
+            "candidate_pr_auc": 0.98728,
+            "parent_recall_strict": 0.922414,
+            "candidate_recall_strict": 0.965517,
+            "parent_fpr_strict": 0.0,
+            "candidate_fpr_strict": 0.0
+          }
+        }
+      }
+    },
+    "governance_decision": {
+      "governed_candidate_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+      "governed_decision_rationale": "APP_FL_HYBRID_R5_v1 passed all technical structural, 39-feature, lineage, and validation checks as a genuine NON_DP_FEDGBDT_HYBRID model (4 -> 10 trees). However, SAFARI's production promotion policy enforces allow_non_dp_promotion=False (requiring formal DP for production deployment) and this evaluation uses previously exposed retrospective data; production promotion is blocked and APP_B_v1 remains deployed.",
+      "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+      "technical_checks": {
+        "artifact_integrity_passed": true,
+        "feature_contract_39_verified": true,
+        "parent_lineage_verified": true,
+        "tree_growth_verified": true,
+        "partition_disjointness_verified": true,
+        "threshold_provenance_verified": true,
+        "validation_gate_passed": true,
+        "rollback_feasible": true
+      },
+      "all_technical_checks_passed": true,
+      "production_dp_policy_preflight": {
+        "dp_required_by_production_policy": true,
+        "promotion_eligible_under_production_dp_policy": false,
+        "dp_classification": "NON_DP",
+        "blocking_reasons": [
+          "Model version 'APP_FL_HYBRID_R5_v1' is classified as NON_DP. Non-DP model promotion to 'approved' is prohibited by policy (allow_non_dp_promotion=False). An explicit intentional override is required."
+        ],
+        "research_structural_verified": true,
+        "research_prediction_parity": true
+      },
+      "production_deployed_version_unchanged": "APP_B_v1",
+      "auto_deployed": false,
+      "rollback_feasible": true,
+      "baseline_retained_in_production": true,
+      "shadow_inference_comparisons": [
+        {
+          "event_id": "EVT_0199_C4D06275",
+          "bank_id": "client_1",
+          "step": 687,
+          "parent_version": "APP_B_v1",
+          "parent_probability": 0.997431,
+          "parent_threshold_strict": 0.998786,
+          "parent_prediction_strict": 0,
+          "candidate_version": "APP_FL_HYBRID_R5_v1",
+          "candidate_probability": 0.502052,
+          "candidate_threshold_strict_fixed": 0.998786,
+          "candidate_prediction_fixed": 0,
+          "candidate_threshold_strict_calibrated": 0.997426,
+          "candidate_prediction_calibrated": 0,
+          "probability_delta": -0.495379,
+          "shadow_only_not_deployed": true
+        },
+        {
+          "event_id": "EVT_0002_BABEE011",
+          "bank_id": "client_2",
+          "step": 652,
+          "parent_version": "APP_B_v1",
+          "parent_probability": 0.998653,
+          "parent_threshold_strict": 0.998786,
+          "parent_prediction_strict": 0,
+          "candidate_version": "APP_FL_HYBRID_R5_v1",
+          "candidate_probability": 0.998653,
+          "candidate_threshold_strict_fixed": 0.998786,
+          "candidate_prediction_fixed": 0,
+          "candidate_threshold_strict_calibrated": 0.997426,
+          "candidate_prediction_calibrated": 1,
+          "probability_delta": 0.0,
+          "shadow_only_not_deployed": true
+        },
+        {
+          "event_id": "EVT_0185_02682537",
+          "bank_id": "client_2",
+          "step": 686,
+          "parent_version": "APP_B_v1",
+          "parent_probability": 0.997431,
+          "parent_threshold_strict": 0.998786,
+          "parent_prediction_strict": 0,
+          "candidate_version": "APP_FL_HYBRID_R5_v1",
+          "candidate_probability": 0.997426,
+          "candidate_threshold_strict_fixed": 0.998786,
+          "candidate_prediction_fixed": 0,
+          "candidate_threshold_strict_calibrated": 0.997426,
+          "candidate_prediction_calibrated": 1,
+          "probability_delta": -5e-06,
+          "shadow_only_not_deployed": true
+        },
+        {
+          "event_id": "EVT_0014_A1B0E4EB",
+          "bank_id": "client_3",
+          "step": 656,
+          "parent_version": "APP_B_v1",
+          "parent_probability": 0.998653,
+          "parent_threshold_strict": 0.998786,
+          "parent_prediction_strict": 0,
+          "candidate_version": "APP_FL_HYBRID_R5_v1",
+          "candidate_probability": 0.998653,
+          "candidate_threshold_strict_fixed": 0.998786,
+          "candidate_prediction_fixed": 0,
+          "candidate_threshold_strict_calibrated": 0.997426,
+          "candidate_prediction_calibrated": 1,
+          "probability_delta": 0.0,
+          "shadow_only_not_deployed": true
+        },
+        {
+          "event_id": "EVT_0003_C540A0F3",
+          "bank_id": "client_1",
+          "step": 655,
+          "parent_version": "APP_B_v1",
+          "parent_probability": 0.999241,
+          "parent_threshold_strict": 0.998786,
+          "parent_prediction_strict": 1,
+          "candidate_version": "APP_FL_HYBRID_R5_v1",
+          "candidate_probability": 0.999246,
+          "candidate_threshold_strict_fixed": 0.998786,
+          "candidate_prediction_fixed": 1,
+          "candidate_threshold_strict_calibrated": 0.997426,
+          "candidate_prediction_calibrated": 1,
+          "probability_delta": 5e-06,
+          "shadow_only_not_deployed": true
+        },
+        {
+          "event_id": "EVT_0005_218FAC85",
+          "bank_id": "client_1",
+          "step": 655,
+          "parent_version": "APP_B_v1",
+          "parent_probability": 0.999316,
+          "parent_threshold_strict": 0.998786,
+          "parent_prediction_strict": 1,
+          "candidate_version": "APP_FL_HYBRID_R5_v1",
+          "candidate_probability": 0.999322,
+          "candidate_threshold_strict_fixed": 0.998786,
+          "candidate_prediction_fixed": 1,
+          "candidate_threshold_strict_calibrated": 0.997426,
+          "candidate_prediction_calibrated": 1,
+          "probability_delta": 6e-06,
+          "shadow_only_not_deployed": true
+        }
+      ]
+    }
+  },
+  "hybrid_evaluation_summary": {
+    "available": true,
+    "algorithm": "FedGBDT-Hybrid",
+    "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+    "dp_enabled": false,
+    "candidate_version": "APP_FL_HYBRID_R5_v1",
+    "parent_model_version": "APP_B_v1",
+    "deployed_production_version": "APP_B_v1",
+    "trees_before": 4,
+    "trees_after": 10,
+    "residual_trees_added": 6,
+    "shared_changed_leaves": 50,
+    "shared_total_leaves": 124,
+    "shared_leaf_delta_l2": 0.035566,
+    "all_technical_checks_passed": true,
+    "governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+    "nominal_target_fpr": 0.001,
+    "validation_parent_fpr": 0.0009029345372460496,
+    "validation_candidate_fpr": 0.0003386004514672686,
+    "final_parent_measured_fpr": 0.0015003750937734434,
+    "final_candidate_measured_fpr": 0.0007501875468867217,
+    "final_candidate_fixed_confusion": {
+      "tp": 437,
+      "fp": 3,
+      "tn": 3996,
+      "fn": 49
+    },
+    "final_candidate_calibrated_confusion": {
+      "tp": 476,
+      "fp": 3,
+      "tn": 3996,
+      "fn": 10
+    },
+    "final_parent_confusion": {
+      "tp": 444,
+      "fp": 6,
+      "tn": 3993,
+      "fn": 42
+    },
+    "final_sample_count": 4485,
+    "final_positives": 486,
+    "final_negatives": 3999,
+    "final_prevalence": 0.108361,
+    "evaluation_designation": "PREVIOUSLY_EXPOSED_RETROSPECTIVE_FINAL_EVALUATION",
+    "blind_holdout_claim": false,
+    "fixed_recall_delta": -0.014403,
+    "calibrated_recall_delta": 0.065844,
+    "pr_auc_delta": 0.002486,
+    "fpr_and_threshold_explanation": "At the unadjusted baseline threshold (0.998786), APP_FL_HYBRID_R5_v1 halves final false positives (FP: 6 -> 3, FPR: 0.1500% -> 0.0750%) and raises PR-AUC (+0.0025), while shifting fixed-threshold recall from 91.36% to 89.92% (-1.44 pp). Because the 6 local residual trees suppress near-boundary false positives on validation (step 689..700), validation-only threshold calibration moves cleanly from 0.998786 to 0.997426, lifting retrospective final recall from 91.36% to 97.94% (+6.58 pp, FN: 42 -> 10) while still maintaining FPR=0.0750% (FP=3/3,999 <= 0.10%).",
+    "final_cohort_enrichment_explanation": "RESERVED_FINAL_EVALUATION (step 701..743) exhibits 10.84% fraud prevalence (486/4,485) due to PaySim end-of-horizon benign volume collapse (step 718..743: 36.18% prevalence) and 39-feature APP filtering. All step > 650 cohorts are previously exposed retrospective benchmarks, not an independently blind holdout."
+  },
+  "app_historical_multi_round": {
+    "available": true,
+    "rounds_completed": 6,
+    "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+    "rounds": [
+      {
+        "round_id": 0,
+        "model_version": "APP_B_v1",
+        "stage_note": "Round 0 (Centralized Baseline)",
+        "status": "DEPLOYED_BASELINE",
+        "num_trees": 4,
+        "val_roc_auc": 0.996663,
+        "val_pr_auc": 0.85668,
+        "val_recall_01_fpr": 0.93,
+        "val_precision_01_fpr": 0.9113,
+        "val_fpr_01": 0.001165,
+        "test_cal_recall_01_fpr": 0.93,
+        "test_cal_fpr_01": 0.001165,
+        "selected_shared_leaf_step": null,
+        "selected_residual_tree_scale": null,
+        "communication_bytes": 0,
+        "model_size_bytes": 0,
+        "aggregation_time_sec": 0.0
+      },
+      {
+        "round_id": 1,
+        "model_version": "APP_FL_v1",
+        "stage_note": "Round 1 (+6 residual trees)",
+        "status": "VALIDATED",
+        "num_trees": 10,
+        "val_roc_auc": 0.998221,
+        "val_pr_auc": 0.961052,
+        "val_recall_01_fpr": 0.991364,
+        "val_precision_01_fpr": 0.986254,
+        "val_fpr_01": 0.000361,
+        "test_cal_recall_01_fpr": 0.992218,
+        "test_cal_fpr_01": 0.00084,
+        "selected_shared_leaf_step": 0.1,
+        "selected_residual_tree_scale": 1.0,
+        "communication_bytes": 65011,
+        "model_size_bytes": 28997,
+        "aggregation_time_sec": 4.401
+      },
+      {
+        "round_id": 2,
+        "model_version": "APP_FL_v2",
+        "stage_note": "Round 2 (+6 residual trees)",
+        "status": "VALIDATED",
+        "num_trees": 16,
+        "val_roc_auc": 0.998188,
+        "val_pr_auc": 0.95668,
+        "val_recall_01_fpr": 0.991364,
+        "val_precision_01_fpr": 0.986254,
+        "val_fpr_01": 0.000361,
+        "test_cal_recall_01_fpr": 0.992218,
+        "test_cal_fpr_01": 0.00084,
+        "selected_shared_leaf_step": 0.1,
+        "selected_residual_tree_scale": 0.1,
+        "communication_bytes": 96652,
+        "model_size_bytes": 39747,
+        "aggregation_time_sec": 5.164
+      },
+      {
+        "round_id": 3,
+        "model_version": "APP_FL_v3",
+        "stage_note": "Round 3 (+6 residual trees)",
+        "status": "VALIDATED",
+        "num_trees": 22,
+        "val_roc_auc": 0.998261,
+        "val_pr_auc": 0.955513,
+        "val_recall_01_fpr": 0.991364,
+        "val_precision_01_fpr": 0.986254,
+        "val_fpr_01": 0.000361,
+        "test_cal_recall_01_fpr": 0.992218,
+        "test_cal_fpr_01": 0.000852,
+        "selected_shared_leaf_step": 0.5,
+        "selected_residual_tree_scale": 0.25,
+        "communication_bytes": 128783,
+        "model_size_bytes": 50370,
+        "aggregation_time_sec": 5.237
+      },
+      {
+        "round_id": 4,
+        "model_version": "APP_FL_v4",
+        "stage_note": "Round 4 (+6 residual trees)",
+        "status": "VALIDATED",
+        "num_trees": 28,
+        "val_roc_auc": 0.998497,
+        "val_pr_auc": 0.95522,
+        "val_recall_01_fpr": 0.991364,
+        "val_precision_01_fpr": 0.986254,
+        "val_fpr_01": 0.000361,
+        "test_cal_recall_01_fpr": 0.991245,
+        "test_cal_fpr_01": 0.000852,
+        "selected_shared_leaf_step": 1.0,
+        "selected_residual_tree_scale": 0.5,
+        "communication_bytes": 160524,
+        "model_size_bytes": 60963,
+        "aggregation_time_sec": 5.495
+      },
+      {
+        "round_id": 5,
+        "model_version": "APP_FL_v5",
+        "stage_note": "Round 5 (+6 residual trees)",
+        "status": "VALIDATED",
+        "num_trees": 34,
+        "val_roc_auc": 0.998374,
+        "val_pr_auc": 0.955157,
+        "val_recall_01_fpr": 0.991364,
+        "val_precision_01_fpr": 0.986254,
+        "val_fpr_01": 0.000361,
+        "test_cal_recall_01_fpr": 0.9893,
+        "test_cal_fpr_01": 0.000852,
+        "selected_shared_leaf_step": 0.1,
+        "selected_residual_tree_scale": 1.0,
+        "communication_bytes": 192477,
+        "model_size_bytes": 71607,
+        "aggregation_time_sec": 5.429
+      },
+      {
+        "round_id": 6,
+        "model_version": "APP_FL_v6",
+        "stage_note": "Round 6 (+6 residual trees)",
+        "status": "VALIDATED",
+        "num_trees": 40,
+        "val_roc_auc": 0.998337,
+        "val_pr_auc": 0.95472,
+        "val_recall_01_fpr": 0.991364,
+        "val_precision_01_fpr": 0.987952,
+        "val_fpr_01": 0.000316,
+        "test_cal_recall_01_fpr": 0.9893,
+        "test_cal_fpr_01": 0.000852,
+        "selected_shared_leaf_step": 0.1,
+        "selected_residual_tree_scale": 0.1,
+        "communication_bytes": 224168,
+        "model_size_bytes": 82284,
+        "aggregation_time_sec": 6.054
+      }
+    ],
+    "three_bank_clients": {
+      "client_1": {
+        "bank_id": "client_1",
+        "train_samples": 44188,
+        "train_positives": 1782,
+        "confirmed_feedback_rows": 121,
+        "post_val_roc_auc": 0.994751,
+        "post_val_pr_auc": 0.823973,
+        "payload_bytes": 74574,
+        "trees_after": 36
+      },
+      "client_2": {
+        "bank_id": "client_2",
+        "train_samples": 70543,
+        "train_positives": 4120,
+        "confirmed_feedback_rows": 120,
+        "post_val_roc_auc": 0.997754,
+        "post_val_pr_auc": 0.866217,
+        "payload_bytes": 74933,
+        "trees_after": 36
+      },
+      "client_3": {
+        "bank_id": "client_3",
+        "train_samples": 44836,
+        "train_positives": 2225,
+        "confirmed_feedback_rows": 120,
+        "post_val_roc_auc": 0.995791,
+        "post_val_pr_auc": 0.810295,
+        "payload_bytes": 74661,
+        "trees_after": 36
+      }
+    }
+  },
+  "npa_fl_readiness": {
+    "npa_fl_readiness_verdict": "NPA_FL_AUTHORIZED_RESEARCH_COMPLETED",
+    "fl_executed": true,
+    "parent_model": {
+      "model_id": "NPA_REF_LGBM_50",
+      "model_version": "NPA_REF_LGBM_50_v1",
+      "provenance": "NON_PRIVATE_REFERENCE",
+      "feature_schema_version": "npa_35_v1",
+      "feature_count": 35,
+      "calibrated": false,
+      "model_txt_sha256": "629801708f451c677c0d24daf1c33be2d515feb7520772f790777577ec7b82b0",
+      "preprocessor_json_sha256": "c05396da8dabe35de8e53cff41ce826f251b85ac66d4506d6e1d60ac59a6c23f",
+      "artifacts_preserved_unchanged": true
+    },
+    "infrastructure_inventory": {
+      "modules_present": {
+        "client_flower": true,
+        "client_local_trainer": true,
+        "client_dp_ledger": true,
+        "server_strategy": true,
+        "server_flower": true,
+        "common_dp_accountant": true,
+        "common_governance": true
+      },
+      "all_core_modules_present": true,
+      "existing_dp_trainer": "npa_fl/client/local_trainer.py (fixed-topology leaf sufficient-statistics DP trainer)",
+      "existing_aggregation": "npa_fl/server/strategy.py (Flower Strategy over versioned sufficient statistics)",
+      "existing_governance": "npa_fl/common/governance.py (Ed25519 signed Pilot-B authorization receipt + canonical storage binding + PHASE_B_TEST holdout guard)"
+    },
+    "data_authorization": {
+      "dataset": "Home Credit Default Risk (New_NPA_Dataset/NPA & scratch/npa_phase_c2_1)",
+      "authorized_for_real_data_ingestion": true,
+      "status": "AUTHORIZED",
+      "attestation_path": "docs/NPA_OWNER_DATA_USE_AUTHORIZATION.json",
+      "decision_reference": "scratch/npa_phase_c2_4b2/reports/npa_c2_4b4a_research_execution_decision.md",
+      "reason": "Explicit owner-attested Home Credit data-use authorization verified."
+    },
+    "r4_npa_feedback_state": {
+      "synthetic_contract_fixtures_preserved": 45,
+      "authorized_verified_npa_events": 155810,
+      "eligible_npa_feedback_rows": 155810,
+      "ground_truth_status": "AUTHORIZED_BANK_LOCAL_VERIFIED"
+    },
+    "protected_data_requirements": [
+      "[AUTHORIZED] Written owner verification & attestation of Kaggle Home Credit Default Risk data-use terms verified at docs/NPA_OWNER_DATA_USE_AUTHORIZATION.json.",
+      "Strict preservation of protected PHASE_B_TEST (41,735 rows) outside any FL training or threshold tuning.",
+      "Production auto-promotion remains disabled (allow_non_dp_promotion=False); Phase C2.3 5-round simulations are NON-PRIVATE EXPERIMENTAL and require formal DP + Ed25519 Pilot-B receipt for production rollout.",
+      "R4 live stream's 45 synthetic NPA contract fixtures remain permanently separated from the 155,810 authorized bank-local NPA records."
+    ]
+  },
+  "npa_fl_rounds": {
+    "available": true,
+    "data_authorization_status": "AUTHORIZED",
+    "authorized": true,
+    "phase_reference": "Phase C2.3 (Flower 1.39.0 Three-Bank Simulation) + Phase C2.4B-1 (Pilot-A Synthetic DP)",
+    "algorithm": "Fixed-Topology Sufficient-Statistics Newton Leaf Refinement (NPASufficientStatsStrategy)",
+    "privacy_classification": "NON_PRIVATE_EXPERIMENTAL_SIMULATION",
+    "dp_enabled_in_c2_3": false,
+    "protected_pilot_b_executed": false,
+    "protected_test_accessed": false,
+    "deployed_in_production": false,
+    "total_bank_local_samples": 155810,
+    "total_bank_local_positives": 13004,
+    "provenance_disclosure": "Owner data-use authorization is VERIFIED (docs/NPA_OWNER_DATA_USE_AUTHORIZATION.json). Phase C2.3 executed genuine 5-round three-bank Flower (1.39.0) federated leaf-refinement rounds across NPA_REF_LGBM_50 (50 trees, 1,248 leaves) and NPA_REF_LGBM_100 (100 trees, 2,421 leaves) without transferring raw applicant records. Per-bank Recall and Measured FPR bars are computed directly from saved Round 0 vs Round 5 LightGBM checkpoints on the 41,735-row validation monitor (protected PHASE_B_TEST never accessed). Phase C2.3 runs remain honestly classified NON-PRIVATE EXPERIMENTAL; production auto-deployment stays disabled until formal DP promotion gates are signed.",
+    "default_model": "NPA_REF_LGBM_50",
+    "models": {
+      "NPA_REF_LGBM_50": {
+        "model_name": "NPA_REF_LGBM_50",
+        "stage_label": "Phase C2.3 Stage D (5-Round 50-Tree Reference)",
+        "notice": "NON-PRIVATE EXPERIMENTAL",
+        "num_trees": 50,
+        "total_leaves": 1248,
+        "base_eta": 0.5,
+        "effective_step_size": 0.01,
+        "l2_reg": 10.0,
+        "max_abs_leaf_delta_cap": 0.05,
+        "scale_pos_weight": 10.9815,
+        "dp_enabled": false,
+        "topology_fingerprint": "0cd323e7c97c10701152a218093fb2475af45d33e9030dc80874158af0acba42",
+        "reference_model_sha256": "c3fd45c4ec08a59ec9c165aa335ed67a453efa542ed2c9d103f35bb83c27240f",
+        "final_model_version": "092954331c2331d4d50ecbc1c2776a3ffec251f8a6142777c7a752418dbfbe2b",
+        "rounds_completed": 5,
+        "rounds_accepted": 5,
+        "total_clipped_leaves": 0,
+        "total_runtime_sec": 10.909,
+        "validation_monitor_samples": 41735,
+        "validation_monitor_positives": 3483,
+        "summary_deltas": {
+          "baseline_roc_auc": 0.738877,
+          "final_roc_auc": 0.741323,
+          "roc_auc_delta": 0.002446,
+          "baseline_pr_auc": 0.224853,
+          "final_pr_auc": 0.227353,
+          "pr_auc_delta": 0.0025,
+          "baseline_weighted_log_loss": 0.60893,
+          "final_weighted_log_loss": 0.600099,
+          "weighted_log_loss_delta": -0.008831
+        },
+        "flower_runtime": {
+          "flwr_api": "flwr.serverapp.ServerApp + flwr.clientapp.ClientApp (Message/RecordDict API)",
+          "grid": "flwr.superlink.grid.InMemoryGrid",
+          "backend": "LocalSimulationBackend (vce_api.run_api)",
+          "node_to_client_id": {
+            "7865280209956019808": "client_1",
+            "1731241341996694318": "client_2",
+            "12148545391645940187": "client_3"
+          },
+          "clients_loaded_in_store": [
+            "client_1",
+            "client_2",
+            "client_3"
+          ]
+        },
+        "three_bank_clients": {
+          "client_1": {
+            "bank_id": "client_1",
+            "num_samples": 33270,
+            "num_positives": 2440,
+            "default_rate": 0.073339,
+            "sample_share": 0.213529,
+            "hess_curvature_share": 0.209725,
+            "grad_l1_share": 0.272113,
+            "client_compute_sec_last_round": 0.933,
+            "outbound_proto_bytes": 145089,
+            "inbound_proto_bytes": 32110
+          },
+          "client_2": {
+            "bank_id": "client_2",
+            "num_samples": 38847,
+            "num_positives": 2927,
+            "default_rate": 0.075347,
+            "sample_share": 0.249323,
+            "hess_curvature_share": 0.237673,
+            "grad_l1_share": 0.271021,
+            "client_compute_sec_last_round": 1.0,
+            "outbound_proto_bytes": 145089,
+            "inbound_proto_bytes": 32109
+          },
+          "client_3": {
+            "bank_id": "client_3",
+            "num_samples": 83693,
+            "num_positives": 7637,
+            "default_rate": 0.09125,
+            "sample_share": 0.537148,
+            "hess_curvature_share": 0.552603,
+            "grad_l1_share": 0.456866,
+            "client_compute_sec_last_round": 1.348,
+            "outbound_proto_bytes": 145090,
+            "inbound_proto_bytes": 32110
+          }
+        },
+        "rounds": [
+          {
+            "round_id": 0,
+            "stage_note": "Round 0 (Reference Baseline)",
+            "status": "BASELINE",
+            "accepted": true,
+            "model_changed": false,
+            "model_version": "cd0575be5b092933",
+            "roc_auc": 0.738877,
+            "pr_auc": 0.224853,
+            "weighted_log_loss": 0.60893,
+            "weighted_loss_delta": 0.0,
+            "max_abs_leaf_delta": 0.0,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.0,
+            "mean_abs_margin_shift": 0.0,
+            "recall_at_01_fpr": 0.072064,
+            "recall_at_05_fpr": 0.226529,
+            "recall_at_10_fpr": 0.357738,
+            "precision_at_05_fpr": 0.292006,
+            "round_runtime_sec": 0.0,
+            "outbound_proto_bytes": 0,
+            "inbound_proto_bytes": 0
+          },
+          {
+            "round_id": 1,
+            "stage_note": "Round 1 (Matches Stage A Smoke)",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "35f1f037c276f68e",
+            "roc_auc": 0.739552,
+            "pr_auc": 0.225505,
+            "weighted_log_loss": 0.603647,
+            "weighted_loss_delta": -0.005283,
+            "max_abs_leaf_delta": 0.010347,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.214026,
+            "mean_abs_margin_shift": 0.108354,
+            "recall_at_01_fpr": 0.072064,
+            "recall_at_05_fpr": 0.228539,
+            "recall_at_10_fpr": 0.358025,
+            "precision_at_05_fpr": 0.293835,
+            "round_runtime_sec": 1.921,
+            "outbound_proto_bytes": 435283,
+            "inbound_proto_bytes": 96329
+          },
+          {
+            "round_id": 2,
+            "stage_note": "Round 2",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "ce3ec547d8e5a1c4",
+            "roc_auc": 0.7401,
+            "pr_auc": 0.226024,
+            "weighted_log_loss": 0.60184,
+            "weighted_loss_delta": -0.001807,
+            "max_abs_leaf_delta": 0.009829,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.146318,
+            "mean_abs_margin_shift": 0.052001,
+            "recall_at_01_fpr": 0.073213,
+            "recall_at_05_fpr": 0.229687,
+            "recall_at_10_fpr": 0.360034,
+            "precision_at_05_fpr": 0.294877,
+            "round_runtime_sec": 1.997,
+            "outbound_proto_bytes": 435211,
+            "inbound_proto_bytes": 96329
+          },
+          {
+            "round_id": 3,
+            "stage_note": "Round 3 (Matches Stage B/C Primary)",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "dc30443a0df648ff",
+            "roc_auc": 0.740559,
+            "pr_auc": 0.22651,
+            "weighted_log_loss": 0.601008,
+            "weighted_loss_delta": -0.000832,
+            "max_abs_leaf_delta": 0.01008,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.104528,
+            "mean_abs_margin_shift": 0.024889,
+            "recall_at_01_fpr": 0.072926,
+            "recall_at_05_fpr": 0.230548,
+            "recall_at_10_fpr": 0.360609,
+            "precision_at_05_fpr": 0.295655,
+            "round_runtime_sec": 1.843,
+            "outbound_proto_bytes": 435148,
+            "inbound_proto_bytes": 96329
+          },
+          {
+            "round_id": 4,
+            "stage_note": "Round 4",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "fc51457026679ba1",
+            "roc_auc": 0.740967,
+            "pr_auc": 0.226986,
+            "weighted_log_loss": 0.60049,
+            "weighted_loss_delta": -0.000518,
+            "max_abs_leaf_delta": 0.010162,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.077923,
+            "mean_abs_margin_shift": 0.013729,
+            "recall_at_01_fpr": 0.072064,
+            "recall_at_05_fpr": 0.230548,
+            "recall_at_10_fpr": 0.362044,
+            "precision_at_05_fpr": 0.295655,
+            "round_runtime_sec": 1.894,
+            "outbound_proto_bytes": 435217,
+            "inbound_proto_bytes": 96329
+          },
+          {
+            "round_id": 5,
+            "stage_note": "Round 5 (Stage D Final)",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "092954331c2331d4",
+            "roc_auc": 0.741323,
+            "pr_auc": 0.227353,
+            "weighted_log_loss": 0.600099,
+            "weighted_loss_delta": -0.00039,
+            "max_abs_leaf_delta": 0.010159,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.060422,
+            "mean_abs_margin_shift": 0.009776,
+            "recall_at_01_fpr": 0.073787,
+            "recall_at_05_fpr": 0.230261,
+            "recall_at_10_fpr": 0.362906,
+            "precision_at_05_fpr": 0.295396,
+            "round_runtime_sec": 1.864,
+            "outbound_proto_bytes": 435268,
+            "inbound_proto_bytes": 96329
+          }
+        ],
+        "thresholds": {
+          "parent_05_fpr": 0.677567,
+          "candidate_05_fpr": 0.744205,
+          "parent_01_fpr": 0.755623,
+          "candidate_01_fpr": 0.8237
+        },
+        "validation_overall": {
+          "parent": {
+            "sample_count": 41735,
+            "positives": 3483,
+            "negatives": 38252,
+            "prevalence": 0.083455,
+            "roc_auc": 0.738877,
+            "pr_auc": 0.224853,
+            "at_05_fpr": {
+              "threshold": 0.677567,
+              "recall": 0.226529,
+              "precision": 0.29233,
+              "fpr": 0.049932,
+              "f1": 0.255257,
+              "tp": 789,
+              "fp": 1910,
+              "tn": 36342,
+              "fn": 2694
+            },
+            "at_01_fpr": {
+              "threshold": 0.755623,
+              "recall": 0.072064,
+              "precision": 0.397152,
+              "fpr": 0.00996,
+              "f1": 0.121993,
+              "tp": 251,
+              "fp": 381,
+              "tn": 37871,
+              "fn": 3232
+            }
+          },
+          "candidate_calibrated": {
+            "sample_count": 41735,
+            "positives": 3483,
+            "negatives": 38252,
+            "prevalence": 0.083455,
+            "roc_auc": 0.741323,
+            "pr_auc": 0.227353,
+            "at_05_fpr": {
+              "threshold": 0.744205,
+              "recall": 0.230261,
+              "precision": 0.296269,
+              "fpr": 0.049801,
+              "f1": 0.259128,
+              "tp": 802,
+              "fp": 1905,
+              "tn": 36347,
+              "fn": 2681
+            },
+            "at_01_fpr": {
+              "threshold": 0.8237,
+              "recall": 0.073787,
+              "precision": 0.402821,
+              "fpr": 0.00996,
+              "f1": 0.124727,
+              "tp": 257,
+              "fp": 381,
+              "tn": 37871,
+              "fn": 3226
+            }
+          },
+          "candidate_fixed": {
+            "sample_count": 41735,
+            "positives": 3483,
+            "negatives": 38252,
+            "prevalence": 0.083455,
+            "roc_auc": 0.741323,
+            "pr_auc": 0.227353,
+            "at_05_fpr": {
+              "threshold": 0.677567,
+              "recall": 0.368935,
+              "precision": 0.246641,
+              "fpr": 0.102609,
+              "f1": 0.29564,
+              "tp": 1285,
+              "fp": 3925,
+              "tn": 34327,
+              "fn": 2198
+            },
+            "at_01_fpr": {
+              "threshold": 0.755623,
+              "recall": 0.208728,
+              "precision": 0.30792,
+              "fpr": 0.042717,
+              "f1": 0.248802,
+              "tp": 727,
+              "fp": 1634,
+              "tn": 36618,
+              "fn": 2756
+            }
+          }
+        },
+        "per_bank_validation": {
+          "client_1": {
+            "sample_count": 8781,
+            "positives": 630,
+            "prevalence": 0.071746,
+            "parent_roc_auc": 0.708012,
+            "candidate_roc_auc": 0.712447,
+            "parent_pr_auc": 0.161075,
+            "candidate_pr_auc": 0.165215,
+            "parent_recall_05_fpr": 0.071429,
+            "candidate_recall_05_fpr_cal": 0.084127,
+            "candidate_recall_05_fpr_fixed": 0.193651,
+            "parent_fpr_05": 0.018403,
+            "candidate_fpr_05_cal": 0.017667,
+            "candidate_fpr_05_fixed": 0.051527,
+            "parent_recall_01_fpr": 0.006349,
+            "candidate_recall_01_fpr_cal": 0.007937,
+            "parent_fpr_01": 0.000981,
+            "candidate_fpr_01_cal": 0.000859,
+            "parent_confusion_05": {
+              "tp": 45,
+              "fp": 150,
+              "tn": 8001,
+              "fn": 585
+            },
+            "candidate_confusion_05_cal": {
+              "tp": 53,
+              "fp": 144,
+              "tn": 8007,
+              "fn": 577
+            }
+          },
+          "client_2": {
+            "sample_count": 10442,
+            "positives": 799,
+            "prevalence": 0.076518,
+            "parent_roc_auc": 0.748307,
+            "candidate_roc_auc": 0.750706,
+            "parent_pr_auc": 0.206143,
+            "candidate_pr_auc": 0.209251,
+            "parent_recall_05_fpr": 0.157697,
+            "candidate_recall_05_fpr_cal": 0.161452,
+            "candidate_recall_05_fpr_fixed": 0.337922,
+            "parent_fpr_05": 0.033703,
+            "candidate_fpr_05_cal": 0.033703,
+            "candidate_fpr_05_fixed": 0.084725,
+            "parent_recall_01_fpr": 0.026283,
+            "candidate_recall_01_fpr_cal": 0.030038,
+            "parent_fpr_01": 0.00363,
+            "candidate_fpr_01_cal": 0.003526,
+            "parent_confusion_05": {
+              "tp": 126,
+              "fp": 325,
+              "tn": 9318,
+              "fn": 673
+            },
+            "candidate_confusion_05_cal": {
+              "tp": 129,
+              "fp": 325,
+              "tn": 9318,
+              "fn": 670
+            }
+          },
+          "client_3": {
+            "sample_count": 22512,
+            "positives": 2054,
+            "prevalence": 0.09124,
+            "parent_roc_auc": 0.742583,
+            "candidate_roc_auc": 0.744495,
+            "parent_pr_auc": 0.248723,
+            "candidate_pr_auc": 0.250763,
+            "parent_recall_05_fpr": 0.300876,
+            "candidate_recall_05_fpr_cal": 0.30185,
+            "candidate_recall_05_fpr_fixed": 0.434761,
+            "parent_fpr_05": 0.070144,
+            "candidate_fpr_05_cal": 0.070193,
+            "candidate_fpr_05_fixed": 0.131391,
+            "parent_recall_01_fpr": 0.110029,
+            "candidate_recall_01_fpr_cal": 0.111003,
+            "parent_fpr_01": 0.016522,
+            "candidate_fpr_01_cal": 0.016619,
+            "parent_confusion_05": {
+              "tp": 618,
+              "fp": 1435,
+              "tn": 19023,
+              "fn": 1436
+            },
+            "candidate_confusion_05_cal": {
+              "tp": 620,
+              "fp": 1436,
+              "tn": 19022,
+              "fn": 1434
+            }
+          }
+        },
+        "per_bank_local_verification": {
+          "client_1": {
+            "bank_id": "client_1",
+            "total_verified_applicants": 33270,
+            "confirmed_defaults": 2440,
+            "non_defaults": 30830,
+            "default_rate": 0.073339,
+            "pre_fl_round0_at_05_fpr": {
+              "threshold": 0.677567,
+              "recall": 0.079098,
+              "precision": 0.255968,
+              "fpr": 0.018197,
+              "f1": 0.120852,
+              "tp": 193,
+              "fp": 561,
+              "tn": 30269,
+              "fn": 2247
+            },
+            "post_fl_round5_at_05_fpr": {
+              "threshold": 0.744205,
+              "recall": 0.079918,
+              "precision": 0.254237,
+              "fpr": 0.018553,
+              "f1": 0.121609,
+              "tp": 195,
+              "fp": 572,
+              "tn": 30258,
+              "fn": 2245
+            },
+            "pre_fl_roc_auc": 0.713008,
+            "post_fl_roc_auc": 0.717727
+          },
+          "client_2": {
+            "bank_id": "client_2",
+            "total_verified_applicants": 38847,
+            "confirmed_defaults": 2927,
+            "non_defaults": 35920,
+            "default_rate": 0.075347,
+            "pre_fl_round0_at_05_fpr": {
+              "threshold": 0.677567,
+              "recall": 0.16399,
+              "precision": 0.287081,
+              "fpr": 0.033185,
+              "f1": 0.208741,
+              "tp": 480,
+              "fp": 1192,
+              "tn": 34728,
+              "fn": 2447
+            },
+            "post_fl_round5_at_05_fpr": {
+              "threshold": 0.744205,
+              "recall": 0.17424,
+              "precision": 0.297897,
+              "fpr": 0.033463,
+              "f1": 0.219875,
+              "tp": 510,
+              "fp": 1202,
+              "tn": 34718,
+              "fn": 2417
+            },
+            "pre_fl_roc_auc": 0.729838,
+            "post_fl_roc_auc": 0.733507
+          },
+          "client_3": {
+            "bank_id": "client_3",
+            "total_verified_applicants": 83693,
+            "confirmed_defaults": 7637,
+            "non_defaults": 76056,
+            "default_rate": 0.09125,
+            "pre_fl_round0_at_05_fpr": {
+              "threshold": 0.677567,
+              "recall": 0.292523,
+              "precision": 0.294917,
+              "fpr": 0.070225,
+              "f1": 0.293715,
+              "tp": 2234,
+              "fp": 5341,
+              "tn": 70715,
+              "fn": 5403
+            },
+            "post_fl_round5_at_05_fpr": {
+              "threshold": 0.744205,
+              "recall": 0.297237,
+              "precision": 0.297004,
+              "fpr": 0.070645,
+              "f1": 0.29712,
+              "tp": 2270,
+              "fp": 5373,
+              "tn": 70683,
+              "fn": 5367
+            },
+            "pre_fl_roc_auc": 0.739511,
+            "post_fl_roc_auc": 0.7428
+          }
+        }
+      },
+      "NPA_REF_LGBM_100": {
+        "model_name": "NPA_REF_LGBM_100",
+        "stage_label": "Phase C2.3 Stage D (5-Round 100-Tree Reference)",
+        "notice": "NON-PRIVATE EXPERIMENTAL",
+        "num_trees": 100,
+        "total_leaves": 2421,
+        "base_eta": 0.5,
+        "effective_step_size": 0.005,
+        "l2_reg": 10.0,
+        "max_abs_leaf_delta_cap": 0.05,
+        "scale_pos_weight": 10.9815,
+        "dp_enabled": false,
+        "topology_fingerprint": "9920e4a744009ba0732474a8145e09ffb6106b4d97e8bf4b035655ec8ee69253",
+        "reference_model_sha256": "1b697ba8167280e209703bc133ac8d02c95173120150581267325c2369e6a969",
+        "final_model_version": "66f83ae64f899b95d962efdb6296ac751be6da9c66a7fbc435cbdbbacb82b087",
+        "rounds_completed": 5,
+        "rounds_accepted": 5,
+        "total_clipped_leaves": 0,
+        "total_runtime_sec": 19.316,
+        "validation_monitor_samples": 41735,
+        "validation_monitor_positives": 3483,
+        "summary_deltas": {
+          "baseline_roc_auc": 0.742101,
+          "final_roc_auc": 0.744247,
+          "roc_auc_delta": 0.002146,
+          "baseline_pr_auc": 0.231688,
+          "final_pr_auc": 0.233796,
+          "pr_auc_delta": 0.002108,
+          "baseline_weighted_log_loss": 0.601369,
+          "final_weighted_log_loss": 0.597242,
+          "weighted_log_loss_delta": -0.004127
+        },
+        "flower_runtime": {
+          "flwr_api": "flwr.serverapp.ServerApp + flwr.clientapp.ClientApp (Message/RecordDict API)",
+          "grid": "flwr.superlink.grid.InMemoryGrid",
+          "backend": "LocalSimulationBackend (vce_api.run_api)",
+          "node_to_client_id": {
+            "8564472423602110395": "client_1",
+            "15012002734963874092": "client_2",
+            "507058927785869476": "client_3"
+          },
+          "clients_loaded_in_store": [
+            "client_1",
+            "client_2",
+            "client_3"
+          ]
+        },
+        "three_bank_clients": {
+          "client_1": {
+            "bank_id": "client_1",
+            "num_samples": 33270,
+            "num_positives": 2440,
+            "default_rate": 0.073339,
+            "sample_share": 0.213529,
+            "hess_curvature_share": 0.210504,
+            "grad_l1_share": 0.262467,
+            "client_compute_sec_last_round": 1.96,
+            "outbound_proto_bytes": 277270,
+            "inbound_proto_bytes": 60773
+          },
+          "client_2": {
+            "bank_id": "client_2",
+            "num_samples": 38847,
+            "num_positives": 2927,
+            "default_rate": 0.075347,
+            "sample_share": 0.249323,
+            "hess_curvature_share": 0.237304,
+            "grad_l1_share": 0.278352,
+            "client_compute_sec_last_round": 2.035,
+            "outbound_proto_bytes": 277271,
+            "inbound_proto_bytes": 60774
+          },
+          "client_3": {
+            "bank_id": "client_3",
+            "num_samples": 83693,
+            "num_positives": 7637,
+            "default_rate": 0.09125,
+            "sample_share": 0.537148,
+            "hess_curvature_share": 0.552192,
+            "grad_l1_share": 0.459181,
+            "client_compute_sec_last_round": 2.694,
+            "outbound_proto_bytes": 277270,
+            "inbound_proto_bytes": 60772
+          }
+        },
+        "rounds": [
+          {
+            "round_id": 0,
+            "stage_note": "Round 0 (Reference Baseline)",
+            "status": "BASELINE",
+            "accepted": true,
+            "model_changed": false,
+            "model_version": "64d2ad3aa09336d3",
+            "roc_auc": 0.742101,
+            "pr_auc": 0.231688,
+            "weighted_log_loss": 0.601369,
+            "weighted_loss_delta": 0.0,
+            "max_abs_leaf_delta": 0.0,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.0,
+            "mean_abs_margin_shift": 0.0,
+            "recall_at_01_fpr": 0.076658,
+            "recall_at_05_fpr": 0.234281,
+            "recall_at_10_fpr": 0.363193,
+            "precision_at_05_fpr": 0.299011,
+            "round_runtime_sec": 0.0,
+            "outbound_proto_bytes": 0,
+            "inbound_proto_bytes": 0
+          },
+          {
+            "round_id": 1,
+            "stage_note": "Round 1 (Matches Stage A Smoke)",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "20972445e13569ac",
+            "roc_auc": 0.742611,
+            "pr_auc": 0.232261,
+            "weighted_log_loss": 0.599216,
+            "weighted_loss_delta": -0.002153,
+            "max_abs_leaf_delta": 0.010098,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.189154,
+            "mean_abs_margin_shift": 0.076533,
+            "recall_at_01_fpr": 0.077806,
+            "recall_at_05_fpr": 0.236291,
+            "recall_at_10_fpr": 0.364341,
+            "precision_at_05_fpr": 0.300804,
+            "round_runtime_sec": 3.505,
+            "outbound_proto_bytes": 832078,
+            "inbound_proto_bytes": 182319
+          },
+          {
+            "round_id": 2,
+            "stage_note": "Round 2",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "fa75e27cf1b79c50",
+            "roc_auc": 0.743073,
+            "pr_auc": 0.232645,
+            "weighted_log_loss": 0.598401,
+            "weighted_loss_delta": -0.000815,
+            "max_abs_leaf_delta": 0.009046,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.14016,
+            "mean_abs_margin_shift": 0.037845,
+            "recall_at_01_fpr": 0.079242,
+            "recall_at_05_fpr": 0.235716,
+            "recall_at_10_fpr": 0.366064,
+            "precision_at_05_fpr": 0.300293,
+            "round_runtime_sec": 3.457,
+            "outbound_proto_bytes": 831982,
+            "inbound_proto_bytes": 182319
+          },
+          {
+            "round_id": 3,
+            "stage_note": "Round 3 (Matches Stage B/C Primary)",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "d06209c7d8aeb444",
+            "roc_auc": 0.7435,
+            "pr_auc": 0.233075,
+            "weighted_log_loss": 0.597931,
+            "weighted_loss_delta": -0.00047,
+            "max_abs_leaf_delta": 0.008339,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.113174,
+            "mean_abs_margin_shift": 0.018715,
+            "recall_at_01_fpr": 0.079816,
+            "recall_at_05_fpr": 0.237439,
+            "recall_at_10_fpr": 0.366351,
+            "precision_at_05_fpr": 0.301825,
+            "round_runtime_sec": 3.454,
+            "outbound_proto_bytes": 832000,
+            "inbound_proto_bytes": 182319
+          },
+          {
+            "round_id": 4,
+            "stage_note": "Round 4",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "eec4a6bd30a35177",
+            "roc_auc": 0.743889,
+            "pr_auc": 0.233438,
+            "weighted_log_loss": 0.597565,
+            "weighted_loss_delta": -0.000366,
+            "max_abs_leaf_delta": 0.007811,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.097025,
+            "mean_abs_margin_shift": 0.010128,
+            "recall_at_01_fpr": 0.077806,
+            "recall_at_05_fpr": 0.2383,
+            "recall_at_10_fpr": 0.367499,
+            "precision_at_05_fpr": 0.302588,
+            "round_runtime_sec": 3.335,
+            "outbound_proto_bytes": 831862,
+            "inbound_proto_bytes": 182319
+          },
+          {
+            "round_id": 5,
+            "stage_note": "Round 5 (Stage D Final)",
+            "status": "ACCEPTED",
+            "accepted": true,
+            "model_changed": true,
+            "model_version": "66f83ae64f899b95",
+            "roc_auc": 0.744247,
+            "pr_auc": 0.233796,
+            "weighted_log_loss": 0.597242,
+            "weighted_loss_delta": -0.000322,
+            "max_abs_leaf_delta": 0.007383,
+            "num_clipped_leaves": 0,
+            "max_abs_margin_shift": 0.086423,
+            "mean_abs_margin_shift": 0.007214,
+            "recall_at_01_fpr": 0.077519,
+            "recall_at_05_fpr": 0.239449,
+            "recall_at_10_fpr": 0.367499,
+            "precision_at_05_fpr": 0.303604,
+            "round_runtime_sec": 3.461,
+            "outbound_proto_bytes": 831811,
+            "inbound_proto_bytes": 182319
+          }
+        ],
+        "thresholds": {
+          "parent_05_fpr": 0.724796,
+          "candidate_05_fpr": 0.755217,
+          "parent_01_fpr": 0.810997,
+          "candidate_01_fpr": 0.839991
+        },
+        "validation_overall": {
+          "parent": {
+            "sample_count": 41735,
+            "positives": 3483,
+            "negatives": 38252,
+            "prevalence": 0.083455,
+            "roc_auc": 0.742101,
+            "pr_auc": 0.231688,
+            "at_05_fpr": {
+              "threshold": 0.724796,
+              "recall": 0.234281,
+              "precision": 0.29923,
+              "fpr": 0.049958,
+              "f1": 0.262802,
+              "tp": 816,
+              "fp": 1911,
+              "tn": 36341,
+              "fn": 2667
+            },
+            "at_01_fpr": {
+              "threshold": 0.810997,
+              "recall": 0.076658,
+              "precision": 0.411402,
+              "fpr": 0.009986,
+              "f1": 0.129235,
+              "tp": 267,
+              "fp": 382,
+              "tn": 37870,
+              "fn": 3216
+            }
+          },
+          "candidate_calibrated": {
+            "sample_count": 41735,
+            "positives": 3483,
+            "negatives": 38252,
+            "prevalence": 0.083455,
+            "roc_auc": 0.744247,
+            "pr_auc": 0.233796,
+            "at_05_fpr": {
+              "threshold": 0.755217,
+              "recall": 0.239449,
+              "precision": 0.303825,
+              "fpr": 0.049958,
+              "f1": 0.267823,
+              "tp": 834,
+              "fp": 1911,
+              "tn": 36341,
+              "fn": 2649
+            },
+            "at_01_fpr": {
+              "threshold": 0.839991,
+              "recall": 0.077519,
+              "precision": 0.416025,
+              "fpr": 0.009908,
+              "f1": 0.130687,
+              "tp": 270,
+              "fp": 379,
+              "tn": 37873,
+              "fn": 3213
+            }
+          },
+          "candidate_fixed": {
+            "sample_count": 41735,
+            "positives": 3483,
+            "negatives": 38252,
+            "prevalence": 0.083455,
+            "roc_auc": 0.744247,
+            "pr_auc": 0.233796,
+            "at_05_fpr": {
+              "threshold": 0.724796,
+              "recall": 0.297445,
+              "precision": 0.275312,
+              "fpr": 0.07129,
+              "f1": 0.285951,
+              "tp": 1036,
+              "fp": 2727,
+              "tn": 35525,
+              "fn": 2447
+            },
+            "at_01_fpr": {
+              "threshold": 0.810997,
+              "recall": 0.126041,
+              "precision": 0.365529,
+              "fpr": 0.019921,
+              "f1": 0.187447,
+              "tp": 439,
+              "fp": 762,
+              "tn": 37490,
+              "fn": 3044
+            }
+          }
+        },
+        "per_bank_validation": {
+          "client_1": {
+            "sample_count": 8781,
+            "positives": 630,
+            "prevalence": 0.071746,
+            "parent_roc_auc": 0.710992,
+            "candidate_roc_auc": 0.713781,
+            "parent_pr_auc": 0.16436,
+            "candidate_pr_auc": 0.167809,
+            "parent_recall_05_fpr": 0.093651,
+            "candidate_recall_05_fpr_cal": 0.106349,
+            "candidate_recall_05_fpr_fixed": 0.149206,
+            "parent_fpr_05": 0.02147,
+            "candidate_fpr_05_cal": 0.020734,
+            "candidate_fpr_05_fixed": 0.032879,
+            "parent_recall_01_fpr": 0.011111,
+            "candidate_recall_01_fpr_cal": 0.012698,
+            "parent_fpr_01": 0.002208,
+            "candidate_fpr_01_cal": 0.002331,
+            "parent_confusion_05": {
+              "tp": 59,
+              "fp": 175,
+              "tn": 7976,
+              "fn": 571
+            },
+            "candidate_confusion_05_cal": {
+              "tp": 67,
+              "fp": 169,
+              "tn": 7982,
+              "fn": 563
+            }
+          },
+          "client_2": {
+            "sample_count": 10442,
+            "positives": 799,
+            "prevalence": 0.076518,
+            "parent_roc_auc": 0.753666,
+            "candidate_roc_auc": 0.755914,
+            "parent_pr_auc": 0.215373,
+            "candidate_pr_auc": 0.218749,
+            "parent_recall_05_fpr": 0.175219,
+            "candidate_recall_05_fpr_cal": 0.178974,
+            "candidate_recall_05_fpr_fixed": 0.251564,
+            "parent_fpr_05": 0.035881,
+            "candidate_fpr_05_cal": 0.035362,
+            "candidate_fpr_05_fixed": 0.054547,
+            "parent_recall_01_fpr": 0.04005,
+            "candidate_recall_01_fpr_cal": 0.037547,
+            "parent_fpr_01": 0.004563,
+            "candidate_fpr_01_cal": 0.004252,
+            "parent_confusion_05": {
+              "tp": 140,
+              "fp": 346,
+              "tn": 9297,
+              "fn": 659
+            },
+            "candidate_confusion_05_cal": {
+              "tp": 143,
+              "fp": 341,
+              "tn": 9302,
+              "fn": 656
+            }
+          },
+          "client_3": {
+            "sample_count": 22512,
+            "positives": 2054,
+            "prevalence": 0.09124,
+            "parent_roc_auc": 0.745115,
+            "candidate_roc_auc": 0.74695,
+            "parent_pr_auc": 0.256438,
+            "candidate_pr_auc": 0.257985,
+            "parent_recall_05_fpr": 0.300389,
+            "candidate_recall_05_fpr_cal": 0.303797,
+            "candidate_recall_05_fpr_fixed": 0.360759,
+            "parent_fpr_05": 0.067944,
+            "candidate_fpr_05_cal": 0.068482,
+            "candidate_fpr_05_fixed": 0.094486,
+            "parent_recall_01_fpr": 0.111003,
+            "candidate_recall_01_fpr_cal": 0.11295,
+            "parent_fpr_01": 0.015642,
+            "candidate_fpr_01_cal": 0.015593,
+            "parent_confusion_05": {
+              "tp": 617,
+              "fp": 1390,
+              "tn": 19068,
+              "fn": 1437
+            },
+            "candidate_confusion_05_cal": {
+              "tp": 624,
+              "fp": 1401,
+              "tn": 19057,
+              "fn": 1430
+            }
+          }
+        },
+        "per_bank_local_verification": {
+          "client_1": {
+            "bank_id": "client_1",
+            "total_verified_applicants": 33270,
+            "confirmed_defaults": 2440,
+            "non_defaults": 30830,
+            "default_rate": 0.073339,
+            "pre_fl_round0_at_05_fpr": {
+              "threshold": 0.724796,
+              "recall": 0.093033,
+              "precision": 0.259132,
+              "fpr": 0.021051,
+              "f1": 0.136912,
+              "tp": 227,
+              "fp": 649,
+              "tn": 30181,
+              "fn": 2213
+            },
+            "post_fl_round5_at_05_fpr": {
+              "threshold": 0.755217,
+              "recall": 0.09959,
+              "precision": 0.268805,
+              "fpr": 0.02144,
+              "f1": 0.145335,
+              "tp": 243,
+              "fp": 661,
+              "tn": 30169,
+              "fn": 2197
+            },
+            "pre_fl_roc_auc": 0.717484,
+            "post_fl_roc_auc": 0.721327
+          },
+          "client_2": {
+            "bank_id": "client_2",
+            "total_verified_applicants": 38847,
+            "confirmed_defaults": 2927,
+            "non_defaults": 35920,
+            "default_rate": 0.075347,
+            "pre_fl_round0_at_05_fpr": {
+              "threshold": 0.724796,
+              "recall": 0.17834,
+              "precision": 0.286184,
+              "fpr": 0.036247,
+              "f1": 0.219743,
+              "tp": 522,
+              "fp": 1302,
+              "tn": 34618,
+              "fn": 2405
+            },
+            "post_fl_round5_at_05_fpr": {
+              "threshold": 0.755217,
+              "recall": 0.181414,
+              "precision": 0.292885,
+              "fpr": 0.03569,
+              "f1": 0.224051,
+              "tp": 531,
+              "fp": 1282,
+              "tn": 34638,
+              "fn": 2396
+            },
+            "pre_fl_roc_auc": 0.733429,
+            "post_fl_roc_auc": 0.736602
+          },
+          "client_3": {
+            "bank_id": "client_3",
+            "total_verified_applicants": 83693,
+            "confirmed_defaults": 7637,
+            "non_defaults": 76056,
+            "default_rate": 0.09125,
+            "pre_fl_round0_at_05_fpr": {
+              "threshold": 0.724796,
+              "recall": 0.291738,
+              "precision": 0.301448,
+              "fpr": 0.067884,
+              "f1": 0.296513,
+              "tp": 2228,
+              "fp": 5163,
+              "tn": 70893,
+              "fn": 5409
+            },
+            "post_fl_round5_at_05_fpr": {
+              "threshold": 0.755217,
+              "recall": 0.29619,
+              "precision": 0.304688,
+              "fpr": 0.067871,
+              "f1": 0.300378,
+              "tp": 2262,
+              "fp": 5162,
+              "tn": 70894,
+              "fn": 5375
+            },
+            "pre_fl_roc_auc": 0.741702,
+            "post_fl_roc_auc": 0.744855
+          }
+        }
+      }
+    },
+    "pilot_a_synthetic_dp": {
+      "available": true,
+      "scope": "SYNTHETIC_ONLY",
+      "protected_cohort_data_accessed": false,
+      "runs": [
+        {
+          "run_id": "nonprivate_synthetic_control",
+          "label": "Non-Private Control (Synthetic)",
+          "notice": "NON-PRIVATE EXPERIMENTAL",
+          "dp_enabled": false,
+          "target_epsilon_add_remove": null,
+          "certified_epsilon_add_remove": null,
+          "certified_epsilon_replacement": null,
+          "sigma_grad": null,
+          "sigma_hess": null,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.743999,
+          "roc_auc_delta": 0.008085,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.409136,
+          "pr_auc_delta": 0.015268,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.544658,
+          "log_loss_delta": -0.033365,
+          "final_model_version": "1ed3fc2cf21b2154"
+        },
+        {
+          "run_id": "pilot_a_dp_add_eps_2",
+          "label": "Pilot-A Applicant-Level DP (\u03b5 = 2.0)",
+          "notice": "APPLICANT-LEVEL DP (MECHANISM A, CONDITIONAL ON FIXED M0/SCHEMA)",
+          "dp_enabled": true,
+          "target_epsilon_add_remove": 2.0,
+          "certified_epsilon_add_remove": 2.0,
+          "certified_epsilon_replacement": 4.1649,
+          "sigma_grad": 228.39,
+          "sigma_hess": 186.58,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.741943,
+          "roc_auc_delta": 0.006029,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.404065,
+          "pr_auc_delta": 0.010197,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.548911,
+          "log_loss_delta": -0.029112,
+          "final_model_version": "1f7f93aaf9b58054"
+        },
+        {
+          "run_id": "pilot_a_dp_add_eps_4",
+          "label": "Pilot-A Applicant-Level DP (\u03b5 = 4.0)",
+          "notice": "APPLICANT-LEVEL DP (MECHANISM A, CONDITIONAL ON FIXED M0/SCHEMA)",
+          "dp_enabled": true,
+          "target_epsilon_add_remove": 4.0,
+          "certified_epsilon_add_remove": 4.0,
+          "certified_epsilon_replacement": 8.5727,
+          "sigma_grad": 123.02,
+          "sigma_hess": 100.5,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.742174,
+          "roc_auc_delta": 0.006259,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.402516,
+          "pr_auc_delta": 0.008648,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.548813,
+          "log_loss_delta": -0.029209,
+          "final_model_version": "53d58e37ac18ab6c"
+        },
+        {
+          "run_id": "pilot_a_dp_add_eps_8",
+          "label": "Pilot-A Applicant-Level DP (\u03b5 = 8.0)",
+          "notice": "APPLICANT-LEVEL DP (MECHANISM A, CONDITIONAL ON FIXED M0/SCHEMA)",
+          "dp_enabled": true,
+          "target_epsilon_add_remove": 8.0,
+          "certified_epsilon_add_remove": 8.0,
+          "certified_epsilon_replacement": 17.9278,
+          "sigma_grad": 67.77,
+          "sigma_hess": 55.36,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.741314,
+          "roc_auc_delta": 0.0054,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.405571,
+          "pr_auc_delta": 0.011703,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.55023,
+          "log_loss_delta": -0.027793,
+          "final_model_version": "18ada544d8bfc4b7"
+        }
+      ]
+    }
+  }
+}

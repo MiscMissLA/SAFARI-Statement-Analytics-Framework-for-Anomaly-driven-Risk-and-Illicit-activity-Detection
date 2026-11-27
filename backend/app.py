@@ -6,6 +6,7 @@ from pathlib import Path
 from backend.npa_predictor import simulate_npa
 from backend.app_predictor import simulate_app
 from backend.ato_predictor import simulate_ato
+from backend.fl_governance_router import fl_governance_router
 # ============================================================
 # SAFARI BACKEND
 # ============================================================
@@ -30,6 +31,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(fl_governance_router)
 
 # Serve the plain HTML dashboard from the same origin as the API. Opening the
 # file directly works inconsistently across browsers when it needs HTTP and

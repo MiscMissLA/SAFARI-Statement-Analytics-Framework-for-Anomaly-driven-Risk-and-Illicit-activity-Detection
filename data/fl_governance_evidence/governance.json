@@ -1,0 +1,639 @@
+{
+  "generated_at": "2026-11-27T15:42:16Z",
+  "auto_promotion_enabled": false,
+  "bypass_promote_button_allowed": false,
+  "deployed_inference_version": "APP_B_v1",
+  "hybrid_candidate_version": "APP_FL_HYBRID_R5_v1",
+  "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+  "dp_enabled": false,
+  "hybrid_governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+  "hybrid_governed_rationale": "APP_FL_HYBRID_R5_v1 passed all technical structural, 39-feature, lineage, and validation checks as a genuine NON_DP_FEDGBDT_HYBRID model (4 -> 10 trees). However, SAFARI's production promotion policy enforces allow_non_dp_promotion=False (requiring formal DP for production deployment) and this evaluation uses previously exposed retrospective data; production promotion is blocked and APP_B_v1 remains deployed.",
+  "four_stage_separation": [
+    {
+      "stage_id": "STRUCTURAL_VERIFICATION",
+      "title": "1. Model Structural, Lineage & 39-Feature Verification",
+      "status": "PASSED",
+      "detail": "APP_FL_HYBRID_R5_v1 verified: 39 features, parent=APP_B_v1, 4 -> 10 trees, reload inference parity=True, partition disjointness=True, privacy_classification=NON_DP_FEDGBDT_HYBRID."
+    },
+    {
+      "stage_id": "FL_TRAINING_COMPLETION",
+      "title": "2. Three-Bank FedGBDT-Hybrid Training Completion",
+      "status": "COMPLETED_HISTORICAL",
+      "detail": "3 bank clients completed 1 genuine Flower FedGBDT-Hybrid round (Hessian shared-tree leaf refinement: 50/124 leaves, L2=0.035566 + 6 merged local residual trees; \u03b2_shared=0.1, \u03b1_res=0.5)."
+    },
+    {
+      "stage_id": "PERFORMANCE_EVALUATION",
+      "title": "3. Retrospective Evaluation (Fixed vs Calibrated)",
+      "status": "RETROSPECTIVE_VERIFIED",
+      "detail": "step 701..743 (N=4485, 10.84% prev, blind_holdout_claim=False): PR-AUC +0.0025 (0.9785 -> 0.9810), FPR halved (0.1500% -> 0.0750%, FP 6 -> 3); Fixed Recall 91.36% -> 89.92% (-1.44 pp); Validation-Calibrated Recall 91.36% -> 97.94% (+6.58 pp, FN 42 -> 10)."
+    },
+    {
+      "stage_id": "PRODUCTION_PROMOTION_AUTHORIZATION",
+      "title": "4. Production Promotion Policy Authorization",
+      "status": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+      "detail": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED: Production promotion policy enforces allow_non_dp_promotion=False (formal DP required for production rollout). Production retains APP_B_v1; zero bypass Promote button is exposed."
+    }
+  ],
+  "hybrid_evaluation_summary": {
+    "available": true,
+    "algorithm": "FedGBDT-Hybrid",
+    "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+    "dp_enabled": false,
+    "candidate_version": "APP_FL_HYBRID_R5_v1",
+    "parent_model_version": "APP_B_v1",
+    "deployed_production_version": "APP_B_v1",
+    "trees_before": 4,
+    "trees_after": 10,
+    "residual_trees_added": 6,
+    "shared_changed_leaves": 50,
+    "shared_total_leaves": 124,
+    "shared_leaf_delta_l2": 0.035566,
+    "all_technical_checks_passed": true,
+    "governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+    "nominal_target_fpr": 0.001,
+    "validation_parent_fpr": 0.0009029345372460496,
+    "validation_candidate_fpr": 0.0003386004514672686,
+    "final_parent_measured_fpr": 0.0015003750937734434,
+    "final_candidate_measured_fpr": 0.0007501875468867217,
+    "final_candidate_fixed_confusion": {
+      "tp": 437,
+      "fp": 3,
+      "tn": 3996,
+      "fn": 49
+    },
+    "final_candidate_calibrated_confusion": {
+      "tp": 476,
+      "fp": 3,
+      "tn": 3996,
+      "fn": 10
+    },
+    "final_parent_confusion": {
+      "tp": 444,
+      "fp": 6,
+      "tn": 3993,
+      "fn": 42
+    },
+    "final_sample_count": 4485,
+    "final_positives": 486,
+    "final_negatives": 3999,
+    "final_prevalence": 0.108361,
+    "evaluation_designation": "PREVIOUSLY_EXPOSED_RETROSPECTIVE_FINAL_EVALUATION",
+    "blind_holdout_claim": false,
+    "fixed_recall_delta": -0.014403,
+    "calibrated_recall_delta": 0.065844,
+    "pr_auc_delta": 0.002486,
+    "fpr_and_threshold_explanation": "At the unadjusted baseline threshold (0.998786), APP_FL_HYBRID_R5_v1 halves final false positives (FP: 6 -> 3, FPR: 0.1500% -> 0.0750%) and raises PR-AUC (+0.0025), while shifting fixed-threshold recall from 91.36% to 89.92% (-1.44 pp). Because the 6 local residual trees suppress near-boundary false positives on validation (step 689..700), validation-only threshold calibration moves cleanly from 0.998786 to 0.997426, lifting retrospective final recall from 91.36% to 97.94% (+6.58 pp, FN: 42 -> 10) while still maintaining FPR=0.0750% (FP=3/3,999 <= 0.10%).",
+    "final_cohort_enrichment_explanation": "RESERVED_FINAL_EVALUATION (step 701..743) exhibits 10.84% fraud prevalence (486/4,485) due to PaySim end-of-horizon benign volume collapse (step 718..743: 36.18% prevalence) and 39-feature APP filtering. All step > 650 cohorts are previously exposed retrospective benchmarks, not an independently blind holdout."
+  },
+  "historical_app_experiments": [
+    {
+      "model_version": "APP_FL_v1",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_B_v1",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": true,
+      "num_trees": 10,
+      "training_round": 1,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-09T14:09:29.779630+00:00",
+      "val_pr_auc": 0.9610516701531878,
+      "val_roc_auc": 0.9982212111009271,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9973157303974397,
+        "calibrated_standard_10_fpr": 0.0010866794499262804
+      }
+    },
+    {
+      "model_version": "APP_FL_v2",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v1",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 16,
+      "training_round": 2,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:41:22.822917+00:00",
+      "val_pr_auc": 0.956680170045532,
+      "val_roc_auc": 0.9981876975739324,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.997363370333478,
+        "calibrated_standard_10_fpr": 0.0011063103462602255
+      }
+    },
+    {
+      "model_version": "APP_FL_v3",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v2",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 22,
+      "training_round": 3,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:41:30.396409+00:00",
+      "val_pr_auc": 0.9555126218665999,
+      "val_roc_auc": 0.9982605700105374,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9971247797050443,
+        "calibrated_standard_10_fpr": 0.0012376710029769404
+      }
+    },
+    {
+      "model_version": "APP_FL_v4",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v3",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 28,
+      "training_round": 4,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:41:38.218806+00:00",
+      "val_pr_auc": 0.9552198654407874,
+      "val_roc_auc": 0.9984971910988073,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9960460962260999,
+        "calibrated_standard_10_fpr": 0.0016933140451989345
+      }
+    },
+    {
+      "model_version": "APP_FL_v5",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v4",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 34,
+      "training_round": 5,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:41:46.089916+00:00",
+      "val_pr_auc": 0.9551566440915079,
+      "val_roc_auc": 0.9983735807411009,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9959230736763979,
+        "calibrated_standard_10_fpr": 0.0018017980344470848
+      }
+    },
+    {
+      "model_version": "APP_FL_v6",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v5",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 40,
+      "training_round": 6,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:41:54.970195+00:00",
+      "val_pr_auc": 0.9547197653957272,
+      "val_roc_auc": 0.9983373393688858,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9958007664092966,
+        "calibrated_standard_10_fpr": 0.0018284065893123113
+      }
+    },
+    {
+      "model_version": "APP_FL_v7",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v6",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 46,
+      "training_round": 7,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:42:02.988437+00:00",
+      "val_pr_auc": 0.954861398121207,
+      "val_roc_auc": 0.9983628252370887,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9943991799912885,
+        "calibrated_standard_10_fpr": 0.0018633315316737517
+      }
+    },
+    {
+      "model_version": "APP_FL_v8",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v7",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 52,
+      "training_round": 8,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:42:12.046025+00:00",
+      "val_pr_auc": 0.954701251049377,
+      "val_roc_auc": 0.9983582268694313,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.8395643383583007,
+        "calibrated_standard_10_fpr": 0.0019044459960422119
+      }
+    },
+    {
+      "model_version": "APP_FL_v9",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v8",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 58,
+      "training_round": 9,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:42:20.410106+00:00",
+      "val_pr_auc": 0.9558453709846887,
+      "val_roc_auc": 0.998370268357619,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.8590826808862927,
+        "calibrated_standard_10_fpr": 0.001995695801238438
+      }
+    },
+    {
+      "model_version": "APP_FL_v10",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v9",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 64,
+      "training_round": 10,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:42:30.194516+00:00",
+      "val_pr_auc": 0.9554847521583065,
+      "val_roc_auc": 0.9983023839808458,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9150976269056494,
+        "calibrated_standard_10_fpr": 0.0024685746607261286
+      }
+    },
+    {
+      "model_version": "APP_FL_v11",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_B_v1",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 4,
+      "training_round": 1,
+      "training_method": "FedGBDT-DP-record_level (Fixed-Topology add_remove Adjacency, sigma=2.5)",
+      "created_at": "2026-11-11T15:49:42.270238+00:00",
+      "val_pr_auc": 0.9590896895290706,
+      "val_roc_auc": 0.9979200569885835,
+      "thresholds": {
+        "strict_01_fpr": 0.998776268560098,
+        "standard_10_fpr": 0.001158622481125492,
+        "calibrated_strict_01_fpr": 0.998776268560098,
+        "calibrated_standard_10_fpr": 0.001158622481125492,
+        "baseline_strict_01_fpr": 0.998786,
+        "baseline_standard_10_fpr": 0.001162
+      }
+    },
+    {
+      "model_version": "APP_FL_v12",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_FL_v11",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 4,
+      "training_round": 2,
+      "training_method": "FedGBDT-DP-record_level (Fixed-Topology add_remove Adjacency, sigma=2.5)",
+      "created_at": "2026-11-11T15:49:47.012652+00:00",
+      "val_pr_auc": 0.9590895524040582,
+      "val_roc_auc": 0.9979166276974493,
+      "thresholds": {
+        "strict_01_fpr": 0.9987666839809197,
+        "standard_10_fpr": 0.0011554756806493392,
+        "calibrated_strict_01_fpr": 0.9987666839809197,
+        "calibrated_standard_10_fpr": 0.0011554756806493392,
+        "baseline_strict_01_fpr": 0.998786,
+        "baseline_standard_10_fpr": 0.001162
+      }
+    },
+    {
+      "model_version": "APP_FL_SAMP_v1",
+      "cohort_group": "HISTORICAL_ORIGINAL_FL",
+      "parent_model_version": "APP_B_v1",
+      "promotion_status": "validated",
+      "is_deployed": false,
+      "is_active_fl": false,
+      "num_trees": 10,
+      "training_round": 1,
+      "training_method": "FedGBDT-Hybrid (Hessian Leaf Refit + Weighted Residual Trees)",
+      "created_at": "2026-10-06T12:41:06.793921+00:00",
+      "val_pr_auc": 0.9610517048802512,
+      "val_roc_auc": 0.9982219904852759,
+      "thresholds": {
+        "strict_01_fpr": 0.998786,
+        "standard_10_fpr": 0.001162,
+        "calibrated_strict_01_fpr": 0.9973157452171978,
+        "calibrated_standard_10_fpr": 0.0010867488369628055
+      }
+    }
+  ],
+  "baseline_model": {
+    "model_version": "APP_B_v1",
+    "cohort_group": "ORIGINAL_BASELINE",
+    "parent_model_version": null,
+    "promotion_status": "deployed",
+    "is_deployed": true,
+    "is_active_fl": false,
+    "num_trees": 4,
+    "training_round": null,
+    "training_method": "centralized_temporal_baseline",
+    "created_at": "2026-08-14T12:23:41Z",
+    "val_pr_auc": 0.85668,
+    "val_roc_auc": 0.996663,
+    "thresholds": {
+      "strict_01_fpr": 0.998786,
+      "standard_10_fpr": 0.001162
+    }
+  },
+  "npa_governance": {
+    "verdict": "NPA_FL_AUTHORIZED_RESEARCH_COMPLETED",
+    "authorized": true,
+    "npa_governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+    "npa_governed_rationale": "Owner Home Credit data-use authorization is VERIFIED (docs/NPA_OWNER_DATA_USE_AUTHORIZATION.json). All technical, structural, and three-bank validation checks passed across 5 Flower rounds for both NPA_REF_LGBM_50 (+0.0024 ROC-AUC, +0.38 pp Recall @ 5% FPR) and NPA_REF_LGBM_100 (+0.0021 ROC-AUC, +0.51 pp Recall @ 5% FPR) with protected PHASE_B_TEST untouched. Mirroring APP's production policy (allow_non_dp_promotion=False), production retains the baseline NPA_REF_LGBM_50 reference artifact because Phase C2.3 is NON-PRIVATE EXPERIMENTAL and production rollout requires formal DP + Ed25519 sign-off.",
+    "reference_model": "NPA_REF_LGBM_50",
+    "data_authorization": {
+      "dataset": "Home Credit Default Risk (New_NPA_Dataset/NPA & scratch/npa_phase_c2_1)",
+      "authorized_for_real_data_ingestion": true,
+      "status": "AUTHORIZED",
+      "attestation_path": "docs/NPA_OWNER_DATA_USE_AUTHORIZATION.json",
+      "decision_reference": "scratch/npa_phase_c2_4b2/reports/npa_c2_4b4a_research_execution_decision.md",
+      "reason": "Explicit owner-attested Home Credit data-use authorization verified."
+    },
+    "protected_data_requirements": [
+      "[AUTHORIZED] Written owner verification & attestation of Kaggle Home Credit Default Risk data-use terms verified at docs/NPA_OWNER_DATA_USE_AUTHORIZATION.json.",
+      "Strict preservation of protected PHASE_B_TEST (41,735 rows) outside any FL training or threshold tuning.",
+      "Production auto-promotion remains disabled (allow_non_dp_promotion=False); Phase C2.3 5-round simulations are NON-PRIVATE EXPERIMENTAL and require formal DP + Ed25519 Pilot-B receipt for production rollout.",
+      "R4 live stream's 45 synthetic NPA contract fixtures remain permanently separated from the 155,810 authorized bank-local NPA records."
+    ],
+    "npa_four_stage_separation": [
+      {
+        "stage_id": "NPA_MODEL_INTEGRITY",
+        "title": "1. Model Structural, Lineage & 35-Feature Verification",
+        "status": "PASSED",
+        "detail": "NPA_REF_LGBM_50 (50 trees, 1,248 leaves) & NPA_REF_LGBM_100 (100 trees, 2,421 leaves) verified: 35-feature contract, SHA-256 checksums intact, topology_invariant=True, data_authorization=AUTHORIZED."
+      },
+      {
+        "stage_id": "NPA_C2_3_SIMULATION",
+        "title": "2. Three-Bank Flower Leaf-Refinement Completion",
+        "status": "COMPLETED_HISTORICAL",
+        "detail": "3 bank clients (155,810 authorized bank-local applicants, zero raw rows shared) completed 5/5 accepted Flower rounds with 0 clipped leaves under NPASufficientStatsStrategy (NON-PRIVATE EXPERIMENTAL)."
+      },
+      {
+        "stage_id": "NPA_VALIDATION_AND_SYNTHETIC_DP",
+        "title": "3. Validation Evaluation (Fixed vs Calibrated) & Synthetic DP",
+        "status": "VALIDATION_VERIFIED",
+        "detail": "41,735-row validation monitor (8.35% prev, PHASE_B_TEST untouched): NPA_REF_LGBM_50 ROC-AUC 0.7389 -> 0.7413, Cal Recall @ 5% FPR +0.37 pp; NPA_REF_LGBM_100 ROC-AUC 0.7421 -> 0.7442, Cal Recall +0.52 pp; Pilot-A DP verified (4 runs)."
+      },
+      {
+        "stage_id": "NPA_PROTECTED_PILOT_B_AUTH",
+        "title": "4. Production Promotion Policy Authorization",
+        "status": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+        "detail": "Data-use status: AUTHORIZED. NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED: Production policy enforces allow_non_dp_promotion=False (formal DP + Ed25519 Pilot-B receipt required for production rollout). Reference baseline NPA_REF_LGBM_50 is retained; zero bypass Promote button is exposed."
+      }
+    ],
+    "npa_evaluation_summary": {
+      "available": true,
+      "model_name": "NPA_REF_LGBM_50",
+      "algorithm": "Fixed-Topology Sufficient-Statistics Newton Leaf Refinement (NPASufficientStatsStrategy)",
+      "privacy_classification": "NON_PRIVATE_EXPERIMENTAL_SIMULATION",
+      "dp_enabled": false,
+      "num_trees": 50,
+      "total_leaves": 1248,
+      "rounds_completed": 5,
+      "validation_sample_count": 41735,
+      "validation_positives": 3483,
+      "validation_negatives": 38252,
+      "validation_prevalence": 0.083455,
+      "nominal_target_fpr": 0.05,
+      "parent_measured_fpr": 0.049932,
+      "candidate_calibrated_measured_fpr": 0.049801,
+      "candidate_fixed_measured_fpr": 0.102609,
+      "parent_confusion": {
+        "tp": 789,
+        "fp": 1910,
+        "tn": 36342,
+        "fn": 2694
+      },
+      "candidate_calibrated_confusion": {
+        "tp": 802,
+        "fp": 1905,
+        "tn": 36347,
+        "fn": 2681
+      },
+      "candidate_fixed_confusion": {
+        "tp": 1285,
+        "fp": 3925,
+        "tn": 34327,
+        "fn": 2198
+      },
+      "roc_auc_delta": 0.002446,
+      "pr_auc_delta": 0.0025,
+      "calibrated_recall_delta": 0.003732,
+      "fixed_recall_delta": 0.142406,
+      "parent_threshold_05_fpr": 0.677567,
+      "candidate_threshold_05_fpr": 0.744205,
+      "evaluation_designation": "SERVER_VALIDATION_MONITOR_ONLY",
+      "blind_holdout_claim": false,
+      "fpr_and_threshold_explanation": "Across 5 Flower Newton leaf-refinement rounds, NPA_REF_LGBM_50 shifts predicted log-odds calibration (5% FPR threshold moves from 0.677567 to 0.744205). Evaluating at the unadjusted Round 0 threshold inflates measured FPR from 4.99% to 10.26%, whereas recalibrating the operating point to the 5.00% FPR budget preserves exact FPR parity (4.98%) while lifting recall by +0.37 pp, ROC-AUC by +0.0024, and PR-AUC by +0.0025.",
+      "validation_scope_explanation": "All per-bank and overall NPA metrics are computed directly from saved Round 0 vs Round 5 LightGBM checkpoints on the 41,735-row validation monitor (8.35% default prevalence). Protected PHASE_B_TEST (41,735 rows) remains completely untouched and never accessed."
+    },
+    "npa_evaluation_summary_100": {
+      "available": true,
+      "model_name": "NPA_REF_LGBM_100",
+      "algorithm": "Fixed-Topology Sufficient-Statistics Newton Leaf Refinement (NPASufficientStatsStrategy)",
+      "privacy_classification": "NON_PRIVATE_EXPERIMENTAL_SIMULATION",
+      "dp_enabled": false,
+      "num_trees": 100,
+      "total_leaves": 2421,
+      "rounds_completed": 5,
+      "validation_sample_count": 41735,
+      "validation_positives": 3483,
+      "validation_negatives": 38252,
+      "validation_prevalence": 0.083455,
+      "nominal_target_fpr": 0.05,
+      "parent_measured_fpr": 0.049958,
+      "candidate_calibrated_measured_fpr": 0.049958,
+      "candidate_fixed_measured_fpr": 0.07129,
+      "parent_confusion": {
+        "tp": 816,
+        "fp": 1911,
+        "tn": 36341,
+        "fn": 2667
+      },
+      "candidate_calibrated_confusion": {
+        "tp": 834,
+        "fp": 1911,
+        "tn": 36341,
+        "fn": 2649
+      },
+      "candidate_fixed_confusion": {
+        "tp": 1036,
+        "fp": 2727,
+        "tn": 35525,
+        "fn": 2447
+      },
+      "roc_auc_delta": 0.002146,
+      "pr_auc_delta": 0.002108,
+      "calibrated_recall_delta": 0.005168,
+      "fixed_recall_delta": 0.063164,
+      "parent_threshold_05_fpr": 0.724796,
+      "candidate_threshold_05_fpr": 0.755217,
+      "evaluation_designation": "SERVER_VALIDATION_MONITOR_ONLY",
+      "blind_holdout_claim": false,
+      "fpr_and_threshold_explanation": "Across 5 Flower Newton leaf-refinement rounds, NPA_REF_LGBM_100 shifts predicted log-odds calibration (5% FPR threshold moves from 0.724796 to 0.755217). Evaluating at the unadjusted Round 0 threshold inflates measured FPR from 5.00% to 7.13%, whereas recalibrating the operating point to the 5.00% FPR budget preserves exact FPR parity (5.00%) while lifting recall by +0.52 pp, ROC-AUC by +0.0021, and PR-AUC by +0.0021.",
+      "validation_scope_explanation": "All per-bank and overall NPA metrics are computed directly from saved Round 0 vs Round 5 LightGBM checkpoints on the 41,735-row validation monitor (8.35% default prevalence). Protected PHASE_B_TEST (41,735 rows) remains completely untouched and never accessed."
+    },
+    "historical_c2_3_simulation": {
+      "available": true,
+      "privacy_classification": "NON_PRIVATE_EXPERIMENTAL_SIMULATION",
+      "rounds_completed_per_model": 5,
+      "validation_monitor_samples": 41735,
+      "lgbm50_summary": {
+        "baseline_roc_auc": 0.738877,
+        "final_roc_auc": 0.741323,
+        "roc_auc_delta": 0.002446,
+        "baseline_pr_auc": 0.224853,
+        "final_pr_auc": 0.227353,
+        "pr_auc_delta": 0.0025,
+        "baseline_weighted_log_loss": 0.60893,
+        "final_weighted_log_loss": 0.600099,
+        "weighted_log_loss_delta": -0.008831
+      },
+      "lgbm100_summary": {
+        "baseline_roc_auc": 0.742101,
+        "final_roc_auc": 0.744247,
+        "roc_auc_delta": 0.002146,
+        "baseline_pr_auc": 0.231688,
+        "final_pr_auc": 0.233796,
+        "pr_auc_delta": 0.002108,
+        "baseline_weighted_log_loss": 0.601369,
+        "final_weighted_log_loss": 0.597242,
+        "weighted_log_loss_delta": -0.004127
+      },
+      "pilot_a_synthetic_dp_runs": 4,
+      "pilot_a_runs": [
+        {
+          "run_id": "nonprivate_synthetic_control",
+          "label": "Non-Private Control (Synthetic)",
+          "notice": "NON-PRIVATE EXPERIMENTAL",
+          "dp_enabled": false,
+          "target_epsilon_add_remove": null,
+          "certified_epsilon_add_remove": null,
+          "certified_epsilon_replacement": null,
+          "sigma_grad": null,
+          "sigma_hess": null,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.743999,
+          "roc_auc_delta": 0.008085,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.409136,
+          "pr_auc_delta": 0.015268,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.544658,
+          "log_loss_delta": -0.033365,
+          "final_model_version": "1ed3fc2cf21b2154"
+        },
+        {
+          "run_id": "pilot_a_dp_add_eps_2",
+          "label": "Pilot-A Applicant-Level DP (\u03b5 = 2.0)",
+          "notice": "APPLICANT-LEVEL DP (MECHANISM A, CONDITIONAL ON FIXED M0/SCHEMA)",
+          "dp_enabled": true,
+          "target_epsilon_add_remove": 2.0,
+          "certified_epsilon_add_remove": 2.0,
+          "certified_epsilon_replacement": 4.1649,
+          "sigma_grad": 228.39,
+          "sigma_hess": 186.58,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.741943,
+          "roc_auc_delta": 0.006029,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.404065,
+          "pr_auc_delta": 0.010197,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.548911,
+          "log_loss_delta": -0.029112,
+          "final_model_version": "1f7f93aaf9b58054"
+        },
+        {
+          "run_id": "pilot_a_dp_add_eps_4",
+          "label": "Pilot-A Applicant-Level DP (\u03b5 = 4.0)",
+          "notice": "APPLICANT-LEVEL DP (MECHANISM A, CONDITIONAL ON FIXED M0/SCHEMA)",
+          "dp_enabled": true,
+          "target_epsilon_add_remove": 4.0,
+          "certified_epsilon_add_remove": 4.0,
+          "certified_epsilon_replacement": 8.5727,
+          "sigma_grad": 123.02,
+          "sigma_hess": 100.5,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.742174,
+          "roc_auc_delta": 0.006259,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.402516,
+          "pr_auc_delta": 0.008648,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.548813,
+          "log_loss_delta": -0.029209,
+          "final_model_version": "53d58e37ac18ab6c"
+        },
+        {
+          "run_id": "pilot_a_dp_add_eps_8",
+          "label": "Pilot-A Applicant-Level DP (\u03b5 = 8.0)",
+          "notice": "APPLICANT-LEVEL DP (MECHANISM A, CONDITIONAL ON FIXED M0/SCHEMA)",
+          "dp_enabled": true,
+          "target_epsilon_add_remove": 8.0,
+          "certified_epsilon_add_remove": 8.0,
+          "certified_epsilon_replacement": 17.9278,
+          "sigma_grad": 67.77,
+          "sigma_hess": 55.36,
+          "rounds_completed": 3,
+          "rounds_accepted": 3,
+          "val_samples": 2000,
+          "baseline_roc_auc": 0.735914,
+          "final_roc_auc": 0.741314,
+          "roc_auc_delta": 0.0054,
+          "baseline_pr_auc": 0.393868,
+          "final_pr_auc": 0.405571,
+          "pr_auc_delta": 0.011703,
+          "baseline_log_loss": 0.578023,
+          "final_log_loss": 0.55023,
+          "log_loss_delta": -0.027793,
+          "final_model_version": "18ada544d8bfc4b7"
+        }
+      ],
+      "protected_pilot_b_executed": false
+    }
+  }
+}

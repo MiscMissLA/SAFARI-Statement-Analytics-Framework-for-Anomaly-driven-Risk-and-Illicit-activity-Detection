@@ -1,0 +1,203 @@
+{
+  "generated_at": "2026-11-27T15:42:16Z",
+  "architecture_status": "SAFARI_ORIGINAL_FEDGBDT_HYBRID_RESTORED",
+  "retired_agentds_active": false,
+  "obsolete_r5_dp_active": false,
+  "kafka_active": false,
+  "ato_mule_status": "OFFLINE_NOT_INTEGRATED",
+  "stream_summary": {
+    "stream_id": "SAFARI_R2_1_MIXED_STREAM_D914454D1277",
+    "provenance_badge": "ORIGINAL DATASET + SYNTHETIC CONTRACT FIXTURE",
+    "total_events": 232,
+    "app_test_origin_events": 180,
+    "npa_synthetic_fixtures": 45,
+    "negative_controls": 7,
+    "simulated_banks": [
+      "client_1",
+      "client_2",
+      "client_3"
+    ],
+    "per_bank_counts": {
+      "client_1": {
+        "total_events": 93,
+        "genuine_app_events": 81,
+        "genuine_npa_events": 0,
+        "npa_synthetic_contract_fixtures": 9,
+        "negative_control_fixtures": 3,
+        "feedback_training_eligible_count": 81,
+        "by_event_domain": {
+          "PAYMENT_TRANSACTION": 83,
+          "CREDIT_RISK_APPLICATION": 9,
+          "UNSUPPORTED_DOMAIN": 1
+        },
+        "by_experiment_partition_role": {
+          "TEST_ORIGIN_FEEDBACK_CANDIDATE": 81,
+          "SYNTHETIC_CONTRACT_FIXTURE": 9,
+          "NEGATIVE_CONTROL_FIXTURE": 3
+        }
+      },
+      "client_2": {
+        "total_events": 68,
+        "genuine_app_events": 54,
+        "genuine_npa_events": 0,
+        "npa_synthetic_contract_fixtures": 12,
+        "negative_control_fixtures": 2,
+        "feedback_training_eligible_count": 54,
+        "by_event_domain": {
+          "PAYMENT_TRANSACTION": 55,
+          "CREDIT_RISK_APPLICATION": 13
+        },
+        "by_experiment_partition_role": {
+          "TEST_ORIGIN_FEEDBACK_CANDIDATE": 54,
+          "SYNTHETIC_CONTRACT_FIXTURE": 12,
+          "NEGATIVE_CONTROL_FIXTURE": 2
+        }
+      },
+      "client_3": {
+        "total_events": 71,
+        "genuine_app_events": 45,
+        "genuine_npa_events": 0,
+        "npa_synthetic_contract_fixtures": 24,
+        "negative_control_fixtures": 2,
+        "feedback_training_eligible_count": 45,
+        "by_event_domain": {
+          "PAYMENT_TRANSACTION": 47,
+          "CREDIT_RISK_APPLICATION": 24
+        },
+        "by_experiment_partition_role": {
+          "TEST_ORIGIN_FEEDBACK_CANDIDATE": 45,
+          "SYNTHETIC_CONTRACT_FIXTURE": 24,
+          "NEGATIVE_CONTROL_FIXTURE": 2
+        }
+      }
+    }
+  },
+  "routing_inference_summary": {
+    "total_persisted_records": 232,
+    "app_original_inferences": 181,
+    "app_strict_threshold_flagged": 34,
+    "npa_fixture_only_inferences": 45,
+    "abstained_negative_controls": 6,
+    "deployed_app_model": "APP_B_v1",
+    "npa_reference_model": "NPA_REF_LGBM_50",
+    "npa_restriction_status": "AUTHORIZED"
+  },
+  "verification_summary": {
+    "historical_completed_state": true,
+    "simulated_clock_utc": "2027-02-07T12:00:00Z",
+    "app_verified_feedback_records": 180,
+    "app_pending_verification": 0,
+    "app_verification_due": 0,
+    "npa_no_authorized_ground_truth": 45,
+    "npa_authorized": true,
+    "npa_authorization_status": "AUTHORIZED",
+    "npa_verified_bank_local_records": 155810,
+    "historical_strict_confusion": {
+      "tp": 34,
+      "tn": 143,
+      "fp": 0,
+      "fn": 3
+    },
+    "per_bank": {
+      "client_1": {
+        "app_eligible": 81,
+        "app_total": 82,
+        "npa_fixtures": 9,
+        "npa_status": "AUTHORIZED_BANK_LOCAL_VERIFIED"
+      },
+      "client_2": {
+        "app_eligible": 54,
+        "app_total": 54,
+        "npa_fixtures": 12,
+        "npa_status": "AUTHORIZED_BANK_LOCAL_VERIFIED"
+      },
+      "client_3": {
+        "app_eligible": 45,
+        "app_total": 45,
+        "npa_fixtures": 24,
+        "npa_status": "AUTHORIZED_BANK_LOCAL_VERIFIED"
+      }
+    }
+  },
+  "fl_and_governance_summary": {
+    "hybrid_report_available": true,
+    "fl_algorithm": "FedGBDT-Hybrid",
+    "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+    "dp_enabled": false,
+    "completed_hybrid_rounds": 1,
+    "hybrid_candidate_version": "APP_FL_HYBRID_R5_v1",
+    "hybrid_candidate_deployed": false,
+    "deployed_app_version": "APP_B_v1",
+    "trees_before": 4,
+    "trees_after": 10,
+    "residual_trees_added": 6,
+    "hybrid_training_verified_rows": 17407,
+    "hybrid_governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+    "npa_fl_verdict": "NPA_FL_AUTHORIZED_RESEARCH_COMPLETED",
+    "npa_authorized": true,
+    "npa_authorization_status": "AUTHORIZED",
+    "npa_historical_sim_available": true,
+    "npa_historical_sim_rounds": 5,
+    "npa_historical_sim_lgbm50_roc_auc": 0.741323,
+    "npa_historical_sim_lgbm100_roc_auc": 0.744247,
+    "historical_app_registry_count": 14
+  },
+  "soc_operational_summary": {
+    "synthetic_demo_db_events": 22,
+    "synthetic_demo_db_alerts": 15,
+    "active_investigations": 3,
+    "resolved_cases": 3,
+    "separation_note": "Operational SOC alerts in safari_soc_demo.db are isolated synthetic demonstration records and are never mixed with original PaySim research evidence."
+  },
+  "hybrid_evaluation_summary": {
+    "available": true,
+    "algorithm": "FedGBDT-Hybrid",
+    "privacy_classification": "NON_DP_FEDGBDT_HYBRID",
+    "dp_enabled": false,
+    "candidate_version": "APP_FL_HYBRID_R5_v1",
+    "parent_model_version": "APP_B_v1",
+    "deployed_production_version": "APP_B_v1",
+    "trees_before": 4,
+    "trees_after": 10,
+    "residual_trees_added": 6,
+    "shared_changed_leaves": 50,
+    "shared_total_leaves": 124,
+    "shared_leaf_delta_l2": 0.035566,
+    "all_technical_checks_passed": true,
+    "governed_decision": "NON_DP_RESEARCH_CANDIDATE_PROMOTION_BLOCKED",
+    "nominal_target_fpr": 0.001,
+    "validation_parent_fpr": 0.0009029345372460496,
+    "validation_candidate_fpr": 0.0003386004514672686,
+    "final_parent_measured_fpr": 0.0015003750937734434,
+    "final_candidate_measured_fpr": 0.0007501875468867217,
+    "final_candidate_fixed_confusion": {
+      "tp": 437,
+      "fp": 3,
+      "tn": 3996,
+      "fn": 49
+    },
+    "final_candidate_calibrated_confusion": {
+      "tp": 476,
+      "fp": 3,
+      "tn": 3996,
+      "fn": 10
+    },
+    "final_parent_confusion": {
+      "tp": 444,
+      "fp": 6,
+      "tn": 3993,
+      "fn": 42
+    },
+    "final_sample_count": 4485,
+    "final_positives": 486,
+    "final_negatives": 3999,
+    "final_prevalence": 0.108361,
+    "evaluation_designation": "PREVIOUSLY_EXPOSED_RETROSPECTIVE_FINAL_EVALUATION",
+    "blind_holdout_claim": false,
+    "fixed_recall_delta": -0.014403,
+    "calibrated_recall_delta": 0.065844,
+    "pr_auc_delta": 0.002486,
+    "fpr_and_threshold_explanation": "At the unadjusted baseline threshold (0.998786), APP_FL_HYBRID_R5_v1 halves final false positives (FP: 6 -> 3, FPR: 0.1500% -> 0.0750%) and raises PR-AUC (+0.0025), while shifting fixed-threshold recall from 91.36% to 89.92% (-1.44 pp). Because the 6 local residual trees suppress near-boundary false positives on validation (step 689..700), validation-only threshold calibration moves cleanly from 0.998786 to 0.997426, lifting retrospective final recall from 91.36% to 97.94% (+6.58 pp, FN: 42 -> 10) while still maintaining FPR=0.0750% (FP=3/3,999 <= 0.10%).",
+    "final_cohort_enrichment_explanation": "RESERVED_FINAL_EVALUATION (step 701..743) exhibits 10.84% fraud prevalence (486/4,485) due to PaySim end-of-horizon benign volume collapse (step 718..743: 36.18% prevalence) and 39-feature APP filtering. All step > 650 cohorts are previously exposed retrospective benchmarks, not an independently blind holdout."
+  }
+}
