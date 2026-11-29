@@ -1636,7 +1636,7 @@
         },
         live: {
             eyebrow: "REAL-TIME FL STREAMING · KAFKA + SHAP",
-            title: "Live Simulation",
+            title: "Transaction Monitoring",
             subtitle: "Unified preprocessed APP (39f) + NPA (35f) stream routed strictly by trained feature-signature matching.",
         },
         verification: {

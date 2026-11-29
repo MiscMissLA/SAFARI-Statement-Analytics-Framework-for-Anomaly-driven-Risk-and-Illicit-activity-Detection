@@ -7,7 +7,7 @@
 
     <title>SAFARI | Fraud Risk Monitoring</title>
 
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 
 <body>
@@ -18,11 +18,13 @@
         <aside class="sidebar">
 
             <div class="brand">
-                <div class="brand-mark">S</div>
+               <div class="brand-mark">
+    <img src="logo.png" alt="SAFARI Logo">
+</div>
 
                 <div>
                     <h1>SAFARI</h1>
-                    <p>Risk Monitoring</p>
+                    <p>Risk Monitoring Dashboard</p>
                 </div>
             </div>
 
@@ -79,9 +81,9 @@
                         Stream Session Overview
                     </h2>
 
-                    <p id="headerSubtitle" class="subtitle">
+                    <!-- <p id="headerSubtitle" class="subtitle">
                         Real-time session analytics across SAFARI's trained APP &amp; NPA Federated Learning models.
-                    </p>
+                    </p> -->
                 </div>
 
 
@@ -89,7 +91,7 @@
 
                     <span class="online-dot"></span>
 
-                    <span>API Connected</span>
+                    <span>System Online</span>
 
                 </div>
 
@@ -108,41 +110,21 @@
                 <!-- SIMULATION CONTROL -->
                 <section id="simulationPanel" class="simulation-panel">
 
-                    <div>
+                    <h3 class="simulation-title">Simulation</h3>
 
-                        <p class="section-label">
-                            FL STREAMING ENGINE
-                        </p>
+                    <div class="simulation-actions">
+                        <button
+                            id="simulateBtn"
+                            class="simulate-btn simulate-btn-secondary"
+                        >
+                            <span id="buttonText">Simulate Event</span>
+                            <span id="buttonLoader" class="loader hidden"></span>
+                        </button>
 
-                        <h3>
-                            Real-Time APP &amp; NPA FL Simulation
-                        </h3>
-
-                        <p>
-                            Streams label-free records from the unified preprocessed APP (39f) + NPA (35f) dataset through exact feature-signature matching to the trained FL models.
-                        </p>
-
+                        <button id="streamBtn" class="simulate-btn simulate-btn-primary">
+                            Start Event Stream
+                        </button>
                     </div>
-
-                    <div class="stream-mode-label">
-                        UNIFIED FL DATASET STREAM
-                        <span>APP_FL_HYBRID_R5_v1 &amp; NPA_REF_LGBM_50_R5</span>
-                    </div>
-
-                    <button
-                        id="simulateBtn"
-                        class="simulate-btn"
-                    >
-
-                        <span id="buttonText">
-                            SIMULATE EVENT
-                        </span>
-
-                        <span id="buttonLoader" class="loader hidden"></span>
-
-                    </button>
-
-                    <button id="streamBtn" class="simulate-btn">START EVENT STREAM</button>
 
                 </section>
 
@@ -176,16 +158,14 @@
                         <div class="metric-card">
 
                             <span class="metric-label">
-                                EVENT / MATCHED FL MODEL
+                                MODEL CHOSEN
                             </span>
 
                             <strong id="modelName" class="metric-value">
                                 &mdash;
                             </strong>
 
-                            <span id="modelMatchDetail" class="metric-description">
-                                Routed strictly by trained feature-signature match
-                            </span>
+                            
 
                         </div>
 
@@ -303,6 +283,7 @@
                                     <th>FEATURE-MATCH &amp; DETECTOR RESULTS</th>
                                     <th>LATENCY</th>
                                     <th>DATA SOURCE</th>
+                                    <th class="tx-action-col">INVESTIGATE</th>
                                 </tr>
 
                             </thead>
@@ -312,9 +293,9 @@
 
                                 <tr id="emptyRow">
 
-                                    <td colspan="7">
+                                    <td colspan="8">
                                         No simulated events yet.
-                                        Click "SIMULATE EVENT" or "START EVENT STREAM" to begin.
+                                        Click "Simulate Event" or "Start Event Stream" to begin.
                                     </td>
 
                                 </tr>
@@ -415,10 +396,10 @@
     </div>
 
 
-    <script src="script.js?v=6"></script>
-    <script src="fl_charts.js?v=2"></script>
+    <script src="script.js?v=8"></script>
+    <script src="fl_charts.js?v=3"></script>
     <script src="overview_analytics.js?v=1"></script>
-    <script src="fl_pages.js?v=2"></script>
+    <script src="fl_pages.js?v=3"></script>
 
 </body>
 
