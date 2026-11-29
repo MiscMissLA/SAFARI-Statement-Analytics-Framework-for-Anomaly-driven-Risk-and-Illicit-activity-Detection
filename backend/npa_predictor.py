@@ -26,7 +26,13 @@ NPA_LEARNED_MEDIANS: Dict[str, float] = _prep.get("learned_medians", {})
 NPA_LEARNED_MODES: Dict[str, str] = _prep.get("learned_modes", {})
 NPA_CATEGORICAL_FEATURES: List[str] = list(NPA_CATEGORY_MAPS.keys())
 
-model = lgb.Booster(model_file=str(NPA_FL_MODEL_PATH))
+def _load_lgb_booster_lf_safe(model_path: Path) -> lgb.Booster:
+    """Load LightGBM text model after normalizing CRLF -> LF so Windows Git autocrlf never breaks tree_sizes offsets."""
+    raw_text = model_path.read_bytes().decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    return lgb.Booster(model_str=raw_text)
+
+
+model = _load_lgb_booster_lf_safe(NPA_FL_MODEL_PATH)
 NPA_FEATURES: List[str] = list(model.feature_name())
 NPA_FEATURE_SET = frozenset(NPA_FEATURES)
 NPA_NUM_TREES: int = int(model.num_trees())

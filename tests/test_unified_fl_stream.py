@@ -146,6 +146,33 @@ class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
         self.assertIn("kpis", an_resp.json())
         self.assertIn("risk_distribution", an_resp.json())
 
+    def test_05_crlf_converted_model_files_load_bit_exact(self) -> None:
+        """Verify Windows Git autocrlf (CRLF) cannot break LightGBM tree_sizes offsets for APP or NPA."""
+        from backend.unified_stream_data import next_stream_record
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+
+            app_crlf = tmp_dir / "app_crlf_model.txt"
+            app_raw = app_predictor.APP_FL_MODEL_PATH.read_bytes().decode("utf-8").replace("\r\n", "\n")
+            app_crlf.write_bytes(app_raw.replace("\n", "\r\n").encode("utf-8"))
+            app_loaded = app_predictor._load_lgb_booster_lf_safe(app_crlf)
+            self.assertEqual(app_loaded.num_trees(), app_predictor.APP_NUM_TREES)
+
+            npa_crlf = tmp_dir / "npa_crlf_model.txt"
+            npa_raw = npa_predictor.NPA_FL_MODEL_PATH.read_bytes().decode("utf-8").replace("\r\n", "\n")
+            npa_crlf.write_bytes(npa_raw.replace("\n", "\r\n").encode("utf-8"))
+            npa_loaded = npa_predictor._load_lgb_booster_lf_safe(npa_crlf)
+            self.assertEqual(npa_loaded.num_trees(), npa_predictor.NPA_NUM_TREES)
+
+            app_rec = next_stream_record("APP")
+            app_frame = app_predictor.prepare_app_input(app_rec["model_features"])
+            self.assertEqual(float(app_loaded.predict(app_frame)[0]), float(app_predictor.model.predict(app_frame)[0]))
+
+            npa_rec = next_stream_record("NPA")
+            npa_frame = npa_predictor.prepare_npa_input(npa_rec["model_features"])
+            self.assertEqual(float(npa_loaded.predict(npa_frame)[0]), float(npa_predictor.model.predict(npa_frame)[0]))
+
 
 if __name__ == "__main__":
     unittest.main()

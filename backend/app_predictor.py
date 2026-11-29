@@ -27,7 +27,13 @@ APP_CATEGORY_MAP: Dict[str, List[str]] = {
     "employment_status": ["Employed", "Retired", "Self-Employed", "Student", "Unemployed"],
 }
 
-model = lgb.Booster(model_file=str(APP_FL_MODEL_PATH))
+def _load_lgb_booster_lf_safe(model_path: Path) -> lgb.Booster:
+    """Load LightGBM text model after normalizing CRLF -> LF so Windows Git autocrlf never breaks tree_sizes offsets."""
+    raw_text = model_path.read_bytes().decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    return lgb.Booster(model_str=raw_text)
+
+
+model = _load_lgb_booster_lf_safe(APP_FL_MODEL_PATH)
 APP_FEATURES: List[str] = list(model.feature_name())
 APP_FEATURE_SET = frozenset(APP_FEATURES)
 APP_CATEGORICAL_FEATURES: List[str] = list(APP_CATEGORY_MAP.keys())
