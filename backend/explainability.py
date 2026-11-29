@@ -2,6 +2,7 @@
   - APP_FL_HYBRID_R5_v1 (LightGBM FL Booster — native C++ TreeSHAP in raw-margin log-odds)
   - NPA_REF_LGBM_50_R5  (LightGBM FL Booster — native C++ TreeSHAP in raw-margin log-odds)
   - SAFARI_MULE_RF_v1   (RandomForestClassifier — shap.TreeExplainer in probability space)
+  - SAFARI_ATO_XGB_v2   (XGBoost Classifier — native C++ TreeSHAP pred_contribs in log-odds)
 
 For merged FedGBDT-Hybrid models where Hessian leaf refitting can leave unvisited leaves with
 `leaf_count=0`, builds an in-memory SHAP-only booster copy with strictly consistent positive
@@ -19,8 +20,9 @@ from typing import Any, Callable, Dict, List, Optional
 import lightgbm as lgb
 import numpy as np
 import shap
+import xgboost as xgb
 
-from backend import app_predictor, mule_predictor, npa_predictor
+from backend import app_predictor, ato_predictor, mule_predictor, npa_predictor
 
 _lock = threading.Lock()
 _app_explainer: Optional[Any] = None
@@ -29,6 +31,8 @@ _npa_explainer: Optional[Any] = None
 _npa_init_error: Optional[str] = None
 _mule_explainer: Optional[Any] = None
 _mule_init_error: Optional[str] = None
+_ato_explainer: Optional[Any] = None
+_ato_init_error: Optional[str] = None
 
 
 def _json_value(value: Any) -> Any:
@@ -170,13 +174,33 @@ class _SklearnRFTreeShapExplainer:
         return row, base_val
 
 
+class _NativeXGBTreeShapExplainer:
+    """Thin callable wrapper around XGBoost native exact TreeSHAP (`pred_contribs=True`) respecting best_iteration."""
+
+    def __init__(self, xgb_model: xgb.XGBClassifier, best_iteration: int):
+        self.booster = xgb_model.get_booster()
+        self.iteration_range = (0, int(best_iteration) + 1)
+
+    def __call__(self, X: Any) -> tuple[np.ndarray, float]:
+        arr = X.to_numpy(dtype=np.float32) if hasattr(X, "to_numpy") else np.asarray(X, dtype=np.float32)
+        dm = xgb.DMatrix(arr)
+        contrib = np.asarray(
+            self.booster.predict(dm, pred_contribs=True, iteration_range=self.iteration_range),
+            dtype=float,
+        )
+        row = contrib[0] if contrib.ndim == 2 else contrib.reshape(-1)
+        return row[:-1], float(row[-1])
+
+
 def initialize_explainers() -> None:
-    """Build reusable TreeSHAP explainers once for APP, NPA, and MULE models."""
-    global _app_explainer, _app_init_error, _npa_explainer, _npa_init_error, _mule_explainer, _mule_init_error
+    """Build reusable TreeSHAP explainers once for APP, NPA, MULE, and ATO models."""
+    global _app_explainer, _app_init_error, _npa_explainer, _npa_init_error
+    global _mule_explainer, _mule_init_error, _ato_explainer, _ato_init_error
     if (
         (_app_explainer is not None or _app_init_error is not None)
         and (_npa_explainer is not None or _npa_init_error is not None)
         and (_mule_explainer is not None or _mule_init_error is not None)
+        and (_ato_explainer is not None or _ato_init_error is not None)
     ):
         return
     with _lock:
@@ -195,6 +219,11 @@ def initialize_explainers() -> None:
                 _mule_explainer = _SklearnRFTreeShapExplainer(mule_predictor.model)
             except Exception as exc:
                 _mule_init_error = f"{type(exc).__name__}: {exc}"
+        if _ato_explainer is None and _ato_init_error is None:
+            try:
+                _ato_explainer = _NativeXGBTreeShapExplainer(ato_predictor.model, ato_predictor.ATO_BEST_ITERATION)
+            except Exception as exc:
+                _ato_init_error = f"{type(exc).__name__}: {exc}"
 
 
 def _run_tree_shap(
@@ -221,6 +250,9 @@ def _run_tree_shap(
         if output_space == "probability":
             explained_probability = float(explained_output)
             msg = f"Local TreeSHAP probability-space contributions for {detector} Random Forest model."
+        elif detector == "ATO":
+            explained_probability = float(1.0 / (1.0 + math.exp(-max(-60.0, min(60.0, explained_output)))))
+            msg = "Local TreeSHAP raw-margin contributions for ATO XGBoost v2 model."
         else:
             explained_probability = float(1.0 / (1.0 + math.exp(-max(-60.0, min(60.0, explained_output)))))
             msg = f"Local TreeSHAP raw-margin contributions for {detector} FL LightGBM Booster."
@@ -307,6 +339,20 @@ def explain_mule(X: Any, prediction_probability: float) -> Dict[str, Any]:
     )
 
 
+def explain_ato(X: Any, prediction_probability: float) -> Dict[str, Any]:
+    initialize_explainers()
+    return _run_tree_shap(
+        _ato_explainer,
+        _ato_init_error,
+        "ATO",
+        X,
+        ato_predictor.ATO_FEATURES,
+        prediction_probability,
+        display_fn=ato_predictor.display_ato_feature_value,
+        output_space="raw_margin_log_odds",
+    )
+
+
 def explain_detection(detector: str, score_input: Any, prediction_probability: float) -> Dict[str, Any]:
     if detector == "APP":
         return explain_app(score_input, prediction_probability)
@@ -314,4 +360,6 @@ def explain_detection(detector: str, score_input: Any, prediction_probability: f
         return explain_npa(score_input, prediction_probability)
     if detector == "MULE":
         return explain_mule(score_input, prediction_probability)
-    return _unavailable("unsupported_schema", f"SHAP is enabled for active models (APP, NPA & MULE), not {detector}.")
+    if detector == "ATO":
+        return explain_ato(score_input, prediction_probability)
+    return _unavailable("unsupported_schema", f"SHAP is enabled for active models (APP, NPA, MULE & ATO), not {detector}.")

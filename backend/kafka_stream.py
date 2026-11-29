@@ -1,4 +1,4 @@
-"""Session-aware Kafka event transport, unified APP+NPA+MULE streaming, SQLite WAL persistence, and session analytics."""
+"""Session-aware Kafka event transport, unified APP+NPA+MULE+ATO streaming, SQLite WAL persistence, and session analytics."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ except ImportError:  # Allow local FL batch sessions, analytics, and tests even 
     KafkaConsumer = None  # type: ignore[assignment]
     KafkaProducer = None  # type: ignore[assignment]
 
-from backend import app_predictor, mule_predictor, npa_predictor
+from backend import app_predictor, ato_predictor, mule_predictor, npa_predictor
 from backend.event_schema import EventValidationError, validate_event
 from backend.orchestrator import process_event
 from backend.unified_stream_data import next_stream_record
@@ -116,13 +116,18 @@ def initialize_db(force: bool = False) -> None:
                     source_mode TEXT NOT NULL DEFAULT 'kafka_live',
                     app_model_version TEXT NOT NULL,
                     npa_model_version TEXT NOT NULL,
-                    mule_model_version TEXT NOT NULL DEFAULT 'SAFARI_MULE_RF_v1'
+                    mule_model_version TEXT NOT NULL DEFAULT 'SAFARI_MULE_RF_v1',
+                    ato_model_version TEXT NOT NULL DEFAULT 'SAFARI_ATO_XGB_v2'
                 )"""
             )
             sess_cols = {row[1] for row in conn.execute("PRAGMA table_info(stream_sessions)")}
             if "mule_model_version" not in sess_cols:
                 conn.execute(
                     "ALTER TABLE stream_sessions ADD COLUMN mule_model_version TEXT NOT NULL DEFAULT 'SAFARI_MULE_RF_v1'"
+                )
+            if "ato_model_version" not in sess_cols:
+                conn.execute(
+                    "ALTER TABLE stream_sessions ADD COLUMN ato_model_version TEXT NOT NULL DEFAULT 'SAFARI_ATO_XGB_v2'"
                 )
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS events (
@@ -214,8 +219,8 @@ def create_stream_session(
         conn.execute(
             """INSERT INTO stream_sessions
                (session_id, label, started_at, ended_at, status, detector_filter, events_per_second,
-                source_mode, app_model_version, npa_model_version, mule_model_version)
-               VALUES (?, ?, ?, NULL, 'running', ?, ?, ?, ?, ?, ?)""",
+                source_mode, app_model_version, npa_model_version, mule_model_version, ato_model_version)
+               VALUES (?, ?, ?, NULL, 'running', ?, ?, ?, ?, ?, ?, ?)""",
             (
                 session_id,
                 session_label,
@@ -226,6 +231,7 @@ def create_stream_session(
                 app_predictor.MODEL_VERSION,
                 npa_predictor.MODEL_VERSION,
                 mule_predictor.MODEL_VERSION,
+                ato_predictor.MODEL_VERSION,
             ),
         )
     return session_id
@@ -250,8 +256,8 @@ def _ensure_session_exists(conn: sqlite3.Connection, session_id: str, received_a
         conn.execute(
             """INSERT OR IGNORE INTO stream_sessions
                (session_id, label, started_at, ended_at, status, detector_filter, events_per_second,
-                source_mode, app_model_version, npa_model_version, mule_model_version)
-               VALUES (?, ?, ?, ?, 'completed', 'ALL', 1.0, 'kafka_live', ?, ?, ?)""",
+                source_mode, app_model_version, npa_model_version, mule_model_version, ato_model_version)
+               VALUES (?, ?, ?, ?, 'completed', 'ALL', 1.0, 'kafka_live', ?, ?, ?, ?)""",
             (
                 session_id,
                 lbl,
@@ -260,6 +266,7 @@ def _ensure_session_exists(conn: sqlite3.Connection, session_id: str, received_a
                 app_predictor.MODEL_VERSION,
                 npa_predictor.MODEL_VERSION,
                 mule_predictor.MODEL_VERSION,
+                ato_predictor.MODEL_VERSION,
             ),
         )
 
@@ -394,7 +401,7 @@ def list_stream_sessions(limit: int = 30) -> List[Dict[str, Any]]:
         sessions = conn.execute(
             """SELECT session_id, label, started_at, ended_at, status, detector_filter,
                       events_per_second, source_mode, app_model_version, npa_model_version,
-                      mule_model_version
+                      mule_model_version, ato_model_version
                FROM stream_sessions
                ORDER BY started_at DESC
                LIMIT ?""",
@@ -419,6 +426,7 @@ def list_stream_sessions(limit: int = 30) -> List[Dict[str, Any]]:
             app_cnt = sum(1 for r in det_rows if r[0] == "APP")
             npa_cnt = sum(1 for r in det_rows if r[0] == "NPA")
             mule_cnt = sum(1 for r in det_rows if r[0] == "MULE")
+            ato_cnt = sum(1 for r in det_rows if r[0] == "ATO")
             flagged = sum(1 for r in det_rows if r[1] == 1)
             high_crit = sum(1 for r in det_rows if r[2] in ("HIGH", "CRITICAL"))
             probs = [float(r[3]) for r in det_rows if r[3] is not None]
@@ -446,10 +454,12 @@ def list_stream_sessions(limit: int = 30) -> List[Dict[str, Any]]:
                     "app_model_version": s[8],
                     "npa_model_version": s[9],
                     "mule_model_version": s[10] if len(s) > 10 else mule_predictor.MODEL_VERSION,
+                    "ato_model_version": s[11] if len(s) > 11 else ato_predictor.MODEL_VERSION,
                     "total_events": total_ev,
                     "app_events": app_cnt,
                     "npa_events": npa_cnt,
                     "mule_events": mule_cnt,
+                    "ato_events": ato_cnt,
                     "flagged_alerts": flagged,
                     "high_critical_alerts": high_crit,
                     "avg_risk_score": round(avg_prob * 100.0, 2),
@@ -480,7 +490,7 @@ def get_session_analytics(session_id: str = "latest", domain: str = "ALL") -> Di
         if target_sid and target_sid.lower() != "all":
             where_clauses.append("d.session_id = ?")
             params.append(target_sid)
-        if dom in ("APP", "NPA", "MULE"):
+        if dom in ("APP", "NPA", "MULE", "ATO"):
             where_clauses.append("d.detector = ?")
             params.append(dom)
 
@@ -536,17 +546,19 @@ def get_session_analytics(session_id: str = "latest", domain: str = "ALL") -> Di
                     "app_events": sum(1 for x in chunk if x[6] == "APP"),
                     "npa_events": sum(1 for x in chunk if x[6] == "NPA"),
                     "mule_events": sum(1 for x in chunk if x[6] == "MULE"),
+                    "ato_events": sum(1 for x in chunk if x[6] == "ATO"),
                     "avg_risk_score": round(sum(c_probs) / len(c_probs), 2) if c_probs else 0.0,
                     "avg_latency_ms": round(sum(c_lats) / len(c_lats), 2) if c_lats else 0.0,
                 }
             )
 
-    # Model breakdown (APP FL vs NPA FL vs MULE RF)
+    # Model breakdown (APP FL vs NPA FL vs MULE RF vs ATO XGB)
     model_breakdown = []
     for det, m_ver, f_cnt, thresh in (
         ("APP", app_predictor.MODEL_VERSION, len(app_predictor.APP_FEATURES), app_predictor.OPERATING_THRESHOLD),
         ("NPA", npa_predictor.MODEL_VERSION, len(npa_predictor.NPA_FEATURES), npa_predictor.OPERATING_THRESHOLD),
         ("MULE", mule_predictor.MODEL_VERSION, len(mule_predictor.MULE_FEATURES), mule_predictor.OPERATING_THRESHOLD),
+        ("ATO", ato_predictor.MODEL_VERSION, len(ato_predictor.ATO_FEATURES), ato_predictor.OPERATING_THRESHOLD),
     ):
         d_rows = [r for r in rows if r[6] == det]
         d_cnt = len(d_rows)
@@ -670,9 +682,9 @@ def _make_event(event_type: str, entity_id: str, payload: Dict[str, Any], source
 
 
 def generate_replay_event(detector: str = "ALL", session_id: Optional[str] = None) -> Dict[str, Any]:
-    """Build a versioned event from the unified preprocessed APP + NPA + MULE streaming dataset."""
+    """Build a versioned event from the unified preprocessed APP + NPA + MULE + ATO streaming dataset."""
     dom = (detector or "ALL").upper()
-    if dom not in ("ALL", "APP", "NPA", "MULE"):
+    if dom not in ("ALL", "APP", "NPA", "MULE", "ATO"):
         dom = "ALL"
     rec = next_stream_record(dom, randomize=True)
     payload: Dict[str, Any] = {
@@ -688,7 +700,7 @@ def generate_replay_event(detector: str = "ALL", session_id: Optional[str] = Non
 
 def run_local_fl_stream_session(
     *,
-    count: int = 45,
+    count: int = 48,
     detector: str = "ALL",
     label: Optional[str] = None,
     source_mode: str = "local_fl_batch",
@@ -697,15 +709,15 @@ def run_local_fl_stream_session(
     initialize_db()
     n = max(4, min(int(count), 250))
     dom = (detector or "ALL").upper()
-    if dom not in ("ALL", "APP", "NPA", "MULE"):
-        raise ValueError("detector must be ALL, APP, NPA, or MULE")
+    if dom not in ("ALL", "APP", "NPA", "MULE", "ATO"):
+        raise ValueError("detector must be ALL, APP, NPA, MULE, or ATO")
 
     sid = create_stream_session(detector_filter=dom, events_per_second=1.0, source_mode=source_mode, label=label)
     processed = 0
     flagged = 0
-    cycle_domains = ("APP", "NPA", "MULE")
+    cycle_domains = ("APP", "NPA", "MULE", "ATO")
     for idx in range(n):
-        pick_dom = dom if dom != "ALL" else cycle_domains[idx % 3]
+        pick_dom = dom if dom != "ALL" else cycle_domains[idx % 4]
         ev = generate_replay_event(pick_dom, session_id=sid)
         validate_event(ev)
         res = process_event(ev)
@@ -915,8 +927,8 @@ def stop_consumer() -> None:
 def start_producer(events_per_second: float = 1.0, detector: str = "ALL") -> Dict[str, Any]:
     global _producer_thread, _active_session_id
     detector = (detector or "ALL").upper()
-    if detector not in {"ALL", "APP", "NPA", "MULE"}:
-        raise ValueError("detector must be ALL, APP, NPA, or MULE")
+    if detector not in {"ALL", "APP", "NPA", "MULE", "ATO"}:
+        raise ValueError("detector must be ALL, APP, NPA, MULE, or ATO")
     if not 0.1 <= float(events_per_second) <= 20:
         raise ValueError("events_per_second must be between 0.1 and 20")
     if _producer_thread and _producer_thread.is_alive():

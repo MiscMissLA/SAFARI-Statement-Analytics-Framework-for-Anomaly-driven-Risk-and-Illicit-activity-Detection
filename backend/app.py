@@ -1,5 +1,5 @@
 """SAFARI Unified Backend — Real-Time Kafka Streaming
-(APP_FL_HYBRID_R5_v1, NPA_REF_LGBM_50_R5, and SAFARI_MULE_RF_v1),
+(APP_FL_HYBRID_R5_v1, NPA_REF_LGBM_50_R5, SAFARI_MULE_RF_v1, and SAFARI_ATO_XGB_v2),
 Feature-Signature Matching Router, SHAP Explainability, Session Analytics, and FL/Verification/Governance APIs.
 """
 
@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnec
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend import app_predictor, mule_predictor, npa_predictor
+from backend import app_predictor, ato_predictor, mule_predictor, npa_predictor
 from backend.fl_governance_router import fl_governance_router
 from backend.orchestrator import MODEL_REGISTRY
 from backend.simulation_router import simulate_event
@@ -22,14 +22,14 @@ from backend.unified_stream_data import load_unified_manifest
 
 app = FastAPI(
     title="SAFARI",
-    description="Unified Fraud Risk Detection Backend (APP & NPA FL + Mule RF Models + Kafka Stream + Governance)",
-    version="2.1.0",
+    description="Unified Fraud Risk Detection Backend (APP & NPA FL + Mule RF + ATO XGBoost + Kafka Stream + Governance)",
+    version="2.2.0",
 )
 
 
 @app.on_event("startup")
 def initialize_runtime():
-    """Initialize SQLite stream store and reusable SHAP explainers for APP, NPA, and MULE models."""
+    """Initialize SQLite stream store and reusable SHAP explainers for APP, NPA, MULE, and ATO models."""
     from backend.explainability import initialize_explainers
     from backend.kafka_stream import initialize_db
 
@@ -63,6 +63,7 @@ def home():
             "APP": app_predictor.MODEL_VERSION,
             "NPA": npa_predictor.MODEL_VERSION,
             "MULE": mule_predictor.MODEL_VERSION,
+            "ATO": ato_predictor.MODEL_VERSION,
         },
         "ui": "/ui/",
     }
@@ -90,15 +91,18 @@ def get_active_fl_models():
             "app_records": manifest.get("app_records", 0),
             "npa_records": manifest.get("npa_records", 0),
             "mule_records": manifest.get("mule_records", 0),
+            "ato_records": manifest.get("ato_records", 0),
             "labels_stripped": manifest.get("labels_stripped", True),
             "mule_split_restriction": manifest.get("mule_split_restriction"),
             "mule_label_provenance": manifest.get("mule_label_provenance"),
+            "ato_split_restriction": manifest.get("ato_split_restriction"),
+            "ato_label_provenance": manifest.get("ato_label_provenance"),
         },
     }
 
 
 # ============================================================
-# ONE-OFF SIMULATIONS (APP, NPA & MULE)
+# ONE-OFF SIMULATIONS (APP, NPA, MULE & ATO)
 # ============================================================
 @app.get("/simulate/npa")
 def simulate_npa_endpoint():
@@ -113,6 +117,11 @@ def simulate_app_endpoint():
 @app.get("/simulate/mule")
 def simulate_mule_endpoint():
     return simulate_event("MULE")
+
+
+@app.get("/simulate/ato")
+def simulate_ato_endpoint():
+    return simulate_event("ATO")
 
 
 @app.get("/simulate")
@@ -161,7 +170,7 @@ def session_analytics_endpoint(session_id: str, domain: str = Query(default="ALL
 
 @app.post("/api/v1/stream/sessions/run-local-batch")
 def run_local_session_batch(
-    count: int = Query(default=45, ge=4, le=200),
+    count: int = Query(default=48, ge=4, le=200),
     detector: str = Query(default="ALL"),
     label: Optional[str] = Query(default=None),
 ):
@@ -228,7 +237,7 @@ def start_stream_producer(
         "started": res["started"],
         "session_id": res["session_id"],
         "events_per_second": events_per_second,
-        "mode": "unified_app_npa_mule_stream",
+        "mode": "unified_app_npa_mule_ato_stream",
         "detector": detector.upper(),
         "simulated_data": True,
     }

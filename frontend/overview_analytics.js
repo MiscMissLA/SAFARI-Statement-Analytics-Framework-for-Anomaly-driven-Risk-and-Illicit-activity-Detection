@@ -67,7 +67,7 @@
         ovState.error = null;
         renderOverview();
         try {
-            const res = await fetch(`${API_BASE}/api/v1/stream/sessions/run-local-batch?count=45&detector=ALL`, {
+            const res = await fetch(`${API_BASE}/api/v1/stream/sessions/run-local-batch?count=48&detector=ALL`, {
                 method: "POST",
             });
             if (!res.ok) throw new Error(`Session batch returned ${res.status}`);
@@ -190,15 +190,16 @@
                         </select>
 
                         <select id="ovDomainSelect" class="fl-select" aria-label="Filter Model Domain">
-                            <option value="ALL" ${ovState.domain === "ALL" ? "selected" : ""}>Models: APP + NPA + MULE</option>
+                            <option value="ALL" ${ovState.domain === "ALL" ? "selected" : ""}>Models: APP + NPA + MULE + ATO</option>
                             <option value="APP" ${ovState.domain === "APP" ? "selected" : ""}>APP_FL_HYBRID_R5_v1 (39f)</option>
                             <option value="NPA" ${ovState.domain === "NPA" ? "selected" : ""}>NPA_REF_LGBM_50_R5 (35f)</option>
                             <option value="MULE" ${ovState.domain === "MULE" ? "selected" : ""}>SAFARI_MULE_RF_v1 (29f)</option>
+                            <option value="ATO" ${ovState.domain === "ATO" ? "selected" : ""}>SAFARI_ATO_XGB_v2 (34f)</option>
                         </select>
                     </div>
                     <div class="fl-pills">
                         <button type="button" id="ovRunSampleBtn" class="fl-btn fl-btn-primary" ${ovState.runningBatch ? "disabled" : ""}>
-                            ${ovState.runningBatch ? "Running Stream Batch..." : "Run Sample Session (45 Events)"}
+                            ${ovState.runningBatch ? "Running Stream Batch..." : "Run Sample Session (48 Events)"}
                         </button>
                         <button type="button" id="ovGoLiveBtn" class="fl-btn">Open Live Simulation →</button>
                         <button type="button" id="ovRefreshBtn" class="fl-btn">Refresh</button>
@@ -211,9 +212,9 @@
                     sessions.length === 0
                         ? `<div class="fl-banner fl-banner-info">
                             <strong>No Stream Sessions Recorded Yet:</strong> Start a live Kafka stream in <strong>Live Simulation</strong>
-                            or click <strong>"Run Sample Session (45 Events)"</strong> above to stream real preprocessed APP + NPA + MULE records
+                            or click <strong>"Run Sample Session (48 Events)"</strong> above to stream real preprocessed APP + NPA + MULE + ATO records
                             through <code class="fl-mono">APP_FL_HYBRID_R5_v1</code>, <code class="fl-mono">NPA_REF_LGBM_50_R5</code>,
-                            and <code class="fl-mono">SAFARI_MULE_RF_v1</code> with exact feature-signature matching.
+                            <code class="fl-mono">SAFARI_MULE_RF_v1</code>, and <code class="fl-mono">SAFARI_ATO_XGB_v2</code> with exact feature-signature matching.
                            </div>`
                         : ""
                 }
@@ -310,7 +311,7 @@
                                         <span class="fl-mono fl-xs">${m.events} ev · ${m.flagged_alerts} alerts (${m.flag_rate_pct}%)</span>
                                     </div>
                                     <div class="ov-prog-track">
-                                        <div class="ov-prog-fill" style="width:${Math.max(4, m.share_pct)}%; background:${m.detector === "APP" ? "#38bdf8" : m.detector === "NPA" ? "#42d392" : "#a78bfa"}"></div>
+                                        <div class="ov-prog-fill" style="width:${Math.max(4, m.share_pct)}%; background:${m.detector === "APP" ? "#38bdf8" : m.detector === "NPA" ? "#42d392" : m.detector === "MULE" ? "#a78bfa" : "#f0c66c"}"></div>
                                     </div>
                                     <div class="fl-xs fl-muted fl-mono">${m.feature_count} trained features · th=${m.operating_threshold} · avg ${m.avg_latency_ms} ms</div>
                                 </div>
@@ -406,7 +407,7 @@
                                     <th>Status</th>
                                     <th>Started (UTC)</th>
                                     <th>Mode</th>
-                                    <th>Events (APP / NPA / MULE)</th>
+                                    <th>Events (APP / NPA / MULE / ATO)</th>
                                     <th>Flagged Alerts</th>
                                     <th>High/Crit</th>
                                     <th>Avg Risk</th>
@@ -425,12 +426,12 @@
                                                 <td><span class="fl-pill fl-pill-${s.status === "running" ? "green" : "neutral"}">${esc(s.status.toUpperCase())}</span></td>
                                                 <td class="fl-mono fl-xs">${esc(fmtTime(s.started_at))}</td>
                                                 <td class="fl-mono fl-xs">${esc(s.source_mode)}</td>
-                                                <td class="fl-mono">${s.total_events} (${s.app_events} / ${s.npa_events} / ${s.mule_events ?? 0})</td>
+                                                <td class="fl-mono">${s.total_events} (${s.app_events} / ${s.npa_events} / ${s.mule_events ?? 0} / ${s.ato_events ?? 0})</td>
                                                 <td class="fl-mono fl-amber">${s.flagged_alerts}</td>
                                                 <td class="fl-mono fl-red">${s.high_critical_alerts}</td>
                                                 <td class="fl-mono">${s.avg_risk_score.toFixed(1)}%</td>
                                                 <td class="fl-mono">${s.avg_latency_ms.toFixed(1)} ms</td>
-                                                <td class="fl-mono fl-xs">${esc(s.app_model_version)} · ${esc(s.npa_model_version)} · ${esc(s.mule_model_version || "SAFARI_MULE_RF_v1")}</td>
+                                                <td class="fl-mono fl-xs">${esc(s.app_model_version)} · ${esc(s.npa_model_version)} · ${esc(s.mule_model_version || "SAFARI_MULE_RF_v1")} · ${esc(s.ato_model_version || "SAFARI_ATO_XGB_v2")}</td>
                                             </tr>
                                         `
                                               )

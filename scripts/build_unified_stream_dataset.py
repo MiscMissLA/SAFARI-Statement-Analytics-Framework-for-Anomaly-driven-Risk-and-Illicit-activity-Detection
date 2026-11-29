@@ -1,9 +1,10 @@
 """Phase 1 Builder: Copy trained FL LightGBM models (APP, NPA) + Mule Random Forest model
-& contracts, and build the unified label-free APP (39f) + NPA (35f) + MULE (29f)
-preprocessed real-time streaming dataset.
++ ATO XGBoost v2 model & contracts, and build the unified label-free
+APP (39f) + NPA (35f) + MULE (29f) + ATO (34f) preprocessed real-time streaming dataset.
 
 Strictly read-only with respect to source datasets; protected PHASE_B_TEST is never touched,
-and Mule records are drawn exclusively from the 2018_temporal_holdout split (zero dev rows).
+Mule records are drawn exclusively from 2018_temporal_holdout (zero dev rows), and
+ATO records are drawn exclusively from chronological X_test.npy (final 15% holdout, label-free).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import joblib
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+import xgboost as xgb
 
 BOI_ROOT = Path(r"c:\Users\Harsh\OneDrive\Desktop\BOI_Hackathon")
 TARGET_ROOT = BOI_ROOT / "safari_unified_option1"
@@ -52,12 +54,21 @@ MULE_BUNDLE_SRC = BOI_ROOT / "New_Mule_Dataset" / "SAFARI_MULE_MODEL_v1_20261128
 MULE_MODEL_SRC = MULE_BUNDLE_SRC / "model" / "safari_random_forest.joblib"
 MULE_CONTRACT_SRC = MULE_BUNDLE_SRC / "contract" / "feature_contract.json"
 
+ATO_BUNDLE_SRC = BOI_ROOT / "New_ATO_Dataset" / "New_ATO_Dataset"
+ATO_MODEL_SRC = ATO_BUNDLE_SRC / "trained_models_v2" / "xgboost_improved_fraud_model.json"
+ATO_FEATURES_SRC = ATO_BUNDLE_SRC / "feature_names.json"
+ATO_METADATA_SRC = ATO_BUNDLE_SRC / "metadata.json"
+ATO_REPORT_SRC = ATO_BUNDLE_SRC / "model_results_v2" / "improved_xgboost_final_report.json"
+ATO_ENCODER_SRC = ATO_BUNDLE_SRC / "categorical_encoder.joblib"
+ATO_X_TEST_SRC = ATO_BUNDLE_SRC / "X_test.npy"
+
 APP_DATASET_SRC = BOI_ROOT / "app_fl" / "sites_data" / "cached_splits" / "global_test.pkl"
 NPA_DATASET_SRC = BOI_ROOT / "scratch" / "npa_phase_c2_1" / "results" / "X_val.joblib"
 MULE_DATASET_SRC = BOI_ROOT / "New_Mule_Dataset" / "safari_consolidated_model_dataset.csv.gz"
 
 PROHIBITED_LABELS = {
     "isFraud",
+    "is_fraud",
     "app_fraud_label",
     "app_fraud_suspected",
     "app_fraud_risk_score",
@@ -89,13 +100,15 @@ def _clean_val(v: Any) -> Any:
 def main() -> None:
     rng = np.random.default_rng(42)
 
-    # 1. Stage trained FL models & Mule RF bundle into safari_unified_option1/models/fl/
+    # 1. Stage trained FL models, Mule RF bundle & ATO XGBoost v2 bundle into safari_unified_option1/models/fl/
     app_model_dir = TARGET_ROOT / "models" / "fl" / "app_fl_hybrid_r5_v1"
     npa_model_dir = TARGET_ROOT / "models" / "fl" / "npa_ref_lgbm_50_r5"
     mule_model_dir = TARGET_ROOT / "models" / "fl" / "safari_mule_rf_v1"
+    ato_model_dir = TARGET_ROOT / "models" / "fl" / "safari_ato_xgb_v2"
     app_model_dir.mkdir(parents=True, exist_ok=True)
     npa_model_dir.mkdir(parents=True, exist_ok=True)
     mule_model_dir.mkdir(parents=True, exist_ok=True)
+    ato_model_dir.mkdir(parents=True, exist_ok=True)
 
     app_model_dst = app_model_dir / "model.txt"
     app_schema_dst = app_model_dir / "feature_schema.json"
@@ -103,6 +116,10 @@ def main() -> None:
     npa_prep_dst = npa_model_dir / "reference_preprocessor.json"
     mule_model_dst = mule_model_dir / "safari_random_forest.joblib"
     mule_contract_dst = mule_model_dir / "feature_contract.json"
+    ato_model_dst = ato_model_dir / "xgboost_improved_fraud_model.json"
+    ato_features_dst = ato_model_dir / "feature_names.json"
+    ato_report_dst = ato_model_dir / "improved_xgboost_final_report.json"
+    ato_cats_dst = ato_model_dir / "display_categories.json"
 
     shutil.copy2(APP_FL_MODEL_SRC, app_model_dst)
     shutil.copy2(APP_SCHEMA_SRC, app_schema_dst)
@@ -110,6 +127,22 @@ def main() -> None:
     shutil.copy2(NPA_PREP_SRC, npa_prep_dst)
     shutil.copy2(MULE_MODEL_SRC, mule_model_dst)
     shutil.copy2(MULE_CONTRACT_SRC, mule_contract_dst)
+    shutil.copy2(ATO_MODEL_SRC, ato_model_dst)
+    shutil.copy2(ATO_FEATURES_SRC, ato_features_dst)
+    shutil.copy2(ATO_REPORT_SRC, ato_report_dst)
+
+    # Extract lightweight low-cardinality categorical vocabularies for readable SHAP display
+    ato_meta = json.loads(ATO_METADATA_SRC.read_text(encoding="utf-8"))
+    ato_cat_cols: List[str] = list(ato_meta.get("categorical_columns", []))
+    ato_display_cats: Dict[str, List[str]] = {}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        ato_enc = joblib.load(ATO_ENCODER_SRC)
+    if hasattr(ato_enc, "categories_"):
+        for col, cats in zip(ato_cat_cols, ato_enc.categories_):
+            if len(cats) <= 50:
+                ato_display_cats[col] = [str(c) for c in cats]
+    ato_cats_dst.write_text(json.dumps(ato_display_cats, indent=2) + "\n", encoding="utf-8")
 
     app_booster = lgb.Booster(model_file=str(app_model_dst))
     npa_booster = lgb.Booster(model_file=str(npa_model_dst))
@@ -118,6 +151,13 @@ def main() -> None:
         mule_rf = joblib.load(mule_model_dst)
     mule_rf.n_jobs = 1
     mule_contract = json.loads(mule_contract_dst.read_text(encoding="utf-8"))
+
+    ato_xgb = xgb.XGBClassifier()
+    ato_xgb.load_model(str(ato_model_dst))
+    ato_report = json.loads(ato_report_dst.read_text(encoding="utf-8"))
+    ato_features: List[str] = list(json.loads(ato_features_dst.read_text(encoding="utf-8")))
+    ato_threshold: float = float(ato_report.get("selected_threshold_from_validation", 0.498))
+    ato_active_trees: int = int(getattr(ato_xgb, "best_iteration", 11)) + 1
 
     app_features: List[str] = list(app_booster.feature_name())
     npa_features: List[str] = list(npa_booster.feature_name())
@@ -129,9 +169,11 @@ def main() -> None:
     assert len(app_features) == 39, f"Expected 39 APP features, got {len(app_features)}"
     assert len(npa_features) == 35, f"Expected 35 NPA features, got {len(npa_features)}"
     assert len(mule_features) == 29, f"Expected 29 MULE features, got {len(mule_features)}"
+    assert len(ato_features) == 34, f"Expected 34 ATO features, got {len(ato_features)}"
     assert set(app_features).isdisjoint(set(npa_features)), "APP and NPA feature sets must be completely disjoint"
     assert set(app_features).isdisjoint(set(mule_features)), "APP and MULE feature sets must be completely disjoint"
     assert set(npa_features).isdisjoint(set(mule_features)), "NPA and MULE feature sets must be completely disjoint"
+    assert set(ato_features) != set(app_features) and set(ato_features) != set(npa_features) and set(ato_features) != set(mule_features)
 
     fl_manifest = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -175,6 +217,20 @@ def main() -> None:
                 "operating_threshold": mule_threshold,
                 "threshold_description": "F1/precision-optimized holdout operating threshold (0.22; synthetic AMLSim labels)",
                 "label_provenance": "SYNTHETIC_AMLSIM_2018_HOLDOUT",
+            },
+            "ATO": {
+                "model_version": "SAFARI_ATO_XGB_v2",
+                "algorithm": "Improved XGBoost Classifier (12 active trees at best_iteration=11, 34 behavioral features)",
+                "model_path": "models/fl/safari_ato_xgb_v2/xgboost_improved_fraud_model.json",
+                "features_path": "models/fl/safari_ato_xgb_v2/feature_names.json",
+                "model_sha256": _sha256(ato_model_dst),
+                "num_trees": ato_active_trees,
+                "feature_count": len(ato_features),
+                "feature_schema_id": "ato_behavioral_34_v2",
+                "trained_features": ato_features,
+                "operating_threshold": ato_threshold,
+                "threshold_description": "Validation-selected high-recall operating threshold (0.498; chronological 15% holdout)",
+                "label_provenance": "CHRONOLOGICAL_TEST_SPLIT_X_TEST",
             },
         },
     }
@@ -236,6 +292,24 @@ def main() -> None:
     pick_mule_low = rng.choice(low_mule_idx, size=1000 - len(pick_mule_high) - len(pick_mule_med), replace=False)
     selected_mule_idx = np.concatenate([pick_mule_high, pick_mule_med, pick_mule_low])
     rng.shuffle(selected_mule_idx)
+
+    # 5. Sample 1,000 preprocessed ATO rows strictly from chronological X_test.npy (final 15% holdout, label-free)
+    X_ato_mmap = np.load(ATO_X_TEST_SRC, mmap_mode="r")
+    # Uniformly stride 30,000 candidates across all 750,000 test rows for fast stratified score-band sampling
+    ato_cand_idx = np.linspace(0, len(X_ato_mmap) - 1, 30000, dtype=int)
+    X_ato_cand = np.array(X_ato_mmap[ato_cand_idx], dtype=np.float32)
+    assert not (np.isnan(X_ato_cand).any() or np.isinf(X_ato_cand).any()), "ATO X_test candidates must be finite"
+    ato_probs = np.asarray(ato_xgb.predict_proba(X_ato_cand)[:, 1], dtype=float)
+
+    crit_ato_pos = np.where(ato_probs >= 0.525)[0]
+    high_ato_pos = np.where((ato_probs >= ato_threshold) & (ato_probs < 0.525))[0]
+    low_ato_pos = np.where(ato_probs < ato_threshold)[0]
+
+    pick_ato_crit = rng.choice(crit_ato_pos, size=min(200, len(crit_ato_pos)), replace=False)
+    pick_ato_high = rng.choice(high_ato_pos, size=min(300, len(high_ato_pos)), replace=False)
+    pick_ato_low = rng.choice(low_ato_pos, size=1000 - len(pick_ato_crit) - len(pick_ato_high), replace=False)
+    selected_ato_local = np.concatenate([pick_ato_crit, pick_ato_high, pick_ato_low])
+    rng.shuffle(selected_ato_local)
 
     banks = ["client_1", "client_2", "client_3"]
 
@@ -305,12 +379,32 @@ def main() -> None:
             }
         )
 
-    # Interleave APP, NPA, and MULE deterministically (1:1:1) so every stream slice has all three domains
+    ato_records: List[Dict[str, Any]] = []
+    for local_pos in selected_ato_local:
+        orig_idx = int(ato_cand_idx[int(local_pos)])
+        row_vals = X_ato_cand[int(local_pos)]
+        feats = {col: round(float(val), 6) for col, val in zip(ato_features, row_vals)}
+        assert not (set(feats.keys()) & PROHIBITED_LABELS)
+        ato_records.append(
+            {
+                "record_id": f"ATO_ROW_{orig_idx:06d}",
+                "domain": "ATO",
+                "event_type": "session.ato_activity",
+                "entity_id": f"USR-ATO-{orig_idx:06d}",
+                "bank_id": banks[orig_idx % 3],
+                "source": "unified_stream:ATO_X_test_holdout",
+                "feature_schema_id": "ato_behavioral_34_v2",
+                "model_features": feats,
+            }
+        )
+
+    # Interleave APP, NPA, MULE, and ATO deterministically (1:1:1:1) so every stream slice has all four domains
     unified: List[Dict[str, Any]] = []
-    for a, n, m in zip(app_records, npa_records, mule_records):
+    for a, n, m, t in zip(app_records, npa_records, mule_records, ato_records):
         unified.append(a)
         unified.append(n)
         unified.append(m)
+        unified.append(t)
 
     out_dir = TARGET_ROOT / "data" / "streaming"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -327,19 +421,24 @@ def main() -> None:
         "app_records": len(app_records),
         "npa_records": len(npa_records),
         "mule_records": len(mule_records),
+        "ato_records": len(ato_records),
         "labels_stripped": True,
         "protected_phase_b_test_accessed": False,
         "mule_split_restriction": "2018_temporal_holdout_only",
         "mule_label_provenance": "SYNTHETIC_AMLSIM_2018_HOLDOUT",
+        "ato_split_restriction": "chronological_X_test_final_15pct_only",
+        "ato_label_provenance": "CHRONOLOGICAL_TEST_SPLIT_X_TEST",
         "sources": {
             "APP": "app_fl/sites_data/cached_splits/global_test.pkl (39 preprocessed features, step 651..743, label-free)",
             "NPA": "scratch/npa_phase_c2_1/results/X_val.joblib (35 preprocessed features, PHASE_B_TEST untouched, label-free)",
             "MULE": "New_Mule_Dataset/safari_consolidated_model_dataset.csv.gz (29 account features, 2018_temporal_holdout only, synthetic AMLSim, label-free)",
+            "ATO": "New_ATO_Dataset/New_ATO_Dataset/X_test.npy (34 behavioral/session features, chronological final 15% test split, label-free)",
         },
         "feature_contracts": {
             "APP": {"schema_id": "app_ablated_39_v1", "feature_count": 39, "features": app_features},
             "NPA": {"schema_id": "npa_processed_35_v1", "feature_count": 35, "features": npa_features},
             "MULE": {"schema_id": "mule_account_29_v1", "feature_count": 29, "features": mule_features},
+            "ATO": {"schema_id": "ato_behavioral_34_v2", "feature_count": 34, "features": ato_features},
         },
     }
     manifest_path = out_dir / "unified_stream_manifest.json"
@@ -348,9 +447,11 @@ def main() -> None:
     print(f"Copied APP FL model: {app_model_dst.stat().st_size:,} bytes ({app_booster.num_trees()} trees, 39 features)")
     print(f"Copied NPA FL model: {npa_model_dst.stat().st_size:,} bytes ({npa_booster.num_trees()} trees, 35 features)")
     print(f"Copied MULE RF model: {mule_model_dst.stat().st_size:,} bytes ({getattr(mule_rf, 'n_estimators', 400)} trees, 29 features)")
+    print(f"Copied ATO XGB model: {ato_model_dst.stat().st_size:,} bytes ({ato_active_trees} active trees, 34 features)")
     print(
         f"Wrote unified dataset: {jsonl_path.name} ({jsonl_path.stat().st_size:,} bytes, "
-        f"{len(unified)} records = {len(app_records)} APP + {len(npa_records)} NPA + {len(mule_records)} MULE)"
+        f"{len(unified)} records = {len(app_records)} APP + {len(npa_records)} NPA + "
+        f"{len(mule_records)} MULE + {len(ato_records)} ATO)"
     )
 
 

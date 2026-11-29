@@ -253,7 +253,13 @@ function updateDashboard(data) {
     }`;
     riskCard.className = `metric-card risk-card ${risk}`;
     riskDescription.textContent = scored
-        ? (scored.detector === "MULE" ? "Model assessment · Synthetic AMLSim holdout" : "Model assessment")
+        ? (
+            scored.detector === "MULE"
+                ? "Model assessment · Synthetic AMLSim holdout"
+                : scored.detector === "ATO"
+                ? "Model assessment · Chronological X_test holdout"
+                : "Model assessment"
+        )
         : (primary?.explanation || "No model score was produced");
 
     // Badges
@@ -375,6 +381,28 @@ function formatNumericAmount(val) {
 
 function extractAmountInfo(data) {
     const feats = data?.event?.payload?.model_features || {};
+    if (feats.amount !== undefined && feats.amount !== null && (feats.geo_anomaly_score !== undefined || feats.velocity_score !== undefined)) {
+        const subParts = [];
+        if (feats.velocity_score !== undefined) {
+            subParts.push(`Velocity: ${Number(feats.velocity_score).toFixed(1)}`);
+        }
+        if (feats.geo_anomaly_score !== undefined) {
+            subParts.push(`Geo Anomaly: ${Number(feats.geo_anomaly_score).toFixed(3)}`);
+        }
+        if (feats.sender_prev_avg_amount !== undefined) {
+            subParts.push(`Prev Avg: ${formatNumericAmount(feats.sender_prev_avg_amount)}`);
+        }
+        return {
+            label: "Session Amount (ATO)",
+            value: formatNumericAmount(feats.amount),
+            sub: subParts.join(" · ") || "ATO behavioral session amount",
+            raw: {
+                amount: Number(feats.amount),
+                velocity_score: feats.velocity_score ?? null,
+                geo_anomaly_score: feats.geo_anomaly_score ?? null,
+            },
+        };
+    }
     if (feats.amount !== undefined && feats.amount !== null) {
         const subParts = [];
         if (feats.type) subParts.push(`Type: ${feats.type}`);

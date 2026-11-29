@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend import app_predictor, mule_predictor, npa_predictor
+from backend import app_predictor, ato_predictor, mule_predictor, npa_predictor
 from backend import explainability
-from backend.explainability import explain_app, explain_detection, explain_mule, explain_npa, initialize_explainers
+from backend.explainability import explain_app, explain_ato, explain_detection, explain_mule, explain_npa, initialize_explainers
 from backend.kafka_stream import generate_replay_event, save_processing
 from backend.event_schema import validate_event
 from backend.orchestrator import process_event
@@ -38,9 +38,27 @@ class AppExplainabilityTests(unittest.TestCase):
         self.assertEqual(app_result["explainability"]["status"], "success")
         self.assertGreaterEqual(app_result["explainability"]["latency_ms"], 0)
 
-    def test_ato_reports_an_explicit_unsupported_status(self):
-        ato = explain_detection("ATO", None, 0.5)
-        self.assertEqual(ato["status"], "unsupported_schema")
+    def test_unknown_detector_reports_an_explicit_unsupported_status(self):
+        unknown = explain_detection("UNKNOWN", None, 0.5)
+        self.assertEqual(unknown["status"], "unsupported_schema")
+
+    def test_ato_tree_explanation_adds_to_prediction_probability(self):
+        X = ato_predictor.prepare_ato_input(next_stream_record("ATO", randomize=False)["model_features"])
+        prediction = ato_predictor.score_ato_input(X)
+        result = explain_ato(X, prediction["probability"])
+
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["model_output_space"], "raw_margin_log_odds")
+        self.assertEqual(len(result["features"]), 34)
+        self.assertLessEqual(result["additivity_error"], 1e-4)
+        self.assertGreaterEqual(len(result["top_increasing"]) + len(result["top_decreasing"]), 1)
+        self.assertTrue(math.isfinite(result["base_value"]))
+
+    def test_ato_event_carries_a_successful_explanation(self):
+        result = process_event(validate_event(generate_replay_event("ATO")))
+        ato_result = next(item for item in result["detections"] if item["detector"] == "ATO")
+        self.assertEqual(ato_result["status"], "success")
+        self.assertEqual(ato_result["explainability"]["status"], "success")
 
     def test_npa_tree_explanation_adds_to_prediction_probability(self):
         X = npa_predictor.prepare_npa_input(next_stream_record("NPA", randomize=False)["model_features"])

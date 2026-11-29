@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-29T13:45:19.156987+00:00",
+  "generated_at_utc": "2026-11-29T17:54:51.111253+00:00",
   "models": {
     "APP": {
       "model_version": "APP_FL_HYBRID_R5_v1",
@@ -146,6 +146,55 @@
       "operating_threshold": 0.22,
       "threshold_description": "F1/precision-optimized holdout operating threshold (0.22; synthetic AMLSim labels)",
       "label_provenance": "SYNTHETIC_AMLSIM_2018_HOLDOUT"
+    },
+    "ATO": {
+      "model_version": "SAFARI_ATO_XGB_v2",
+      "algorithm": "Improved XGBoost Classifier (12 active trees at best_iteration=11, 34 behavioral features)",
+      "model_path": "models/fl/safari_ato_xgb_v2/xgboost_improved_fraud_model.json",
+      "features_path": "models/fl/safari_ato_xgb_v2/feature_names.json",
+      "model_sha256": "2a74fb2cabd4f1aabf44a5204cfca85e0dc82bf2fff3cd255fcca162b86b01a8",
+      "num_trees": 12,
+      "feature_count": 34,
+      "feature_schema_id": "ato_behavioral_34_v2",
+      "trained_features": [
+        "amount",
+        "time_since_last_transaction",
+        "spending_deviation_score",
+        "velocity_score",
+        "geo_anomaly_score",
+        "hour",
+        "day",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "is_night_transaction",
+        "sender_prev_transaction_count",
+        "receiver_prev_transaction_count",
+        "sender_transaction_gap_seconds",
+        "sender_prev_avg_amount",
+        "sender_prev_std_amount",
+        "amount_to_prev_avg_ratio",
+        "sender_prev_amount_sum",
+        "receiver_prev_amount_sum",
+        "receiver_prev_avg_amount",
+        "pair_prev_transaction_count",
+        "amount_per_velocity",
+        "amount_log",
+        "deviation_squared",
+        "is_self_transfer",
+        "sender_account",
+        "receiver_account",
+        "transaction_type",
+        "merchant_category",
+        "location",
+        "device_used",
+        "payment_channel",
+        "ip_address",
+        "device_hash"
+      ],
+      "operating_threshold": 0.498,
+      "threshold_description": "Validation-selected high-recall operating threshold (0.498; chronological 15% holdout)",
+      "label_provenance": "CHRONOLOGICAL_TEST_SPLIT_X_TEST"
     }
   }
 }

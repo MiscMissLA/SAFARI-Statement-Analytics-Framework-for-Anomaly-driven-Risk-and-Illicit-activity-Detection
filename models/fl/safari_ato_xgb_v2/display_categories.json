@@ -1,0 +1,40 @@
+{
+  "transaction_type": [
+    "deposit",
+    "payment",
+    "transfer",
+    "withdrawal"
+  ],
+  "merchant_category": [
+    "entertainment",
+    "grocery",
+    "online",
+    "other",
+    "restaurant",
+    "retail",
+    "travel",
+    "utilities"
+  ],
+  "location": [
+    "Berlin",
+    "Dubai",
+    "London",
+    "New York",
+    "Singapore",
+    "Sydney",
+    "Tokyo",
+    "Toronto"
+  ],
+  "device_used": [
+    "atm",
+    "mobile",
+    "pos",
+    "web"
+  ],
+  "payment_channel": [
+    "ACH",
+    "UPI",
+    "card",
+    "wire_transfer"
+  ]
+}

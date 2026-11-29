@@ -490,26 +490,46 @@
                         : ""
                 }
 
-                <!-- SECTION 3: MULE ACCOUNT REAL-TIME STREAM SCOPE DISCLOSURE -->
-                <section class="fl-panel">
-                    <div class="fl-panel-head">
-                        <div>
-                            <h3>Mule Account Real-Time Detector (SAFARI_MULE_RF_v1 · Live Stream Companion)</h3>
-                            <p class="fl-sub">29-feature account-level Random Forest (400 trees, th=0.22) · 1,000 label-free 2018 temporal holdout snapshots in Kafka live stream</p>
+                <!-- SECTION 3: MULE & ATO REAL-TIME STREAM COMPANION SCOPE -->
+                <div class="fl-grid-2">
+                    <section class="fl-panel">
+                        <div class="fl-panel-head">
+                            <div>
+                                <h3>Mule Account Detector (SAFARI_MULE_RF_v1)</h3>
+                                <p class="fl-sub">29-feature Random Forest (400t, th=0.22) · 1,000 label-free 2018 holdout snapshots in Kafka stream</p>
+                            </div>
+                            <div class="fl-pills">
+                                ${pill("ACTIVE IN STREAM", "green")}
+                                ${pill("SYNTHETIC AMLSIM", "amber")}
+                            </div>
                         </div>
-                        <div class="fl-pills">
-                            ${pill("ACTIVE IN LIVE STREAM", "green")}
-                            ${pill("SYNTHETIC AMLSIM HOLDOUT", "amber")}
-                            ${pill("NON-FL CENTRALIZED RF", "neutral")}
+                        <div class="fl-kv-grid">
+                            <div><span class="fl-kv-label">Live Stream Pool</span><div class="fl-kv-val fl-mono">1,000 label-free 2018_temporal_holdout rows (zero dev rows)</div></div>
+                            <div><span class="fl-kv-label">Offline Holdout Verification</span><div class="fl-kv-val fl-mono">TP=286, FP=0, TN=19,247, FN=134 (ROC-AUC 0.9998)</div></div>
+                            <div><span class="fl-kv-label">Provenance Guard</span><div class="fl-kv-val fl-mono fl-amber">Synthetic AMLSim labels · Centralized RF (non-FL)</div></div>
+                            <div><span class="fl-kv-label">Bank Tags</span><div class="fl-kv-val fl-mono">Deterministic client_1 / client_2 / client_3 routing</div></div>
                         </div>
-                    </div>
-                    <div class="fl-kv-grid">
-                        <div><span class="fl-kv-label">Live Stream Pool</span><div class="fl-kv-val fl-mono">1,000 label-free 2018_temporal_holdout accounts (zero dev rows)</div></div>
-                        <div><span class="fl-kv-label">Bank Routing Assignment</span><div class="fl-kv-val fl-mono">Deterministic client_1 / client_2 / client_3 partition tags</div></div>
-                        <div><span class="fl-kv-label">Delayed Verification Posture</span><div class="fl-kv-val fl-mono">Offline AMLSim 2018 holdout verified (TP=286, FP=0, TN=19,247, FN=134)</div></div>
-                        <div><span class="fl-kv-label">Label Provenance Guard</span><div class="fl-kv-val fl-mono fl-amber">Synthetic AMLSim scenario labels — not verified criminal ground truth</div></div>
-                    </div>
-                </section>
+                    </section>
+
+                    <section class="fl-panel">
+                        <div class="fl-panel-head">
+                            <div>
+                                <h3>Account Takeover Detector (SAFARI_ATO_XGB_v2)</h3>
+                                <p class="fl-sub">34-feature Improved XGBoost (12 active trees, th=0.498) · 1,000 label-free chronological X_test rows in Kafka stream</p>
+                            </div>
+                            <div class="fl-pills">
+                                ${pill("ACTIVE IN STREAM", "green")}
+                                ${pill("HIGH-RECALL TRIAGE", "amber")}
+                            </div>
+                        </div>
+                        <div class="fl-kv-grid">
+                            <div><span class="fl-kv-label">Live Stream Pool</span><div class="fl-kv-val fl-mono">1,000 label-free X_test rows (final 15% chronological holdout)</div></div>
+                            <div><span class="fl-kv-label">Chronological Test Metrics (N=750k)</span><div class="fl-kv-val fl-mono">Recall 99.58% · Precision 4.39% · ROC-AUC 0.5945</div></div>
+                            <div><span class="fl-kv-label">Leakage &amp; Scope Guard</span><div class="fl-kv-val fl-mono">4 target-leakage columns removed · Centralized XGB (non-FL)</div></div>
+                            <div><span class="fl-kv-label">Explainability</span><div class="fl-kv-val fl-mono">Native XGBoost TreeSHAP (best_iteration=11, ~1.8 ms)</div></div>
+                        </div>
+                    </section>
+                </div>
             </div>
         `;
 
@@ -1333,26 +1353,46 @@
                     </div>
                 </section>
 
-                <!-- MULE COMPANION MODEL SCOPE NOTE -->
-                <section class="fl-panel">
-                    <div class="fl-panel-head">
-                        <div>
-                            <h3>Mule Account Detection — Live Stream Companion Status (SAFARI_MULE_RF_v1)</h3>
-                            <p class="fl-sub">Active in real-time Kafka streaming alongside APP &amp; NPA FL models; intentionally excluded from LightGBM FL rounds</p>
+                <!-- MULE & ATO COMPANION MODELS SCOPE NOTE -->
+                <div class="fl-grid-2">
+                    <section class="fl-panel">
+                        <div class="fl-panel-head">
+                            <div>
+                                <h3>Mule Account Detection — Live Stream Companion (SAFARI_MULE_RF_v1)</h3>
+                                <p class="fl-sub">Active in real-time Kafka streaming alongside APP &amp; NPA FL models; centralized RF</p>
+                            </div>
+                            <div class="fl-pills">
+                                ${pill("LIVE STREAM ACTIVE", "green")}
+                                ${pill("RANDOM FOREST · 400T", "neutral")}
+                            </div>
                         </div>
-                        <div class="fl-pills">
-                            ${pill("LIVE STREAM ACTIVE", "green")}
-                            ${pill("RANDOM FOREST · 400 TREES", "neutral")}
-                            ${pill("SYNTHETIC AMLSIM 2018", "amber")}
+                        <div class="fl-kv-grid">
+                            <div><span class="fl-kv-label">Model Artifact</span><div class="fl-kv-val fl-mono">SAFARI_MULE_RF_v1 (29 features · th=0.22)</div></div>
+                            <div><span class="fl-kv-label">2018 Holdout (N=19,667)</span><div class="fl-kv-val fl-mono fl-green">ROC-AUC 0.9998 · PR-AUC 0.9938 · F1 0.8102 (0 FP)</div></div>
+                            <div><span class="fl-kv-label">Explainability</span><div class="fl-kv-val fl-mono">Live shap.TreeExplainer (prob space, ~15 ms)</div></div>
+                            <div><span class="fl-kv-label">FL Scope Boundary</span><div class="fl-kv-val fl-mono">Synthetic AMLSim labels · outside LightGBM FL rounds</div></div>
                         </div>
-                    </div>
-                    <div class="fl-kv-grid">
-                        <div><span class="fl-kv-label">Model Artifact</span><div class="fl-kv-val fl-mono">SAFARI_MULE_RF_v1 (29 account features · th=0.22)</div></div>
-                        <div><span class="fl-kv-label">2018 Holdout Performance (N=19,667)</span><div class="fl-kv-val fl-mono fl-green">ROC-AUC 0.9998 · PR-AUC 0.9938 · F1 0.8102 (0 FP)</div></div>
-                        <div><span class="fl-kv-label">Explainability</span><div class="fl-kv-val fl-mono">Live shap.TreeExplainer (probability space, ~15 ms)</div></div>
-                        <div><span class="fl-kv-label">FL Scope Boundary</span><div class="fl-kv-val fl-mono">Centralized RF until real multi-bank mule ground-truth labels are authorized</div></div>
-                    </div>
-                </section>
+                    </section>
+
+                    <section class="fl-panel">
+                        <div class="fl-panel-head">
+                            <div>
+                                <h3>Account Takeover Detection — Live Stream Companion (SAFARI_ATO_XGB_v2)</h3>
+                                <p class="fl-sub">Active in real-time Kafka streaming via exact 34-feature contract matching; centralized XGBoost</p>
+                            </div>
+                            <div class="fl-pills">
+                                ${pill("LIVE STREAM ACTIVE", "green")}
+                                ${pill("XGBOOST · 12 ACTIVE TREES", "neutral")}
+                            </div>
+                        </div>
+                        <div class="fl-kv-grid">
+                            <div><span class="fl-kv-label">Model Artifact</span><div class="fl-kv-val fl-mono">SAFARI_ATO_XGB_v2 (34 features · th=0.498)</div></div>
+                            <div><span class="fl-kv-label">Chronological X_test (N=750,000)</span><div class="fl-kv-val fl-mono">ROC-AUC 0.5945 · PR-AUC 0.0444 · Recall 99.58%</div></div>
+                            <div><span class="fl-kv-label">Explainability</span><div class="fl-kv-val fl-mono">Native XGBoost TreeSHAP (log-odds, ~1.8 ms)</div></div>
+                            <div><span class="fl-kv-label">FL Scope Boundary</span><div class="fl-kv-val fl-mono">Centralized XGBoost v2 · outside LightGBM FL rounds</div></div>
+                        </div>
+                    </section>
+                </div>
             </div>
         `;
 
@@ -1657,26 +1697,46 @@
                     </section>
                 </div>
 
-                <!-- SECTION 3: MULE ACCOUNT DETECTOR GOVERNANCE & PROVENANCE -->
-                <section class="fl-panel">
-                    <div class="fl-panel-head">
-                        <div>
-                            <h3>Mule Account Detector Governance &amp; Provenance — SAFARI_MULE_RF_v1 (400 Trees · 29 Features)</h3>
-                            <p class="fl-sub">Active in real-time Kafka stream via exact 29-feature contract matching (zero overlap with APP 39f / NPA 35f)</p>
+                <!-- SECTION 3: MULE & ATO COMPANION DETECTORS GOVERNANCE & PROVENANCE -->
+                <div class="fl-grid-2">
+                    <section class="fl-panel">
+                        <div class="fl-panel-head">
+                            <div>
+                                <h3>Mule Detector Governance — SAFARI_MULE_RF_v1 (400t · 29f)</h3>
+                                <p class="fl-sub">Exact 29-feature contract routing in Kafka live stream</p>
+                            </div>
+                            <div class="fl-pills">
+                                ${pill("LIVE STREAM DEPLOYED", "green")}
+                                ${pill("SYNTHETIC AMLSIM", "amber")}
+                            </div>
                         </div>
-                        <div class="fl-pills">
-                            ${pill("LIVE STREAM DEPLOYED", "green")}
-                            ${pill("SYNTHETIC AMLSIM HOLDOUT", "amber")}
-                            ${pill("PARITY VERIFIED (1.67e-16)", "neutral")}
+                        <div class="fl-kv-grid">
+                            <div><span class="fl-kv-label">2018 Holdout Confusion (N=19,667)</span><div class="fl-kv-val fl-mono">TP=286, FP=0, TN=19,247, FN=134 (th=0.22)</div></div>
+                            <div><span class="fl-kv-label">Verified Holdout Metrics</span><div class="fl-kv-val fl-mono fl-green">ROC-AUC 0.9998 · PR-AUC 0.9938 · F1 0.8102</div></div>
+                            <div><span class="fl-kv-label">Streaming Isolation</span><div class="fl-kv-val fl-mono">1,000 label-free 2018_temporal_holdout rows only</div></div>
+                            <div><span class="fl-kv-label">Provenance Disclosure</span><div class="fl-kv-val fl-mono fl-amber">Synthetic AMLSim · Centralized RF (non-FL)</div></div>
                         </div>
-                    </div>
-                    <div class="fl-kv-grid">
-                        <div><span class="fl-kv-label">2018 Temporal Holdout Confusion (N=19,667)</span><div class="fl-kv-val fl-mono">TP=286, FP=0, TN=19,247, FN=134 (th=0.22 · 2.14% base rate)</div></div>
-                        <div><span class="fl-kv-label">Verified Holdout Discrimination</span><div class="fl-kv-val fl-mono fl-green">ROC-AUC 0.9998 · PR-AUC 0.9938 · Precision 1.0000 · Recall 0.6810 · F1 0.8102</div></div>
-                        <div><span class="fl-kv-label">Streaming Data Isolation</span><div class="fl-kv-val fl-mono">1,000 label-free 2018_temporal_holdout rows only (zero development rows)</div></div>
-                        <div><span class="fl-kv-label">Provenance &amp; Scope Disclosure</span><div class="fl-kv-val fl-mono fl-amber">Synthetic AMLSim scenario labels · Centralized RF (outside LightGBM FL rounds)</div></div>
-                    </div>
-                </section>
+                    </section>
+
+                    <section class="fl-panel">
+                        <div class="fl-panel-head">
+                            <div>
+                                <h3>ATO Detector Governance — SAFARI_ATO_XGB_v2 (12t · 34f)</h3>
+                                <p class="fl-sub">Exact 34-feature behavioral contract routing in Kafka live stream</p>
+                            </div>
+                            <div class="fl-pills">
+                                ${pill("LIVE STREAM DEPLOYED", "green")}
+                                ${pill("HIGH-RECALL TRIAGE", "amber")}
+                            </div>
+                        </div>
+                        <div class="fl-kv-grid">
+                            <div><span class="fl-kv-label">Chronological X_test (N=750,000)</span><div class="fl-kv-val fl-mono">Recall 99.58% · Precision 4.39% · F1 0.0842 (th=0.498)</div></div>
+                            <div><span class="fl-kv-label">Discrimination &amp; Parity</span><div class="fl-kv-val fl-mono">ROC-AUC 0.5945 · PR-AUC 0.0444 · SHAP err &lt; 1e-7</div></div>
+                            <div><span class="fl-kv-label">Streaming Isolation</span><div class="fl-kv-val fl-mono">1,000 label-free final-15% X_test rows · 4 leakage cols dropped</div></div>
+                            <div><span class="fl-kv-label">Provenance Disclosure</span><div class="fl-kv-val fl-mono fl-amber">High-recall triage baseline · Centralized XGB (non-FL)</div></div>
+                        </div>
+                    </section>
+                </div>
             </div>
         `;
 
@@ -1695,7 +1755,7 @@
         overview: {
             eyebrow: "SAFARI COMMAND CENTER",
             title: "Stream Session Overview",
-            subtitle: "Per-session real-time analytics across SAFARI's APP & NPA Federated Learning models and Mule RF detector.",
+            subtitle: "Per-session real-time analytics across SAFARI's APP & NPA FL models and Mule RF & ATO XGBoost detectors.",
         },
         live: {
             eyebrow: "MONITORING / LIVE SIMULATION",
@@ -1703,19 +1763,19 @@
             subtitle: "Real-time fraud detection powered by federated learning.",
         },
         verification: {
-            eyebrow: "FEDERATED VERIFICATION · APP, NPA & MULE SCOPE",
+            eyebrow: "FEDERATED VERIFICATION · APP, NPA, MULE & ATO SCOPE",
             title: "Three-Bank Delayed Verification",
-            subtitle: "Isolated bank-local verification stores, server-authorized confusion matrices, and Mule holdout scope.",
+            subtitle: "Isolated bank-local verification stores, server-authorized confusion matrices, and Mule/ATO holdout scope.",
         },
         fl: {
-            eyebrow: "FEDERATED LEARNING · APP, NPA & MULE STATUS",
+            eyebrow: "FEDERATED LEARNING · APP, NPA, MULE & ATO STATUS",
             title: "Federated Learning Showcase",
-            subtitle: "APP FedGBDT-Hybrid, NPA Phase C2.3 Flower rounds, and Mule RF real-time stream companion status.",
+            subtitle: "APP FedGBDT-Hybrid, NPA Phase C2.3 Flower rounds, and Mule RF / ATO XGBoost live stream companion status.",
         },
         governance: {
             eyebrow: "MODEL GOVERNANCE · READ-ONLY",
             title: "Evaluation & Governance",
-            subtitle: "Four-stage governance separation for APP & NPA FL, plus Mule RF 2018 holdout provenance & parity.",
+            subtitle: "Four-stage governance separation for APP & NPA FL, plus Mule RF & ATO XGBoost holdout provenance.",
         },
     };
 

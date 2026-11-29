@@ -7,7 +7,7 @@
 
     <title>SAFARI | Fraud Risk Monitoring</title>
 
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 <body>
@@ -60,7 +60,7 @@
 
                 <div>
                     <strong>System Online</strong>
-                    <span>APP, NPA &amp; MULE Models Active</span>
+                    <span>APP, NPA, MULE &amp; ATO Active</span>
                 </div>
 
             </div>
@@ -82,7 +82,7 @@
                     </h2>
 
                     <p id="headerSubtitle" class="subtitle">
-                        Real-time session analytics across SAFARI's APP &amp; NPA Federated Learning models and Mule RF detector.
+                        Real-time session analytics across SAFARI's APP &amp; NPA FL models and Mule RF &amp; ATO XGBoost detectors.
                     </p>
                 </div>
 
@@ -116,7 +116,7 @@
 
                     <div class="live-telemetry-card">
                         <span class="metric-label">MODEL ROUTES</span>
-                        <strong id="liveModelRoutes" class="live-telemetry-value">03</strong>
+                        <strong id="liveModelRoutes" class="live-telemetry-value">04</strong>
                     </div>
 
                     <div class="live-telemetry-card">
@@ -130,7 +130,7 @@
                 <section id="simulationPanel" class="live-control-card">
                     <div class="live-control-header">
                         <h3>Simulation Control Center</h3>
-                        <p>Unified APP (39 features) + NPA (35 features) + MULE (29 features) dataset stream</p>
+                        <p>Unified APP (39 features) + NPA (35 features) + MULE (29 features) + ATO (34 features) dataset stream</p>
                     </div>
 
                     <div class="live-pipeline-box">
@@ -147,6 +147,10 @@
                             <div class="live-pipeline-row">
                                 <strong class="fl-mono">SAFARI_MULE_RF_v1</strong>
                                 <span class="fl-mono">29 features · Random Forest (400t) · th=0.2200</span>
+                            </div>
+                            <div class="live-pipeline-row">
+                                <strong class="fl-mono">SAFARI_ATO_XGB_v2</strong>
+                                <span class="fl-mono">34 features · Improved XGBoost (12t) · th=0.4980</span>
                             </div>
                         </div>
                     </div>
@@ -341,7 +345,7 @@
                     </div>
 
 
-                    <div class="model-grid model-grid-3">
+                    <div class="model-grid">
 
                         <div class="model-status-card">
 
@@ -403,6 +407,26 @@
 
                         </div>
 
+                        <div class="model-status-card">
+
+                            <div class="model-icon model-icon-mule">
+                                T
+                            </div>
+
+                            <div>
+                                <strong>ATO · SAFARI_ATO_XGB_v2</strong>
+
+                                <span>
+                                    Improved XGBoost · 12 Active Trees · 34 Behavioral Features · th=0.498 · X_test Holdout
+                                </span>
+                            </div>
+
+                            <span class="active-pill">
+                                ACTIVE XGB
+                            </span>
+
+                        </div>
+
                     </div>
 
                 </section>
@@ -434,10 +458,10 @@
     </div>
 
 
-    <script src="script.js?v=9"></script>
+    <script src="script.js?v=10"></script>
     <script src="fl_charts.js?v=3"></script>
-    <script src="overview_analytics.js?v=3"></script>
-    <script src="fl_pages.js?v=4"></script>
+    <script src="overview_analytics.js?v=4"></script>
+    <script src="fl_pages.js?v=5"></script>
 
 </body>
 

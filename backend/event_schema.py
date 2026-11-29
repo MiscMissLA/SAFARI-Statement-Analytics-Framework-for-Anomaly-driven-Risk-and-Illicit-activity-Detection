@@ -9,6 +9,7 @@ EVENT_TYPES = {
     "loan.application_submitted",
     "loan.repayment_posted",
     "account.mule_snapshot",
+    "session.ato_activity",
 }
 SCHEMA_VERSION = "1.0"
 REQUIRED_FIELDS = {

@@ -1,178 +1,125 @@
-import numpy as np
-import xgboost as xgb
+"""Real-time ATO (Account Takeover) predictor powered by SAFARI's Improved XGBoost v2 model (SAFARI_ATO_XGB_v2).
+
+Model bundle staged from New_ATO_Dataset/New_ATO_Dataset/:
+  - 34 behavioral & session features (feature_names.json; 4 target-leakage columns removed before training)
+  - XGBoost Classifier (best_iteration=11 -> 12 active trees out of 87 boosted rounds)
+  - Operating threshold: 0.498 (validation-selected high-recall triage operating point)
+  - Evaluation split: chronological final 15% test split (X_test.npy, N=750,000; ROC-AUC 0.5945, Recall 99.58%)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
 from pathlib import Path
+from typing import Any, Dict, List
 
+import numpy as np
+import pandas as pd
+import xgboost as xgb
 
-# ============================================================
-# ATO FRAUD PREDICTOR
-# ============================================================
-# This module:
-#
-# 1. Loads the model-ready ATO test dataset
-# 2. Loads the trained ATO XGBoost model
-# 3. Selects one random test transaction
-# 4. Sends the 34 model-ready features to XGBoost
-# 5. Generates fraud probability
-# 6. Applies a 0.50 threshold
-# 7. Returns the ATO risk result
-#
-# X_test.npy is already preprocessed and model-ready,
-# so no additional feature engineering or encoding is done here.
-# ============================================================
-
-
-# ============================================================
-# PATHS
-# ============================================================
+from backend.unified_stream_data import next_stream_record
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+ATO_MODEL_PATH = BASE_DIR / "models" / "fl" / "safari_ato_xgb_v2" / "xgboost_improved_fraud_model.json"
+ATO_FEATURES_PATH = BASE_DIR / "models" / "fl" / "safari_ato_xgb_v2" / "feature_names.json"
+ATO_REPORT_PATH = BASE_DIR / "models" / "fl" / "safari_ato_xgb_v2" / "improved_xgboost_final_report.json"
+ATO_DISPLAY_CATS_PATH = BASE_DIR / "models" / "fl" / "safari_ato_xgb_v2" / "display_categories.json"
 
-DATA_PATH = (
-    BASE_DIR
-    / "data"
-    / "processed"
-    / "X_test.npy"
+MODEL_VERSION = "SAFARI_ATO_XGB_v2"
+FEATURE_SCHEMA_ID = "ato_behavioral_34_v2"
+LABEL_PROVENANCE = "CHRONOLOGICAL_TEST_SPLIT_X_TEST"
+
+ATO_FEATURES: List[str] = list(json.loads(ATO_FEATURES_PATH.read_text(encoding="utf-8")))
+ATO_FEATURE_SET = frozenset(ATO_FEATURES)
+_report = json.loads(ATO_REPORT_PATH.read_text(encoding="utf-8"))
+OPERATING_THRESHOLD: float = float(_report.get("selected_threshold_from_validation", 0.498))
+ATO_DISPLAY_CATEGORIES: Dict[str, List[str]] = (
+    json.loads(ATO_DISPLAY_CATS_PATH.read_text(encoding="utf-8")) if ATO_DISPLAY_CATS_PATH.is_file() else {}
 )
-
-MODEL_PATH = (
-    BASE_DIR
-    / "models"
-    / "artifacts"
-    / "xgboost_improved_fraud_model.json"
-)
-
-
-# ============================================================
-# LOAD DATASET
-# ============================================================
-
-print("Loading ATO test dataset...")
-
-X_test = np.load(DATA_PATH)
-
-print("Dataset shape:", X_test.shape)
-
-
-# ============================================================
-# LOAD MODEL
-# ============================================================
-
-print("Loading ATO model...")
+ATO_MODEL_SHA256: str = hashlib.sha256(ATO_MODEL_PATH.read_bytes()).hexdigest()
 
 model = xgb.XGBClassifier()
-
-model.load_model(MODEL_PATH)
-
-print("Model loaded successfully!")
-
-
-# ============================================================
-# VERIFY FEATURE COUNT
-# ============================================================
-
-model_feature_count = model.get_booster().num_features()
-
-print("Model features:", model_feature_count)
-print("Dataset features:", X_test.shape[1])
-
-if X_test.shape[1] != model_feature_count:
-
-    raise ValueError(
-        f"Feature mismatch! "
-        f"Model expects {model_feature_count} features, "
-        f"but X_test contains {X_test.shape[1]}."
-    )
-
-print("Feature count verified!")
+model.load_model(str(ATO_MODEL_PATH))
+ATO_BEST_ITERATION: int = int(getattr(model, "best_iteration", _report.get("best_iteration", 11)))
+ATO_NUM_TREES: int = ATO_BEST_ITERATION + 1
 
 
-# ============================================================
-# ATO SIMULATION
-# ============================================================
-
-def score_ato_row(row):
-
-    # --------------------------------------------------------
-    # Select one random real test transaction
-    # --------------------------------------------------------
-
-    row = np.asarray(row)
-
-    print("\nRandom ATO transaction selected!")
-    print("Model-ready ATO row received for scoring")
+def validate_ato_feature_value(value: Any) -> bool:
+    """ATO feature contract requires finite numeric values for all 34 preprocessed features."""
+    if value is None or isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):
+        return math.isfinite(float(value))
+    return False
 
 
-    # --------------------------------------------------------
-    # Prepare model input
-    # --------------------------------------------------------
-
-    X = row.reshape(1, -1)
-
-    print("Model input shape:", X.shape)
-
-
-    # --------------------------------------------------------
-    # Prediction probability
-    # --------------------------------------------------------
-
-    probability = float(
-        model.predict_proba(X)[0][1]
-    )
+def display_ato_feature_value(col: str, value: Any) -> Any:
+    """Convert low-cardinality ordinal codes back to readable labels for SHAP display."""
+    classes = ATO_DISPLAY_CATEGORIES.get(col)
+    if classes and isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)):
+        code = int(round(float(value)))
+        if 0 <= code < len(classes):
+            return classes[code]
+    return value
 
 
-    # --------------------------------------------------------
-    # Risk threshold
-    # --------------------------------------------------------
-
-    threshold = 0.50
-
-    prediction = int(
-        probability >= threshold
-    )
-
-
-    # --------------------------------------------------------
-    # Risk level
-    # --------------------------------------------------------
-
-    if prediction == 1:
-        risk_level = "HIGH"
-    else:
-        risk_level = "LOW"
+def prepare_ato_input(features: Dict[str, Any]) -> pd.DataFrame:
+    """Prepare a 1-row float32 DataFrame matching the exact 34-feature SAFARI_ATO_XGB_v2 signature."""
+    row: Dict[str, float] = {}
+    for col in ATO_FEATURES:
+        val = features.get(col)
+        if not validate_ato_feature_value(val):
+            raise ValueError(f"Invalid or missing numeric value for ATO feature {col!r}: {val!r}")
+        row[col] = float(val)
+    return pd.DataFrame([row], columns=ATO_FEATURES).astype(np.float32)
 
 
-    # --------------------------------------------------------
-    # Return result
-    # --------------------------------------------------------
-
+def score_ato_input(frame: pd.DataFrame) -> Dict[str, Any]:
+    """Run genuine XGBoost inference using SAFARI_ATO_XGB_v2 (respecting best_iteration=11)."""
+    arr = frame[ATO_FEATURES].to_numpy(dtype=np.float32)
+    prob = float(model.predict_proba(arr)[0, 1])
+    pred = 1 if prob >= OPERATING_THRESHOLD else 0
     return {
-        "model": "ATO",
-        "probability": round(probability, 4),
-        "threshold": threshold,
-        "prediction": prediction,
-        "risk_level": risk_level
+        "probability": prob,
+        "prediction": pred,
+        "threshold": OPERATING_THRESHOLD,
+        "model_version": MODEL_VERSION,
+        "num_trees": ATO_NUM_TREES,
     }
 
 
-def simulate_ato():
-    return score_ato_row(X_test[np.random.randint(0, X_test.shape[0])])
+def ato_risk_level(probability: float) -> str:
+    if probability >= 0.530:
+        return "CRITICAL"
+    if probability >= OPERATING_THRESHOLD:
+        return "HIGH"
+    if probability >= 0.400:
+        return "MEDIUM"
+    return "LOW"
 
 
-# ============================================================
-# DIRECT TEST
-# ============================================================
+def simulate_ato() -> Dict[str, Any]:
+    """One-off simulation using the unified chronological X_test stream dataset and ATO XGBoost model."""
+    from backend.explainability import explain_ato
 
-if __name__ == "__main__":
-
-    result = simulate_ato()
-
-    print("\n" + "=" * 60)
-    print("ATO FRAUD SIMULATION RESULT")
-    print("=" * 60)
-
-    print("Probability :", result["probability"])
-    print("Threshold   :", result["threshold"])
-    print("Prediction  :", result["prediction"])
-    print("Risk Level  :", result["risk_level"])
-
-    print("=" * 60)
+    rec = next_stream_record("ATO", randomize=True)
+    frame = prepare_ato_input(rec["model_features"])
+    scored = score_ato_input(frame)
+    prob = scored["probability"]
+    risk = ato_risk_level(prob)
+    explainability = explain_ato(frame, prob)
+    return {
+        "model": "ATO",
+        "model_version": MODEL_VERSION,
+        "record_id": rec["record_id"],
+        "entity_id": rec["entity_id"],
+        "bank_id": rec["bank_id"],
+        "probability": round(prob, 6),
+        "prediction": scored["prediction"],
+        "threshold": OPERATING_THRESHOLD,
+        "risk_level": risk,
+        "label_provenance": LABEL_PROVENANCE,
+        "explainability": explainability,
+    }

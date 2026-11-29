@@ -1,5 +1,5 @@
 """Feature-Signature Matching Router & Detector Orchestrator
-(APP_FL_HYBRID_R5_v1, NPA_REF_LGBM_50_R5, and SAFARI_MULE_RF_v1).
+(APP_FL_HYBRID_R5_v1, NPA_REF_LGBM_50_R5, SAFARI_MULE_RF_v1, and SAFARI_ATO_XGB_v2).
 
 Routing invariant:
   Every incoming stream entry's `model_features` dictionary is validated against the EXACT
@@ -7,6 +7,7 @@ Routing invariant:
     - APP_FL_HYBRID_R5_v1: 39 trained PaySim features + categorical vocabularies
     - NPA_REF_LGBM_50_R5:  35 trained Home Credit features + categorical vocabularies
     - SAFARI_MULE_RF_v1:   29 trained AMLSim account-level numeric features (zero missing/NaN)
+    - SAFARI_ATO_XGB_v2:   34 trained behavioral/session numeric features (zero missing/NaN)
   ONLY the model whose trained features match the incoming entry 100% (zero missing,
   zero unexpected features, and valid values) is invoked. Any non-matching model is
   deterministically skipped with a full feature-match audit report.
@@ -19,10 +20,10 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-from backend import app_predictor, mule_predictor, npa_predictor
+from backend import app_predictor, ato_predictor, mule_predictor, npa_predictor
 from backend.explainability import explain_detection
 
-ACTIVE_FL_MODELS = ("APP", "NPA", "MULE")
+ACTIVE_FL_MODELS = ("APP", "NPA", "MULE", "ATO")
 
 DEFAULT_DETECTOR_EVENT_RULES = {
     "payment.initiated": ("APP",),
@@ -30,6 +31,7 @@ DEFAULT_DETECTOR_EVENT_RULES = {
     "loan.application_submitted": ("NPA",),
     "loan.repayment_posted": ("NPA",),
     "account.mule_snapshot": ("MULE",),
+    "session.ato_activity": ("ATO",),
 }
 
 MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
@@ -56,6 +58,14 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
         "trained_feature_set": mule_predictor.MULE_FEATURE_SET,
         "operating_threshold": mule_predictor.OPERATING_THRESHOLD,
         "num_trees": mule_predictor.MULE_NUM_TREES,
+    },
+    "ATO": {
+        "model_version": ato_predictor.MODEL_VERSION,
+        "feature_schema_id": ato_predictor.FEATURE_SCHEMA_ID,
+        "trained_features": ato_predictor.ATO_FEATURES,
+        "trained_feature_set": ato_predictor.ATO_FEATURE_SET,
+        "operating_threshold": ato_predictor.OPERATING_THRESHOLD,
+        "num_trees": ato_predictor.ATO_NUM_TREES,
     },
 }
 
@@ -105,6 +115,10 @@ def inspect_feature_match(detector: str, model_features: Any) -> Dict[str, Any]:
         elif detector == "MULE":
             for col in mule_predictor.MULE_FEATURES:
                 if not mule_predictor.validate_mule_feature_value(model_features.get(col)):
+                    invalid_cats.append(col)
+        elif detector == "ATO":
+            for col in ato_predictor.ATO_FEATURES:
+                if not ato_predictor.validate_ato_feature_value(model_features.get(col)):
                     invalid_cats.append(col)
 
     categories_valid = exact_names and len(invalid_cats) == 0
@@ -220,6 +234,11 @@ def _score_matched_model(detector: str, event: Dict[str, Any], match_info: Dict[
             scored = mule_predictor.score_mule_input(score_input)
             prob = float(scored["probability"])
             risk = mule_predictor.mule_risk_level(prob)
+        elif detector == "ATO":
+            score_input = ato_predictor.prepare_ato_input(model_features)
+            scored = ato_predictor.score_ato_input(score_input)
+            prob = float(scored["probability"])
+            risk = ato_predictor.ato_risk_level(prob)
         else:
             raise ValueError(f"Unsupported detector: {detector!r}")
 
