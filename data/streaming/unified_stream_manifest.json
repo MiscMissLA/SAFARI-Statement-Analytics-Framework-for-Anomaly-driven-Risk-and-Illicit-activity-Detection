@@ -1,15 +1,19 @@
 {
-  "generated_at_utc": "2026-11-27T17:49:17.238115+00:00",
+  "generated_at_utc": "2026-11-29T13:45:20.558110+00:00",
   "dataset_file": "data/streaming/unified_app_npa_stream_dataset.jsonl",
-  "dataset_sha256": "d409ea5843b8a08c05567da580adcab53d499167a54a05bec99d2ec424eed312",
-  "total_records": 2000,
+  "dataset_sha256": "4aaedff8e00a794cb598cb3c94b86b1452692973b25cf86d9c9ae7a04871f2f0",
+  "total_records": 3000,
   "app_records": 1000,
   "npa_records": 1000,
+  "mule_records": 1000,
   "labels_stripped": true,
   "protected_phase_b_test_accessed": false,
+  "mule_split_restriction": "2018_temporal_holdout_only",
+  "mule_label_provenance": "SYNTHETIC_AMLSIM_2018_HOLDOUT",
   "sources": {
     "APP": "app_fl/sites_data/cached_splits/global_test.pkl (39 preprocessed features, step 651..743, label-free)",
-    "NPA": "scratch/npa_phase_c2_1/results/X_val.joblib (35 preprocessed features, PHASE_B_TEST untouched, label-free)"
+    "NPA": "scratch/npa_phase_c2_1/results/X_val.joblib (35 preprocessed features, PHASE_B_TEST untouched, label-free)",
+    "MULE": "New_Mule_Dataset/safari_consolidated_model_dataset.csv.gz (29 account features, 2018_temporal_holdout only, synthetic AMLSim, label-free)"
   },
   "feature_contracts": {
     "APP": {
@@ -96,6 +100,41 @@
         "REGION_RATING_CLIENT_W_CITY",
         "REGION_RATING_CLIENT",
         "CODE_GENDER"
+      ]
+    },
+    "MULE": {
+      "schema_id": "mule_account_29_v1",
+      "feature_count": 29,
+      "features": [
+        "out_tx_count",
+        "out_amount",
+        "out_mean_amount",
+        "out_counterparties",
+        "out_active_days",
+        "in_tx_count",
+        "in_amount",
+        "in_mean_amount",
+        "in_counterparties",
+        "in_active_days",
+        "total_tx_count",
+        "total_amount",
+        "net_flow",
+        "counterparty_count",
+        "days_since_last_tx",
+        "dev_outgoing_unique_counterparties",
+        "dev_outgoing_edge_count",
+        "dev_outgoing_edge_amount",
+        "dev_incoming_unique_counterparties",
+        "dev_incoming_edge_count",
+        "dev_incoming_edge_amount",
+        "dev_outgoing_counterparty_hhi",
+        "dev_outgoing_top_counterparty_share",
+        "dev_reciprocal_counterparty_count",
+        "dev_max_daily_outgoing_count",
+        "dev_max_daily_incoming_count",
+        "dev_max_daily_outgoing_amount",
+        "dev_max_daily_incoming_amount",
+        "dev_active_transaction_days"
       ]
     }
   }

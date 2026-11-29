@@ -1,4 +1,4 @@
-"""Loader for the unified label-free preprocessed APP (39-feature) + NPA (35-feature) streaming dataset."""
+"""Loader for the unified label-free preprocessed APP (39f) + NPA (35f) + MULE (29f) streaming dataset."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ UNIFIED_DATASET_PATH = BASE_DIR / "data" / "streaming" / "unified_app_npa_stream
 UNIFIED_MANIFEST_PATH = BASE_DIR / "data" / "streaming" / "unified_stream_manifest.json"
 
 _cursor_lock = threading.Lock()
-_cursor_by_domain = {"ALL": 0, "APP": 0, "NPA": 0}
+_cursor_by_domain = {"ALL": 0, "APP": 0, "NPA": 0, "MULE": 0}
 
 
 @lru_cache(maxsize=1)

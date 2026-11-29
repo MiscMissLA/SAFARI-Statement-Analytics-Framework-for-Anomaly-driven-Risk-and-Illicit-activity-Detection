@@ -1,6 +1,8 @@
-"""Reusable local TreeSHAP explanations for SAFARI's trained APP & NPA Federated Learning LightGBM Boosters.
+"""Reusable local TreeSHAP explanations for SAFARI's active models:
+  - APP_FL_HYBRID_R5_v1 (LightGBM FL Booster — native C++ TreeSHAP in raw-margin log-odds)
+  - NPA_REF_LGBM_50_R5  (LightGBM FL Booster — native C++ TreeSHAP in raw-margin log-odds)
+  - SAFARI_MULE_RF_v1   (RandomForestClassifier — shap.TreeExplainer in probability space)
 
-Uses LightGBM's exact native C++ TreeSHAP (`predict(..., pred_contrib=True)`).
 For merged FedGBDT-Hybrid models where Hessian leaf refitting can leave unvisited leaves with
 `leaf_count=0`, builds an in-memory SHAP-only booster copy with strictly consistent positive
 bottom-up `leaf_count`/`internal_count` weights (zero change to split thresholds, leaf values,
@@ -16,14 +18,17 @@ from typing import Any, Callable, Dict, List, Optional
 
 import lightgbm as lgb
 import numpy as np
+import shap
 
-from backend import app_predictor, npa_predictor
+from backend import app_predictor, mule_predictor, npa_predictor
 
 _lock = threading.Lock()
 _app_explainer: Optional[Any] = None
 _app_init_error: Optional[str] = None
 _npa_explainer: Optional[Any] = None
 _npa_init_error: Optional[str] = None
+_mule_explainer: Optional[Any] = None
+_mule_init_error: Optional[str] = None
 
 
 def _json_value(value: Any) -> Any:
@@ -136,11 +141,42 @@ class _NativeLGBMTreeShapExplainer:
         return row[:-1], float(row[-1])
 
 
+class _SklearnRFTreeShapExplainer:
+    """Thin callable wrapper around shap.TreeExplainer for binary RandomForestClassifier (probability space)."""
+
+    def __init__(self, rf_model: Any):
+        self.explainer = shap.TreeExplainer(rf_model)
+
+    def __call__(self, X: Any) -> tuple[np.ndarray, float]:
+        sv = self.explainer.shap_values(X)
+        if isinstance(sv, list):
+            pos_sv = np.asarray(sv[1], dtype=float)
+            row = pos_sv[0] if pos_sv.ndim == 2 else pos_sv.reshape(-1)
+        else:
+            arr = np.asarray(sv, dtype=float)
+            if arr.ndim == 3:
+                row = arr[0, :, 1]
+            elif arr.ndim == 2:
+                row = arr[0]
+            else:
+                row = arr.reshape(-1)
+
+        ev = self.explainer.expected_value
+        if isinstance(ev, (list, tuple, np.ndarray)):
+            ev_arr = np.asarray(ev, dtype=float).reshape(-1)
+            base_val = float(ev_arr[1] if len(ev_arr) > 1 else ev_arr[0])
+        else:
+            base_val = float(ev)
+        return row, base_val
+
+
 def initialize_explainers() -> None:
-    """Build reusable TreeSHAP explainers once for both LightGBM FL Boosters."""
-    global _app_explainer, _app_init_error, _npa_explainer, _npa_init_error
-    if (_app_explainer is not None or _app_init_error is not None) and (
-        _npa_explainer is not None or _npa_init_error is not None
+    """Build reusable TreeSHAP explainers once for APP, NPA, and MULE models."""
+    global _app_explainer, _app_init_error, _npa_explainer, _npa_init_error, _mule_explainer, _mule_init_error
+    if (
+        (_app_explainer is not None or _app_init_error is not None)
+        and (_npa_explainer is not None or _npa_init_error is not None)
+        and (_mule_explainer is not None or _mule_init_error is not None)
     ):
         return
     with _lock:
@@ -154,6 +190,11 @@ def initialize_explainers() -> None:
                 _npa_explainer = _NativeLGBMTreeShapExplainer(_rebalance_tree_covers_for_shap(npa_predictor.model))
             except Exception as exc:
                 _npa_init_error = f"{type(exc).__name__}: {exc}"
+        if _mule_explainer is None and _mule_init_error is None:
+            try:
+                _mule_explainer = _SklearnRFTreeShapExplainer(mule_predictor.model)
+            except Exception as exc:
+                _mule_init_error = f"{type(exc).__name__}: {exc}"
 
 
 def _run_tree_shap(
@@ -164,6 +205,7 @@ def _run_tree_shap(
     feature_names: List[str],
     prediction_probability: float,
     display_fn: Optional[Callable[[str, Any], Any]] = None,
+    output_space: str = "raw_margin_log_odds",
 ) -> Dict[str, Any]:
     initialize_explainers()
     if explainer is None:
@@ -176,7 +218,12 @@ def _run_tree_shap(
             raise ValueError("Non-finite SHAP contribution detected")
 
         explained_output = float(base_value + float(np.sum(contributions)))
-        explained_probability = float(1.0 / (1.0 + math.exp(-max(-60.0, min(60.0, explained_output)))))
+        if output_space == "probability":
+            explained_probability = float(explained_output)
+            msg = f"Local TreeSHAP probability-space contributions for {detector} Random Forest model."
+        else:
+            explained_probability = float(1.0 / (1.0 + math.exp(-max(-60.0, min(60.0, explained_output)))))
+            msg = f"Local TreeSHAP raw-margin contributions for {detector} FL LightGBM Booster."
         additivity_error = abs(explained_probability - float(prediction_probability))
 
         feature_rows = []
@@ -205,8 +252,8 @@ def _run_tree_shap(
 
         return {
             "status": "success",
-            "message": f"Local TreeSHAP raw-margin contributions for {detector} FL LightGBM Booster.",
-            "model_output_space": "raw_margin_log_odds",
+            "message": msg,
+            "model_output_space": output_space,
             "base_value": round(base_value, 6),
             "explained_output": round(explained_output, 6),
             "explained_probability": round(explained_probability, 6),
@@ -229,6 +276,7 @@ def explain_app(X: Any, prediction_probability: float) -> Dict[str, Any]:
         X,
         app_predictor.APP_FEATURES,
         prediction_probability,
+        output_space="raw_margin_log_odds",
     )
 
 
@@ -242,6 +290,20 @@ def explain_npa(X: Any, prediction_probability: float) -> Dict[str, Any]:
         npa_predictor.NPA_FEATURES,
         prediction_probability,
         display_fn=npa_predictor.display_npa_feature_value,
+        output_space="raw_margin_log_odds",
+    )
+
+
+def explain_mule(X: Any, prediction_probability: float) -> Dict[str, Any]:
+    initialize_explainers()
+    return _run_tree_shap(
+        _mule_explainer,
+        _mule_init_error,
+        "MULE",
+        X,
+        mule_predictor.MULE_FEATURES,
+        prediction_probability,
+        output_space="probability",
     )
 
 
@@ -250,4 +312,6 @@ def explain_detection(detector: str, score_input: Any, prediction_probability: f
         return explain_app(score_input, prediction_probability)
     if detector == "NPA":
         return explain_npa(score_input, prediction_probability)
-    return _unavailable("unsupported_schema", f"SHAP is enabled for active FL models (APP & NPA), not {detector}.")
+    if detector == "MULE":
+        return explain_mule(score_input, prediction_probability)
+    return _unavailable("unsupported_schema", f"SHAP is enabled for active models (APP, NPA & MULE), not {detector}.")

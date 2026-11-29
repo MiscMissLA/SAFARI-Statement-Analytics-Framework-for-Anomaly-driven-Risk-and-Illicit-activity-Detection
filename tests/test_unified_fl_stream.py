@@ -15,13 +15,13 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from backend import app_predictor, kafka_stream, npa_predictor
+from backend import app_predictor, kafka_stream, mule_predictor, npa_predictor
 from backend.app import app
 from backend.event_schema import EventValidationError, validate_event
 from backend.orchestrator import match_event_to_models, process_event
 from backend.unified_stream_data import load_unified_manifest, load_unified_records
 
-PROHIBITED_LABELS = {"isFraud", "app_fraud_label", "TARGET", "target", "ground_truth"}
+PROHIBITED_LABELS = {"isFraud", "app_fraud_label", "TARGET", "target", "ground_truth", "dataset_split", "account_key"}
 
 
 class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
@@ -32,23 +32,29 @@ class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
     def test_01_unified_dataset_schema_and_zero_labels(self) -> None:
         manifest = load_unified_manifest()
         records = load_unified_records()
-        self.assertEqual(len(records), 2000)
+        self.assertEqual(len(records), 3000)
         self.assertEqual(manifest["app_records"], 1000)
         self.assertEqual(manifest["npa_records"], 1000)
+        self.assertEqual(manifest["mule_records"], 1000)
         self.assertTrue(manifest["labels_stripped"])
         self.assertFalse(manifest["protected_phase_b_test_accessed"])
+        self.assertEqual(manifest["mule_split_restriction"], "2018_temporal_holdout_only")
 
-        for rec in records[:40]:
+        for rec in records[:60]:
             keys = set(rec["model_features"].keys())
             self.assertEqual(keys & PROHIBITED_LABELS, set())
             if rec["domain"] == "APP":
                 self.assertEqual(keys, app_predictor.APP_FEATURE_SET)
-            else:
+            elif rec["domain"] == "NPA":
                 self.assertEqual(keys, npa_predictor.NPA_FEATURE_SET)
+            else:
+                self.assertEqual(rec["domain"], "MULE")
+                self.assertEqual(keys, mule_predictor.MULE_FEATURE_SET)
 
     def test_02_feature_signature_matching_routes_only_to_matching_trained_model(self) -> None:
         app_ev = kafka_stream.generate_replay_event("APP")
         npa_ev = kafka_stream.generate_replay_event("NPA")
+        mule_ev = kafka_stream.generate_replay_event("MULE")
 
         # 1. Standard APP entry -> ONLY APP_FL_HYBRID_R5_v1 invoked
         app_res = process_event(validate_event(app_ev))
@@ -56,6 +62,7 @@ class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
         self.assertEqual(app_res["feature_routing"]["matched_models"], ["APP"])
         app_det = next(d for d in app_res["detections"] if d["detector"] == "APP")
         npa_det = next(d for d in app_res["detections"] if d["detector"] == "NPA")
+        mule_det = next(d for d in app_res["detections"] if d["detector"] == "MULE")
         self.assertEqual(app_det["status"], "success")
         self.assertEqual(app_det["model_version"], "APP_FL_HYBRID_R5_v1")
         self.assertEqual(app_det["feature_match"]["matched_count"], 39)
@@ -63,15 +70,18 @@ class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
         self.assertEqual(npa_det["status"], "skipped")
         self.assertFalse(npa_det["invoked"])
         self.assertEqual(npa_det["feature_match"]["matched_count"], 0)
+        self.assertEqual(mule_det["status"], "skipped")
+        self.assertFalse(mule_det["invoked"])
+        self.assertEqual(mule_det["feature_match"]["matched_count"], 0)
 
         # 2. Deliberately swap event_type on APP features to loan.application_submitted ->
-        #    Feature-signature matcher MUST STILL route ONLY to APP and skip NPA!
+        #    Feature-signature matcher MUST STILL route ONLY to APP and skip NPA & MULE!
         swapped_app = {**app_ev, "event_type": "loan.application_submitted"}
         swapped_res = process_event(validate_event(swapped_app))
         self.assertEqual(swapped_res["invoked_detectors"], ["APP"])
 
         # 3. Deliberately swap event_type on NPA features to payment.initiated ->
-        #    Feature-signature matcher MUST STILL route ONLY to NPA and skip APP!
+        #    Feature-signature matcher MUST STILL route ONLY to NPA and skip APP & MULE!
         swapped_npa = {**npa_ev, "event_type": "payment.initiated"}
         swapped_npa_res = process_event(validate_event(swapped_npa))
         self.assertEqual(swapped_npa_res["invoked_detectors"], ["NPA"])
@@ -80,7 +90,17 @@ class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
         self.assertEqual(npa_scored["feature_match"]["matched_count"], 35)
         self.assertEqual(npa_scored["explainability"]["status"], "success")
 
-        # 4. Incomplete/corrupt features -> NEITHER model invoked
+        # 4. Standard + event_type-swapped MULE entry -> ONLY SAFARI_MULE_RF_v1 invoked!
+        swapped_mule = {**mule_ev, "event_type": "payment.initiated"}
+        mule_res = process_event(validate_event(swapped_mule))
+        self.assertEqual(mule_res["invoked_detectors"], ["MULE"])
+        mule_scored = next(d for d in mule_res["detections"] if d["detector"] == "MULE")
+        self.assertEqual(mule_scored["model_version"], "SAFARI_MULE_RF_v1")
+        self.assertEqual(mule_scored["feature_match"]["matched_count"], 29)
+        self.assertEqual(mule_scored["explainability"]["status"], "success")
+        self.assertEqual(mule_scored["explainability"]["model_output_space"], "probability")
+
+        # 5. Incomplete/corrupt features -> NO model invoked
         partial_ev = {
             "event_id": str(uuid.uuid4()),
             "event_type": "payment.initiated",
@@ -132,6 +152,8 @@ class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
         self.assertEqual(m_body["routing_mode"], "EXACT_FEATURE_SIGNATURE_MATCHING")
         self.assertEqual(m_body["models"]["APP"]["model_version"], "APP_FL_HYBRID_R5_v1")
         self.assertEqual(m_body["models"]["NPA"]["model_version"], "NPA_REF_LGBM_50_R5")
+        self.assertEqual(m_body["models"]["MULE"]["model_version"], "SAFARI_MULE_RF_v1")
+        self.assertEqual(m_body["unified_dataset"]["mule_records"], 1000)
 
         sim_app = self.client.get("/simulate/app")
         self.assertEqual(sim_app.status_code, 200)
@@ -141,10 +163,15 @@ class TestUnifiedFLStreamAndFeatureMatching(unittest.TestCase):
         self.assertEqual(sim_npa.status_code, 200)
         self.assertEqual(sim_npa.json()["invoked_detectors"], ["NPA"])
 
+        sim_mule = self.client.get("/simulate/mule")
+        self.assertEqual(sim_mule.status_code, 200)
+        self.assertEqual(sim_mule.json()["invoked_detectors"], ["MULE"])
+
         an_resp = self.client.get("/api/v1/stream/sessions/all/analytics")
         self.assertEqual(an_resp.status_code, 200)
         self.assertIn("kpis", an_resp.json())
         self.assertIn("risk_distribution", an_resp.json())
+        self.assertEqual(len(an_resp.json()["model_breakdown"]), 3)
 
     def test_05_crlf_converted_model_files_load_bit_exact(self) -> None:
         """Verify Windows Git autocrlf (CRLF) cannot break LightGBM tree_sizes offsets for APP or NPA."""

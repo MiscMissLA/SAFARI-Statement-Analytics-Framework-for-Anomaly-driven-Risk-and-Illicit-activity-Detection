@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-27T17:49:15.690499+00:00",
+  "generated_at_utc": "2026-11-29T13:45:19.156987+00:00",
   "models": {
     "APP": {
       "model_version": "APP_FL_HYBRID_R5_v1",
@@ -102,6 +102,50 @@
       ],
       "operating_threshold": 0.744205,
       "threshold_description": "Validation-calibrated 5.0% FPR operating threshold"
+    },
+    "MULE": {
+      "model_version": "SAFARI_MULE_RF_v1",
+      "algorithm": "Random Forest Classifier (400 trees, balanced_subsample, AMLSim 2018 holdout)",
+      "model_path": "models/fl/safari_mule_rf_v1/safari_random_forest.joblib",
+      "contract_path": "models/fl/safari_mule_rf_v1/feature_contract.json",
+      "model_sha256": "71c67576e2835570519774578a2d9511cfe1509e334689cf9c9912aa20c20ef9",
+      "num_trees": 400,
+      "feature_count": 29,
+      "feature_schema_id": "mule_account_29_v1",
+      "trained_features": [
+        "out_tx_count",
+        "out_amount",
+        "out_mean_amount",
+        "out_counterparties",
+        "out_active_days",
+        "in_tx_count",
+        "in_amount",
+        "in_mean_amount",
+        "in_counterparties",
+        "in_active_days",
+        "total_tx_count",
+        "total_amount",
+        "net_flow",
+        "counterparty_count",
+        "days_since_last_tx",
+        "dev_outgoing_unique_counterparties",
+        "dev_outgoing_edge_count",
+        "dev_outgoing_edge_amount",
+        "dev_incoming_unique_counterparties",
+        "dev_incoming_edge_count",
+        "dev_incoming_edge_amount",
+        "dev_outgoing_counterparty_hhi",
+        "dev_outgoing_top_counterparty_share",
+        "dev_reciprocal_counterparty_count",
+        "dev_max_daily_outgoing_count",
+        "dev_max_daily_incoming_count",
+        "dev_max_daily_outgoing_amount",
+        "dev_max_daily_incoming_amount",
+        "dev_active_transaction_days"
+      ],
+      "operating_threshold": 0.22,
+      "threshold_description": "F1/precision-optimized holdout operating threshold (0.22; synthetic AMLSim labels)",
+      "label_provenance": "SYNTHETIC_AMLSIM_2018_HOLDOUT"
     }
   }
 }

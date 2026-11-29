@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend import app_predictor, npa_predictor
+from backend import app_predictor, mule_predictor, npa_predictor
 from backend import explainability
-from backend.explainability import explain_app, explain_detection, explain_npa, initialize_explainers
+from backend.explainability import explain_app, explain_detection, explain_mule, explain_npa, initialize_explainers
 from backend.kafka_stream import generate_replay_event, save_processing
 from backend.event_schema import validate_event
 from backend.orchestrator import process_event
@@ -58,6 +58,24 @@ class AppExplainabilityTests(unittest.TestCase):
         npa_result = next(item for item in result["detections"] if item["detector"] == "NPA")
         self.assertEqual(npa_result["status"], "success")
         self.assertEqual(npa_result["explainability"]["status"], "success")
+
+    def test_mule_tree_explanation_adds_to_prediction_probability(self):
+        X = mule_predictor.prepare_mule_input(next_stream_record("MULE", randomize=False)["model_features"])
+        prediction = mule_predictor.score_mule_input(X)
+        result = explain_mule(X, prediction["probability"])
+
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["model_output_space"], "probability")
+        self.assertEqual(len(result["features"]), 29)
+        self.assertLessEqual(result["additivity_error"], 1e-4)
+        self.assertGreaterEqual(len(result["top_increasing"]) + len(result["top_decreasing"]), 1)
+        self.assertTrue(math.isfinite(result["base_value"]))
+
+    def test_mule_event_carries_a_successful_explanation(self):
+        result = process_event(validate_event(generate_replay_event("MULE")))
+        mule_result = next(item for item in result["detections"] if item["detector"] == "MULE")
+        self.assertEqual(mule_result["status"], "success")
+        self.assertEqual(mule_result["explainability"]["status"], "success")
 
     def test_explanation_failure_keeps_the_app_prediction(self):
         class BrokenExplainer:

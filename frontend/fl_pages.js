@@ -489,6 +489,27 @@
                 </section>`
                         : ""
                 }
+
+                <!-- SECTION 3: MULE ACCOUNT REAL-TIME STREAM SCOPE DISCLOSURE -->
+                <section class="fl-panel">
+                    <div class="fl-panel-head">
+                        <div>
+                            <h3>Mule Account Real-Time Detector (SAFARI_MULE_RF_v1 · Live Stream Companion)</h3>
+                            <p class="fl-sub">29-feature account-level Random Forest (400 trees, th=0.22) · 1,000 label-free 2018 temporal holdout snapshots in Kafka live stream</p>
+                        </div>
+                        <div class="fl-pills">
+                            ${pill("ACTIVE IN LIVE STREAM", "green")}
+                            ${pill("SYNTHETIC AMLSIM HOLDOUT", "amber")}
+                            ${pill("NON-FL CENTRALIZED RF", "neutral")}
+                        </div>
+                    </div>
+                    <div class="fl-kv-grid">
+                        <div><span class="fl-kv-label">Live Stream Pool</span><div class="fl-kv-val fl-mono">1,000 label-free 2018_temporal_holdout accounts (zero dev rows)</div></div>
+                        <div><span class="fl-kv-label">Bank Routing Assignment</span><div class="fl-kv-val fl-mono">Deterministic client_1 / client_2 / client_3 partition tags</div></div>
+                        <div><span class="fl-kv-label">Delayed Verification Posture</span><div class="fl-kv-val fl-mono">Offline AMLSim 2018 holdout verified (TP=286, FP=0, TN=19,247, FN=134)</div></div>
+                        <div><span class="fl-kv-label">Label Provenance Guard</span><div class="fl-kv-val fl-mono fl-amber">Synthetic AMLSim scenario labels — not verified criminal ground truth</div></div>
+                    </div>
+                </section>
             </div>
         `;
 
@@ -1311,6 +1332,27 @@
                         </table>
                     </div>
                 </section>
+
+                <!-- MULE COMPANION MODEL SCOPE NOTE -->
+                <section class="fl-panel">
+                    <div class="fl-panel-head">
+                        <div>
+                            <h3>Mule Account Detection — Live Stream Companion Status (SAFARI_MULE_RF_v1)</h3>
+                            <p class="fl-sub">Active in real-time Kafka streaming alongside APP &amp; NPA FL models; intentionally excluded from LightGBM FL rounds</p>
+                        </div>
+                        <div class="fl-pills">
+                            ${pill("LIVE STREAM ACTIVE", "green")}
+                            ${pill("RANDOM FOREST · 400 TREES", "neutral")}
+                            ${pill("SYNTHETIC AMLSIM 2018", "amber")}
+                        </div>
+                    </div>
+                    <div class="fl-kv-grid">
+                        <div><span class="fl-kv-label">Model Artifact</span><div class="fl-kv-val fl-mono">SAFARI_MULE_RF_v1 (29 account features · th=0.22)</div></div>
+                        <div><span class="fl-kv-label">2018 Holdout Performance (N=19,667)</span><div class="fl-kv-val fl-mono fl-green">ROC-AUC 0.9998 · PR-AUC 0.9938 · F1 0.8102 (0 FP)</div></div>
+                        <div><span class="fl-kv-label">Explainability</span><div class="fl-kv-val fl-mono">Live shap.TreeExplainer (probability space, ~15 ms)</div></div>
+                        <div><span class="fl-kv-label">FL Scope Boundary</span><div class="fl-kv-val fl-mono">Centralized RF until real multi-bank mule ground-truth labels are authorized</div></div>
+                    </div>
+                </section>
             </div>
         `;
 
@@ -1614,6 +1656,27 @@
                         </ul>
                     </section>
                 </div>
+
+                <!-- SECTION 3: MULE ACCOUNT DETECTOR GOVERNANCE & PROVENANCE -->
+                <section class="fl-panel">
+                    <div class="fl-panel-head">
+                        <div>
+                            <h3>Mule Account Detector Governance &amp; Provenance — SAFARI_MULE_RF_v1 (400 Trees · 29 Features)</h3>
+                            <p class="fl-sub">Active in real-time Kafka stream via exact 29-feature contract matching (zero overlap with APP 39f / NPA 35f)</p>
+                        </div>
+                        <div class="fl-pills">
+                            ${pill("LIVE STREAM DEPLOYED", "green")}
+                            ${pill("SYNTHETIC AMLSIM HOLDOUT", "amber")}
+                            ${pill("PARITY VERIFIED (1.67e-16)", "neutral")}
+                        </div>
+                    </div>
+                    <div class="fl-kv-grid">
+                        <div><span class="fl-kv-label">2018 Temporal Holdout Confusion (N=19,667)</span><div class="fl-kv-val fl-mono">TP=286, FP=0, TN=19,247, FN=134 (th=0.22 · 2.14% base rate)</div></div>
+                        <div><span class="fl-kv-label">Verified Holdout Discrimination</span><div class="fl-kv-val fl-mono fl-green">ROC-AUC 0.9998 · PR-AUC 0.9938 · Precision 1.0000 · Recall 0.6810 · F1 0.8102</div></div>
+                        <div><span class="fl-kv-label">Streaming Data Isolation</span><div class="fl-kv-val fl-mono">1,000 label-free 2018_temporal_holdout rows only (zero development rows)</div></div>
+                        <div><span class="fl-kv-label">Provenance &amp; Scope Disclosure</span><div class="fl-kv-val fl-mono fl-amber">Synthetic AMLSim scenario labels · Centralized RF (outside LightGBM FL rounds)</div></div>
+                    </div>
+                </section>
             </div>
         `;
 
@@ -1632,27 +1695,27 @@
         overview: {
             eyebrow: "SAFARI COMMAND CENTER",
             title: "Stream Session Overview",
-            subtitle: "Per-session real-time analytics across SAFARI's trained APP & NPA Federated Learning models.",
+            subtitle: "Per-session real-time analytics across SAFARI's APP & NPA Federated Learning models and Mule RF detector.",
         },
         live: {
-            eyebrow: "REAL-TIME FL STREAMING · KAFKA + SHAP",
+            eyebrow: "MONITORING / LIVE SIMULATION",
             title: "Live Simulation",
-            subtitle: "Unified preprocessed APP (39f) + NPA (35f) stream routed strictly by trained feature-signature matching.",
+            subtitle: "Real-time fraud detection powered by federated learning.",
         },
         verification: {
-            eyebrow: "FEDERATED VERIFICATION · APP & NPA",
+            eyebrow: "FEDERATED VERIFICATION · APP, NPA & MULE SCOPE",
             title: "Three-Bank Delayed Verification",
-            subtitle: "Isolated bank-local verification stores, server-authorized confusion matrices, and FL feedback eligibility.",
+            subtitle: "Isolated bank-local verification stores, server-authorized confusion matrices, and Mule holdout scope.",
         },
         fl: {
-            eyebrow: "FEDERATED LEARNING · APP & NPA",
+            eyebrow: "FEDERATED LEARNING · APP, NPA & MULE STATUS",
             title: "Federated Learning Showcase",
-            subtitle: "APP FedGBDT-Hybrid (Hessian leaf refinement + local residual trees) and NPA Phase C2.3 Flower rounds.",
+            subtitle: "APP FedGBDT-Hybrid, NPA Phase C2.3 Flower rounds, and Mule RF real-time stream companion status.",
         },
         governance: {
             eyebrow: "MODEL GOVERNANCE · READ-ONLY",
             title: "Evaluation & Governance",
-            subtitle: "Four-stage governance separation, fixed vs calibrated operating-point integrity, and promotion controls.",
+            subtitle: "Four-stage governance separation for APP & NPA FL, plus Mule RF 2018 holdout provenance & parity.",
         },
     };
 

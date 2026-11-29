@@ -1,13 +1,15 @@
-"""Feature-Signature Matching Router & FL Detector Orchestrator (APP_FL_HYBRID_R5_v1 & NPA_REF_LGBM_50_R5).
+"""Feature-Signature Matching Router & Detector Orchestrator
+(APP_FL_HYBRID_R5_v1, NPA_REF_LGBM_50_R5, and SAFARI_MULE_RF_v1).
 
 Routing invariant:
   Every incoming stream entry's `model_features` dictionary is validated against the EXACT
-  trained feature list loaded from each LightGBM Booster (`model.feature_name()`):
+  trained feature list of each active model:
     - APP_FL_HYBRID_R5_v1: 39 trained PaySim features + categorical vocabularies
     - NPA_REF_LGBM_50_R5:  35 trained Home Credit features + categorical vocabularies
+    - SAFARI_MULE_RF_v1:   29 trained AMLSim account-level numeric features (zero missing/NaN)
   ONLY the model whose trained features match the incoming entry 100% (zero missing,
-  zero unexpected features, and valid categorical values) is invoked. Any non-matching
-  model is deterministically skipped with a full feature-match audit report.
+  zero unexpected features, and valid values) is invoked. Any non-matching model is
+  deterministically skipped with a full feature-match audit report.
 """
 
 from __future__ import annotations
@@ -17,16 +19,17 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-from backend import app_predictor, npa_predictor
+from backend import app_predictor, mule_predictor, npa_predictor
 from backend.explainability import explain_detection
 
-ACTIVE_FL_MODELS = ("APP", "NPA")
+ACTIVE_FL_MODELS = ("APP", "NPA", "MULE")
 
 DEFAULT_DETECTOR_EVENT_RULES = {
     "payment.initiated": ("APP",),
     "payment.completed": ("APP",),
     "loan.application_submitted": ("NPA",),
     "loan.repayment_posted": ("NPA",),
+    "account.mule_snapshot": ("MULE",),
 }
 
 MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
@@ -45,6 +48,14 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
         "trained_feature_set": npa_predictor.NPA_FEATURE_SET,
         "operating_threshold": npa_predictor.OPERATING_THRESHOLD,
         "num_trees": npa_predictor.NPA_NUM_TREES,
+    },
+    "MULE": {
+        "model_version": mule_predictor.MODEL_VERSION,
+        "feature_schema_id": mule_predictor.FEATURE_SCHEMA_ID,
+        "trained_features": mule_predictor.MULE_FEATURES,
+        "trained_feature_set": mule_predictor.MULE_FEATURE_SET,
+        "operating_threshold": mule_predictor.OPERATING_THRESHOLD,
+        "num_trees": mule_predictor.MULE_NUM_TREES,
     },
 }
 
@@ -90,6 +101,10 @@ def inspect_feature_match(detector: str, model_features: Any) -> Dict[str, Any]:
         elif detector == "NPA":
             for col in npa_predictor.NPA_CATEGORICAL_FEATURES:
                 if not npa_predictor.validate_npa_category_value(col, model_features.get(col)):
+                    invalid_cats.append(col)
+        elif detector == "MULE":
+            for col in mule_predictor.MULE_FEATURES:
+                if not mule_predictor.validate_mule_feature_value(model_features.get(col)):
                     invalid_cats.append(col)
 
     categories_valid = exact_names and len(invalid_cats) == 0
@@ -195,11 +210,18 @@ def _score_matched_model(detector: str, event: Dict[str, Any], match_info: Dict[
             scored = app_predictor.score_app_input(score_input)
             prob = float(scored["probability"])
             risk = app_predictor.app_risk_level(prob)
-        else:
+        elif detector == "NPA":
             score_input = npa_predictor.prepare_npa_input(model_features)
             scored = npa_predictor.score_npa_input(score_input)
             prob = float(scored["probability"])
             risk = npa_predictor.npa_risk_level(prob)
+        elif detector == "MULE":
+            score_input = mule_predictor.prepare_mule_input(model_features)
+            scored = mule_predictor.score_mule_input(score_input)
+            prob = float(scored["probability"])
+            risk = mule_predictor.mule_risk_level(prob)
+        else:
+            raise ValueError(f"Unsupported detector: {detector!r}")
 
         if not math.isfinite(prob) or not 0.0 <= prob <= 1.0:
             raise ValueError(f"Model returned invalid probability: {prob}")

@@ -1,4 +1,4 @@
-"""One-off event simulation router using the unified preprocessed APP + NPA dataset and Feature-Match FL Orchestrator."""
+"""One-off event simulation router using the unified preprocessed APP + NPA + MULE dataset and Feature-Match Orchestrator."""
 
 from __future__ import annotations
 
@@ -11,12 +11,12 @@ from backend.event_schema import validate_event
 from backend.orchestrator import process_event
 from backend.unified_stream_data import next_stream_record
 
-_cycle = itertools.cycle(["APP", "NPA"])
+_cycle = itertools.cycle(["APP", "NPA", "MULE"])
 
 
 def simulate_event(detector: str | None = None) -> Dict[str, Any]:
     target = (detector or next(_cycle)).upper()
-    if target not in ("APP", "NPA"):
+    if target not in ("APP", "NPA", "MULE"):
         target = "APP"
     rec = next_stream_record(target, randomize=True)
     event = validate_event(

@@ -8,6 +8,7 @@ EVENT_TYPES = {
     "payment.completed",
     "loan.application_submitted",
     "loan.repayment_posted",
+    "account.mule_snapshot",
 }
 SCHEMA_VERSION = "1.0"
 REQUIRED_FIELDS = {

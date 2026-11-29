@@ -40,6 +40,7 @@ class EventPipelineTests(unittest.TestCase):
             "payment.completed": "APP",
             "loan.application_submitted": "NPA",
             "loan.repayment_posted": "NPA",
+            "account.mule_snapshot": "MULE",
         }
         for event_type, detector in cases.items():
             with self.subTest(event_type=event_type):
@@ -50,10 +51,10 @@ class EventPipelineTests(unittest.TestCase):
                 self.assertEqual(result["status"], "insufficient_features")
                 self.assertFalse(result["invoked"])
                 self.assertIsNone(result["probability"])
-                self.assertEqual(sum(item["status"] == "skipped" for item in outcome["detections"]), 1)
+                self.assertEqual(sum(item["status"] == "skipped" for item in outcome["detections"]), 2)
 
     def test_replay_records_score_with_trained_fl_predictors_after_json_roundtrip(self):
-        for detector in ("APP", "NPA"):
+        for detector in ("APP", "NPA", "MULE"):
             with self.subTest(detector=detector):
                 event = generate_replay_event(detector)
                 event = json.loads(json.dumps(event, default=_json_default))

@@ -1,4 +1,5 @@
-"""SAFARI Unified Backend — Real-Time FL Kafka Streaming (APP_FL_HYBRID_R5_v1 & NPA_REF_LGBM_50_R5),
+"""SAFARI Unified Backend — Real-Time Kafka Streaming
+(APP_FL_HYBRID_R5_v1, NPA_REF_LGBM_50_R5, and SAFARI_MULE_RF_v1),
 Feature-Signature Matching Router, SHAP Explainability, Session Analytics, and FL/Verification/Governance APIs.
 """
 
@@ -13,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnec
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend import app_predictor, npa_predictor
+from backend import app_predictor, mule_predictor, npa_predictor
 from backend.fl_governance_router import fl_governance_router
 from backend.orchestrator import MODEL_REGISTRY
 from backend.simulation_router import simulate_event
@@ -21,14 +22,14 @@ from backend.unified_stream_data import load_unified_manifest
 
 app = FastAPI(
     title="SAFARI",
-    description="Unified Fraud Risk Detection Backend (APP & NPA Trained FL Models + Kafka Stream + Governance)",
-    version="2.0.0",
+    description="Unified Fraud Risk Detection Backend (APP & NPA FL + Mule RF Models + Kafka Stream + Governance)",
+    version="2.1.0",
 )
 
 
 @app.on_event("startup")
 def initialize_runtime():
-    """Initialize SQLite stream store and reusable SHAP explainers for both FL LightGBM models."""
+    """Initialize SQLite stream store and reusable SHAP explainers for APP, NPA, and MULE models."""
     from backend.explainability import initialize_explainers
     from backend.kafka_stream import initialize_db
 
@@ -61,6 +62,7 @@ def home():
         "active_fl_models": {
             "APP": app_predictor.MODEL_VERSION,
             "NPA": npa_predictor.MODEL_VERSION,
+            "MULE": mule_predictor.MODEL_VERSION,
         },
         "ui": "/ui/",
     }
@@ -87,13 +89,16 @@ def get_active_fl_models():
             "total_records": manifest.get("total_records", 0),
             "app_records": manifest.get("app_records", 0),
             "npa_records": manifest.get("npa_records", 0),
+            "mule_records": manifest.get("mule_records", 0),
             "labels_stripped": manifest.get("labels_stripped", True),
+            "mule_split_restriction": manifest.get("mule_split_restriction"),
+            "mule_label_provenance": manifest.get("mule_label_provenance"),
         },
     }
 
 
 # ============================================================
-# ONE-OFF FL SIMULATIONS (APP & NPA)
+# ONE-OFF SIMULATIONS (APP, NPA & MULE)
 # ============================================================
 @app.get("/simulate/npa")
 def simulate_npa_endpoint():
@@ -103,6 +108,11 @@ def simulate_npa_endpoint():
 @app.get("/simulate/app")
 def simulate_app_endpoint():
     return simulate_event("APP")
+
+
+@app.get("/simulate/mule")
+def simulate_mule_endpoint():
+    return simulate_event("MULE")
 
 
 @app.get("/simulate")
@@ -151,11 +161,11 @@ def session_analytics_endpoint(session_id: str, domain: str = Query(default="ALL
 
 @app.post("/api/v1/stream/sessions/run-local-batch")
 def run_local_session_batch(
-    count: int = Query(default=40, ge=4, le=200),
+    count: int = Query(default=45, ge=4, le=200),
     detector: str = Query(default="ALL"),
     label: Optional[str] = Query(default=None),
 ):
-    """Run a local FL stream session without Kafka (useful when Docker is offline)."""
+    """Run a local stream session without Kafka (useful when Docker is offline)."""
     from backend.kafka_stream import run_local_fl_stream_session
 
     try:
@@ -218,7 +228,7 @@ def start_stream_producer(
         "started": res["started"],
         "session_id": res["session_id"],
         "events_per_second": events_per_second,
-        "mode": "unified_app_npa_fl_stream",
+        "mode": "unified_app_npa_mule_stream",
         "detector": detector.upper(),
         "simulated_data": True,
     }

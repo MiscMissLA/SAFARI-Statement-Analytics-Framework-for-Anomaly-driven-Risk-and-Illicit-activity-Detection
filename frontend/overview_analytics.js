@@ -67,7 +67,7 @@
         ovState.error = null;
         renderOverview();
         try {
-            const res = await fetch(`${API_BASE}/api/v1/stream/sessions/run-local-batch?count=40&detector=ALL`, {
+            const res = await fetch(`${API_BASE}/api/v1/stream/sessions/run-local-batch?count=45&detector=ALL`, {
                 method: "POST",
             });
             if (!res.ok) throw new Error(`Session batch returned ${res.status}`);
@@ -75,7 +75,7 @@
             ovState.selectedSession = created.session_id || "latest";
             await loadOverviewAnalytics(ovState.selectedSession, ovState.domain);
         } catch (err) {
-            ovState.error = err.message || "Failed to execute local FL stream session.";
+            ovState.error = err.message || "Failed to execute local stream session.";
         } finally {
             ovState.runningBatch = false;
             renderOverview();
@@ -189,15 +189,16 @@
                                 .join("")}
                         </select>
 
-                        <select id="ovDomainSelect" class="fl-select" aria-label="Filter FL Model Domain">
-                            <option value="ALL" ${ovState.domain === "ALL" ? "selected" : ""}>Models: APP FL + NPA FL</option>
+                        <select id="ovDomainSelect" class="fl-select" aria-label="Filter Model Domain">
+                            <option value="ALL" ${ovState.domain === "ALL" ? "selected" : ""}>Models: APP + NPA + MULE</option>
                             <option value="APP" ${ovState.domain === "APP" ? "selected" : ""}>APP_FL_HYBRID_R5_v1 (39f)</option>
                             <option value="NPA" ${ovState.domain === "NPA" ? "selected" : ""}>NPA_REF_LGBM_50_R5 (35f)</option>
+                            <option value="MULE" ${ovState.domain === "MULE" ? "selected" : ""}>SAFARI_MULE_RF_v1 (29f)</option>
                         </select>
                     </div>
                     <div class="fl-pills">
                         <button type="button" id="ovRunSampleBtn" class="fl-btn fl-btn-primary" ${ovState.runningBatch ? "disabled" : ""}>
-                            ${ovState.runningBatch ? "Running FL Stream Batch..." : "Run Sample FL Session (40 Events)"}
+                            ${ovState.runningBatch ? "Running Stream Batch..." : "Run Sample Session (45 Events)"}
                         </button>
                         <button type="button" id="ovGoLiveBtn" class="fl-btn">Open Live Simulation →</button>
                         <button type="button" id="ovRefreshBtn" class="fl-btn">Refresh</button>
@@ -210,9 +211,9 @@
                     sessions.length === 0
                         ? `<div class="fl-banner fl-banner-info">
                             <strong>No Stream Sessions Recorded Yet:</strong> Start a live Kafka stream in <strong>Live Simulation</strong>
-                            or click <strong>"Run Sample FL Session (40 Events)"</strong> above to stream real preprocessed APP + NPA records
-                            through <code class="fl-mono">APP_FL_HYBRID_R5_v1</code> and <code class="fl-mono">NPA_REF_LGBM_50_R5</code>
-                            with exact feature-signature matching.
+                            or click <strong>"Run Sample Session (45 Events)"</strong> above to stream real preprocessed APP + NPA + MULE records
+                            through <code class="fl-mono">APP_FL_HYBRID_R5_v1</code>, <code class="fl-mono">NPA_REF_LGBM_50_R5</code>,
+                            and <code class="fl-mono">SAFARI_MULE_RF_v1</code> with exact feature-signature matching.
                            </div>`
                         : ""
                 }
@@ -227,18 +228,18 @@
                             </div>
                             ${sparkEvents}
                         </div>
-                        <span class="fl-kpi-sub">Unified APP (39f) + NPA (35f) stream</span>
+                        <span class="fl-kpi-sub">Unified APP (39f) + NPA (35f) + MULE (29f) stream</span>
                     </div>
 
                     <div class="ov-kpi-card">
                         <div class="ov-kpi-top">
                             <div>
-                                <span class="fl-kpi-label">Flagged FL Alerts</span>
+                                <span class="fl-kpi-label">Flagged Alerts</span>
                                 <strong class="ov-kpi-num fl-mono fl-amber">${(kpis.flagged_alerts ?? 0).toLocaleString()}</strong>
                             </div>
                             ${sparkAlerts}
                         </div>
-                        <span class="fl-kpi-sub">${Number(kpis.flag_rate_pct || 0).toFixed(1)}% crossed calibrated FL threshold</span>
+                        <span class="fl-kpi-sub">${Number(kpis.flag_rate_pct || 0).toFixed(1)}% crossed operating threshold</span>
                     </div>
 
                     <div class="ov-kpi-card">
@@ -260,7 +261,7 @@
                             </div>
                             ${sparkRisk}
                         </div>
-                        <span class="fl-kpi-sub">Mean FL probability in session</span>
+                        <span class="fl-kpi-sub">Mean predicted probability in session</span>
                     </div>
 
                     <div class="ov-kpi-card">
@@ -271,7 +272,7 @@
                             </div>
                             ${sparkLat}
                         </div>
-                        <span class="fl-kpi-sub">LightGBM FL inference + SHAP</span>
+                        <span class="fl-kpi-sub">FL LightGBM + Mule RF + SHAP</span>
                     </div>
                 </div>
 
@@ -301,8 +302,8 @@
                     <section class="fl-panel">
                         <div class="fl-panel-head">
                             <div>
-                                <h3>FL Model &amp; Bank Breakdown</h3>
-                                <p class="fl-sub">Calibrated LightGBM FL routing split</p>
+                                <h3>Model &amp; Bank Breakdown</h3>
+                                <p class="fl-sub">Exact feature-matched routing across APP, NPA &amp; MULE</p>
                             </div>
                         </div>
                         <div class="ov-bars-list">
@@ -315,7 +316,7 @@
                                         <span class="fl-mono fl-xs">${m.events} ev · ${m.flagged_alerts} alerts (${m.flag_rate_pct}%)</span>
                                     </div>
                                     <div class="ov-prog-track">
-                                        <div class="ov-prog-fill" style="width:${Math.max(4, m.share_pct)}%; background:${m.detector === "APP" ? "#38bdf8" : "#42d392"}"></div>
+                                        <div class="ov-prog-fill" style="width:${Math.max(4, m.share_pct)}%; background:${m.detector === "APP" ? "#38bdf8" : m.detector === "NPA" ? "#42d392" : "#a78bfa"}"></div>
                                     </div>
                                     <div class="fl-xs fl-muted fl-mono">${m.feature_count} trained features · th=${m.operating_threshold} · avg ${m.avg_latency_ms} ms</div>
                                 </div>
@@ -344,7 +345,7 @@
                         <div class="fl-panel-head">
                             <div>
                                 <h3>Recent Flagged Alerts</h3>
-                                <p class="fl-sub">Events exceeding calibrated APP / NPA FL thresholds</p>
+                                <p class="fl-sub">Events exceeding calibrated APP / NPA / MULE thresholds</p>
                             </div>
                             <span class="fl-pill fl-pill-red">${recentAlerts.length} SHOWN</span>
                         </div>
@@ -412,12 +413,12 @@
                                     <th>Status</th>
                                     <th>Started (UTC)</th>
                                     <th>Mode</th>
-                                    <th>Events (APP / NPA)</th>
+                                    <th>Events (APP / NPA / MULE)</th>
                                     <th>Flagged Alerts</th>
                                     <th>High/Crit</th>
                                     <th>Avg Risk</th>
                                     <th>Avg Latency</th>
-                                    <th>FL Models Used</th>
+                                    <th>Active Models</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -431,12 +432,12 @@
                                                 <td><span class="fl-pill fl-pill-${s.status === "running" ? "green" : "neutral"}">${esc(s.status.toUpperCase())}</span></td>
                                                 <td class="fl-mono fl-xs">${esc(fmtTime(s.started_at))}</td>
                                                 <td class="fl-mono fl-xs">${esc(s.source_mode)}</td>
-                                                <td class="fl-mono">${s.total_events} (${s.app_events} / ${s.npa_events})</td>
+                                                <td class="fl-mono">${s.total_events} (${s.app_events} / ${s.npa_events} / ${s.mule_events ?? 0})</td>
                                                 <td class="fl-mono fl-amber">${s.flagged_alerts}</td>
                                                 <td class="fl-mono fl-red">${s.high_critical_alerts}</td>
                                                 <td class="fl-mono">${s.avg_risk_score.toFixed(1)}%</td>
                                                 <td class="fl-mono">${s.avg_latency_ms.toFixed(1)} ms</td>
-                                                <td class="fl-mono fl-xs">${esc(s.app_model_version)} · ${esc(s.npa_model_version)}</td>
+                                                <td class="fl-mono fl-xs">${esc(s.app_model_version)} · ${esc(s.npa_model_version)} · ${esc(s.mule_model_version || "SAFARI_MULE_RF_v1")}</td>
                                             </tr>
                                         `
                                               )
@@ -458,7 +459,7 @@
                     </div>
                     <div class="table-container fl-table-scroll">
                         <table>
-                            <thead><tr><th>Event ID</th><th>Time</th><th>Type</th><th>Entity</th><th>FL Model</th><th>Probability</th><th>Risk</th><th>Latency</th></tr></thead>
+                            <thead><tr><th>Event ID</th><th>Time</th><th>Type</th><th>Entity</th><th>Routed Model</th><th>Probability</th><th>Risk</th><th>Latency</th></tr></thead>
                             <tbody>
                                 ${
                                     recentEvents.length
