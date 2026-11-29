@@ -228,7 +228,6 @@
                             </div>
                             ${sparkEvents}
                         </div>
-                        <span class="fl-kpi-sub">Unified APP (39f) + NPA (35f) + MULE (29f) stream</span>
                     </div>
 
                     <div class="ov-kpi-card">
@@ -239,7 +238,6 @@
                             </div>
                             ${sparkAlerts}
                         </div>
-                        <span class="fl-kpi-sub">${Number(kpis.flag_rate_pct || 0).toFixed(1)}% crossed operating threshold</span>
                     </div>
 
                     <div class="ov-kpi-card">
@@ -250,18 +248,16 @@
                             </div>
                             ${sparkHigh}
                         </div>
-                        <span class="fl-kpi-sub">Priority analyst review queue</span>
                     </div>
 
                     <div class="ov-kpi-card">
                         <div class="ov-kpi-top">
                             <div>
-                                <span class="fl-kpi-label">Avg Risk Score</span>
-                                <strong class="ov-kpi-num fl-mono">${Number(kpis.avg_risk_score || 0).toFixed(1)}%</strong>
+                                <span class="fl-kpi-label">Avg Risk<br>Score</span>
+                                <strong class="ov-kpi-num fl-mono fl-purple">${Number(kpis.avg_risk_score || 0).toFixed(1)}%</strong>
                             </div>
                             ${sparkRisk}
                         </div>
-                        <span class="fl-kpi-sub">Mean predicted probability in session</span>
                     </div>
 
                     <div class="ov-kpi-card">
@@ -272,7 +268,6 @@
                             </div>
                             ${sparkLat}
                         </div>
-                        <span class="fl-kpi-sub">FL LightGBM + Mule RF + SHAP</span>
                     </div>
                 </div>
 
@@ -282,7 +277,7 @@
                         <div class="fl-panel-head">
                             <div>
                                 <h3>Alerts by Risk Level</h3>
-                                <p class="fl-sub">Risk tier distribution for selected session</p>
+
                             </div>
                         </div>
                         ${donutSvg}
@@ -292,9 +287,9 @@
                         <div class="fl-panel-head">
                             <div>
                                 <h3>Events &amp; Alerts Over Time</h3>
-                                <p class="fl-sub">Chronological FL detections across session buckets</p>
+                             
                             </div>
-                            <span class="fl-pill fl-pill-green">FEATURE-MATCHED FL</span>
+                        
                         </div>
                         ${volumeAreaSvg}
                     </section>
@@ -303,7 +298,6 @@
                         <div class="fl-panel-head">
                             <div>
                                 <h3>Model &amp; Bank Breakdown</h3>
-                                <p class="fl-sub">Exact feature-matched routing across APP, NPA &amp; MULE</p>
                             </div>
                         </div>
                         <div class="ov-bars-list">
@@ -345,7 +339,6 @@
                         <div class="fl-panel-head">
                             <div>
                                 <h3>Recent Flagged Alerts</h3>
-                                <p class="fl-sub">Events exceeding calibrated APP / NPA / MULE thresholds</p>
                             </div>
                             <span class="fl-pill fl-pill-red">${recentAlerts.length} SHOWN</span>
                         </div>
@@ -379,7 +372,7 @@
                         <div class="fl-panel-head">
                             <div>
                                 <h3>Risk Score Trend</h3>
-                                <p class="fl-sub">Mean FL risk probability (%) over selected session</p>
+                              
                             </div>
                         </div>
                         ${riskTrendSvg}
@@ -389,7 +382,7 @@
                         <div class="fl-panel-head">
                             <div>
                                 <h3>Flagged Alerts per Stream Session</h3>
-                                <p class="fl-sub">Comparison across previous sessions (green = selected)</p>
+                            
                             </div>
                         </div>
                         ${sessionCompareBars}

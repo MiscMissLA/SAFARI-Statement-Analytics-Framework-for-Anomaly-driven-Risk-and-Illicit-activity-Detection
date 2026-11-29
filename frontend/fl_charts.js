@@ -83,9 +83,9 @@
                 const tooltip = `${row[cfg.xKey]} · ${s.name}: ${labelTxt}`;
 
                 barsParts.push(
-                    `<g>`,
+                    `<g class="fl-chart-bar-group" data-series="${esc(s.name)}" data-x="${esc(row[cfg.xKey])}" data-val="${esc(labelTxt)}" data-color="${esc(s.color)}" data-tip="${esc(tooltip)}">`,
                     `<title>${esc(tooltip)}</title>`,
-                    `<rect x="${x.toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="${s.color}" />`,
+                    `<rect class="fl-chart-mark" x="${x.toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="${s.color}" />`,
                     `<text x="${(x + barW / 2).toFixed(1)}" y="${(barY - 5).toFixed(1)}" text-anchor="middle" fill="${s.labelColor || s.color}" font-size="9.5" font-weight="600" font-family="ui-monospace, Consolas, monospace">${esc(labelTxt)}</text>`,
                     `</g>`
                 );
@@ -95,12 +95,12 @@
         const legendItems = series
             .map(
                 (s) =>
-                    `<span class="fl-legend-item"><span class="fl-legend-swatch" style="background:${s.color}"></span>${esc(s.name)}</span>`
+                    `<span class="fl-legend-item" data-series="${esc(s.name)}" role="button" tabindex="0"><span class="fl-legend-swatch" style="background:${s.color}"></span>${esc(s.name)}</span>`
             )
             .join("");
 
         return `
-            <div class="fl-chart-wrap">
+            <div class="fl-chart-wrap" data-chart-title="${esc(cfg.ariaLabel || "Bar chart")}">
                 <svg viewBox="0 0 ${W} ${H}" class="fl-svg-chart" role="img" aria-label="${esc(cfg.ariaLabel || "Bar chart")}">
                     ${gridParts.join("")}
                     <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#333c4a" />
@@ -208,27 +208,28 @@
                 const fmtVal = s.format ? s.format(v) : v.toFixed(6);
                 const xTxt = cfg.xTickFormatter ? cfg.xTickFormatter(row[cfg.xKey]) : String(row[cfg.xKey]);
                 dots.push(
-                    `<g><title>${esc(`${xTxt} · ${s.name}: ${fmtVal}`)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${s.color}" stroke="#0b0e12" stroke-width="1.2" /></g>`
+                    `<g class="fl-chart-pt" data-series="${esc(s.name)}" data-x="${esc(xTxt)}" data-x-px="${x.toFixed(1)}" data-y-px="${y.toFixed(1)}" data-val="${esc(fmtVal)}" data-color="${esc(s.color)}" data-tip="${esc(`${xTxt} · ${s.name}: ${fmtVal}`)}"><title>${esc(`${xTxt} · ${s.name}: ${fmtVal}`)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${s.color}" stroke="#0b0e12" stroke-width="1.2" /></g>`
                 );
             });
+            lineParts.push(`<g class="fl-chart-series" data-series="${esc(s.name)}">`);
             if (pts.length > 1) {
                 lineParts.push(
                     `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(" ")}" />`
                 );
             }
-            lineParts.push(dots.join(""));
+            lineParts.push(dots.join(""), `</g>`);
         });
 
         const legendItems = series
             .map(
                 (s) =>
-                    `<span class="fl-legend-item"><span class="fl-legend-swatch" style="background:${s.color}"></span>${esc(s.name)}</span>`
+                    `<span class="fl-legend-item" data-series="${esc(s.name)}" role="button" tabindex="0"><span class="fl-legend-swatch" style="background:${s.color}"></span>${esc(s.name)}</span>`
             )
             .join("");
 
         return `
-            <div class="fl-chart-wrap">
-                <svg viewBox="0 0 ${W} ${H}" class="fl-svg-chart" role="img" aria-label="${esc(cfg.ariaLabel || "Line chart")}">
+            <div class="fl-chart-wrap" data-chart-title="${esc(cfg.ariaLabel || "Line chart")}">
+                <svg viewBox="0 0 ${W} ${H}" class="fl-svg-chart" data-chart-type="line" data-pad-top="${pad.top}" data-plot-h="${plotH}" role="img" aria-label="${esc(cfg.ariaLabel || "Line chart")}">
                     ${gridParts.join("")}
                     <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#333c4a" />
                     <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#333c4a" />
@@ -281,14 +282,23 @@
         const total = (segments || []).reduce((acc, s) => acc + (Number(s.count) || 0), 0);
         let offset = 0;
         const arcs = [];
+        function escAttr(str) {
+            return String(str ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
         if (total > 0) {
             segments.forEach((s) => {
                 const count = Number(s.count) || 0;
                 if (count <= 0) return;
                 const frac = count / total;
                 const len = frac * C;
+                const tip = `${s.label}: ${count} (${(frac * 100).toFixed(1)}%)`;
                 arcs.push(
-                    `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${s.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"><title>${s.label}: ${count} (${(frac * 100).toFixed(1)}%)</title></circle>`
+                    `<circle class="fl-donut-arc" data-series="${escAttr(s.label)}" data-x="${escAttr(s.label)}" data-val="${escAttr(`${count} (${(frac * 100).toFixed(1)}%)`)}" data-color="${escAttr(s.color)}" data-tip="${escAttr(tip)}" cx="70" cy="70" r="${R}" fill="none" stroke="${s.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"><title>${escAttr(tip)}</title></circle>`
                 );
                 offset += len;
             });
@@ -299,9 +309,9 @@
         const legendHtml = (segments || [])
             .map(
                 (s) => `
-                <div class="ov-donut-row">
+                <div class="ov-donut-row" data-series="${escAttr(s.label)}" role="button" tabindex="0">
                     <span class="ov-donut-dot" style="background:${s.color}"></span>
-                    <span class="ov-donut-name">${s.label}</span>
+                    <span class="ov-donut-name">${escAttr(s.label)}</span>
                     <strong class="ov-donut-val fl-mono">${s.count}</strong>
                     <span class="ov-donut-pct fl-mono">(${Number(s.share_pct || 0).toFixed(1)}%)</span>
                 </div>
@@ -310,7 +320,7 @@
             .join("");
 
         return `
-            <div class="ov-donut-layout">
+            <div class="ov-donut-layout" data-chart-title="Alerts by Risk Level">
                 <svg viewBox="0 0 140 140" class="ov-donut-svg" role="img" aria-label="Risk distribution donut chart">
                     <circle cx="70" cy="70" r="${R}" fill="none" stroke="#1c232d" stroke-width="16" />
                     ${arcs.join("")}
@@ -365,12 +375,21 @@
             )
             .join("");
 
+        function escAttr(str) {
+            return String(str ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
         const layers = [];
         series.forEach((s) => {
             const pts = data.map((d, i) => [xAt(i), yAt(d[s.key])]);
             const linePts = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
             const baseY = (pad.top + plotH).toFixed(1);
             const areaPts = `${pts[0][0].toFixed(1)},${baseY} ${linePts} ${pts[pts.length - 1][0].toFixed(1)},${baseY}`;
+            layers.push(`<g class="fl-chart-series" data-series="${escAttr(s.name)}">`);
             layers.push(`<polygon points="${areaPts}" fill="${s.color}" fill-opacity="0.14" />`);
             if (pts.length > 1) {
                 layers.push(`<polyline fill="none" stroke="${s.color}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" points="${linePts}" />`);
@@ -378,17 +397,20 @@
             pts.forEach(([x, y], idx) => {
                 const rawVal = Number(data[idx][s.key] || 0);
                 const fmt = s.format ? s.format(rawVal) : String(rawVal);
-                layers.push(`<g><title>${data[idx][cfg.xKey]} · ${s.name}: ${fmt}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${s.color}" stroke="#0b0e12" stroke-width="1" /></g>`);
+                const xVal = data[idx][cfg.xKey];
+                const tip = `${xVal} · ${s.name}: ${fmt}`;
+                layers.push(`<g class="fl-chart-pt" data-series="${escAttr(s.name)}" data-x="${escAttr(xVal)}" data-x-px="${x.toFixed(1)}" data-y-px="${y.toFixed(1)}" data-val="${escAttr(fmt)}" data-color="${escAttr(s.color)}" data-tip="${escAttr(tip)}"><title>${escAttr(tip)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${s.color}" stroke="#0b0e12" stroke-width="1" /></g>`);
             });
+            layers.push(`</g>`);
         });
 
         const legend = series
-            .map((s) => `<span class="fl-legend-item"><span class="fl-legend-swatch" style="background:${s.color}"></span>${s.name}</span>`)
+            .map((s) => `<span class="fl-legend-item" data-series="${escAttr(s.name)}" role="button" tabindex="0"><span class="fl-legend-swatch" style="background:${s.color}"></span>${escAttr(s.name)}</span>`)
             .join("");
 
         return `
-            <div class="fl-chart-wrap">
-                <svg viewBox="0 0 ${W} ${H}" class="fl-svg-chart" role="img" aria-label="${cfg.ariaLabel || "Trend chart"}">
+            <div class="fl-chart-wrap" data-chart-title="${escAttr(cfg.ariaLabel || "Trend chart")}">
+                <svg viewBox="0 0 ${W} ${H}" class="fl-svg-chart" data-chart-type="line" data-pad-top="${pad.top}" data-plot-h="${plotH}" role="img" aria-label="${escAttr(cfg.ariaLabel || "Trend chart")}">
                     ${grids.join("")}
                     <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#2f3947" />
                     ${xTicks}
@@ -400,6 +422,14 @@
     }
 
     function buildSimpleBarChartSvg(cfg) {
+        function escAttr(str) {
+            return String(str ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
         const W = 520;
         const H = cfg.height || 195;
         const pad = { top: 22, right: 14, bottom: 38, left: 38 };
@@ -424,26 +454,28 @@
         }
 
         const bars = data
-            .map((d, idx) => {
+            .map((d) => {
                 const v = Number(d[cfg.yKey] || 0);
                 const h = Math.max(4, (v / yMax) * plotH);
-                const x = pad.left + idx * barSlot + (barSlot - barW) / 2;
+                const x = pad.left + data.indexOf(d) * barSlot + (barSlot - barW) / 2;
                 const y = baseY - h;
                 const fill = d.active ? "#42d392" : cfg.color || "#38bdf8";
+                const valTxt = `${v}${cfg.unit ? " " + cfg.unit : ""}`;
+                const tip = `${d[cfg.xKey]}: ${valTxt}`;
                 return `
-                    <g>
-                        <title>${d[cfg.xKey]}: ${v} ${cfg.unit || ""}</title>
-                        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}" fill-opacity="${d.active ? "1" : "0.78"}" />
+                    <g class="fl-chart-bar-group" data-series="${escAttr(cfg.unit || "Sessions")}" data-x="${escAttr(d[cfg.xKey])}" data-val="${escAttr(valTxt)}" data-color="${escAttr(fill)}" data-tip="${escAttr(tip)}">
+                        <title>${escAttr(tip)}</title>
+                        <rect class="fl-chart-mark" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}" fill-opacity="${d.active ? "1" : "0.78"}" />
                         <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" fill="#cfd8e3" font-size="10" font-weight="700" font-family="ui-monospace, Consolas, monospace">${v}</text>
-                        <text x="${(x + barW / 2).toFixed(1)}" y="${baseY + 15}" text-anchor="middle" fill="#8c96a3" font-size="9.5" font-family="ui-monospace, Consolas, monospace">${d[cfg.xKey]}</text>
+                        <text x="${(x + barW / 2).toFixed(1)}" y="${baseY + 15}" text-anchor="middle" fill="#8c96a3" font-size="9.5" font-family="ui-monospace, Consolas, monospace">${escAttr(d[cfg.xKey])}</text>
                     </g>
                 `;
             })
             .join("");
 
         return `
-            <div class="fl-chart-wrap">
-                <svg viewBox="0 0 ${W} ${H}" class="fl-svg-chart" role="img" aria-label="${cfg.ariaLabel || "Bar chart"}">
+            <div class="fl-chart-wrap" data-chart-title="${escAttr(cfg.ariaLabel || "Bar chart")}">
+                <svg viewBox="0 0 ${W} ${H}" class="fl-svg-chart" role="img" aria-label="${escAttr(cfg.ariaLabel || "Bar chart")}">
                     ${grids.join("")}
                     <line x1="${pad.left}" y1="${baseY}" x2="${W - pad.right}" y2="${baseY}" stroke="#2f3947" />
                     ${bars}
@@ -458,3 +490,345 @@
         window.SafariCharts.buildAreaTrendSvg = buildAreaTrendSvg;
         window.SafariCharts.buildSimpleBarChartSvg = buildSimpleBarChartSvg;
     }
+
+    /* ======================================================================
+       INTERACTIVE CHART EXPAND MODAL (CROSSHAIR, TOOLTIPS, LEGEND TOGGLE, ZOOM)
+       ====================================================================== */
+    (function initInteractiveCharts() {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        let modalEl = null;
+        let tooltipEl = null;
+        let currentZoom = 1;
+        let hiddenSeries = new Set();
+
+        function escHtml(str) {
+            return String(str ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
+        function ensureOverlayElements() {
+            if (!tooltipEl) {
+                tooltipEl = document.createElement("div");
+                tooltipEl.className = "chart-tooltip hidden";
+                tooltipEl.setAttribute("role", "status");
+                document.body.appendChild(tooltipEl);
+            }
+            if (!modalEl) {
+                modalEl = document.createElement("div");
+                modalEl.id = "chartExpandModal";
+                modalEl.className = "chart-modal-backdrop hidden";
+                modalEl.setAttribute("role", "dialog");
+                modalEl.setAttribute("aria-modal", "true");
+                modalEl.innerHTML = `
+                    <div class="chart-modal-dialog">
+                        <div class="chart-modal-header">
+                            <div>
+                                <div class="chart-modal-eyebrow">INTERACTIVE CHART INSPECTOR</div>
+                                <h3 class="chart-modal-title"></h3>
+                            </div>
+                            <div class="chart-modal-controls">
+                                <button type="button" class="chart-ctrl-btn" data-zoom="out" title="Zoom out">−</button>
+                                <span class="chart-zoom-label fl-mono">100%</span>
+                                <button type="button" class="chart-ctrl-btn" data-zoom="in" title="Zoom in">+</button>
+                                <button type="button" class="chart-ctrl-btn" data-zoom="reset" title="Reset view">Reset</button>
+                                <button type="button" class="chart-ctrl-btn chart-close-btn" data-close="true" aria-label="Close expanded chart">✕</button>
+                            </div>
+                        </div>
+                        <div class="chart-modal-hint">Hover data points for exact values · Click legend items to toggle series · Scroll or use +/− to zoom</div>
+                        <div class="chart-modal-stage">
+                            <div class="chart-modal-body"></div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modalEl);
+
+                modalEl.addEventListener("click", (ev) => {
+                    if (ev.target === modalEl || ev.target.closest("[data-close='true']")) {
+                        closeModal();
+                        return;
+                    }
+                    const zoomBtn = ev.target.closest("[data-zoom]");
+                    if (zoomBtn) {
+                        const action = zoomBtn.getAttribute("data-zoom");
+                        if (action === "in") setZoom(currentZoom + 0.25);
+                        else if (action === "out") setZoom(currentZoom - 0.25);
+                        else if (action === "reset") {
+                            setZoom(1);
+                            hiddenSeries.clear();
+                            syncSeriesVisibility();
+                        }
+                        return;
+                    }
+                    const legendBtn = ev.target.closest(".fl-legend-item[data-series], .ov-donut-row[data-series]");
+                    if (legendBtn) {
+                        const name = legendBtn.getAttribute("data-series");
+                        if (!name) return;
+                        if (hiddenSeries.has(name)) hiddenSeries.delete(name);
+                        else hiddenSeries.add(name);
+                        syncSeriesVisibility();
+                    }
+                });
+
+                modalEl.addEventListener("keydown", (ev) => {
+                    if (ev.key === "Enter" || ev.key === " ") {
+                        const legendBtn = ev.target.closest(".fl-legend-item[data-series], .ov-donut-row[data-series]");
+                        if (legendBtn) {
+                            ev.preventDefault();
+                            legendBtn.click();
+                        }
+                    }
+                });
+
+                const stage = modalEl.querySelector(".chart-modal-stage");
+                stage.addEventListener(
+                    "wheel",
+                    (ev) => {
+                        if (modalEl.classList.contains("hidden")) return;
+                        ev.preventDefault();
+                        const delta = ev.deltaY < 0 ? 0.15 : -0.15;
+                        setZoom(currentZoom + delta);
+                    },
+                    { passive: false }
+                );
+
+                stage.addEventListener("mouseleave", () => {
+                    clearSvgHighlights(stage);
+                    hideTooltip();
+                });
+
+                // Drag-to-pan when zoomed in
+                let isPanning = false;
+                let panStartX = 0;
+                let panStartY = 0;
+                let scrollStartX = 0;
+                let scrollStartY = 0;
+                stage.addEventListener("mousedown", (ev) => {
+                    if (currentZoom <= 1.01) return;
+                    isPanning = true;
+                    panStartX = ev.clientX;
+                    panStartY = ev.clientY;
+                    scrollStartX = stage.scrollLeft;
+                    scrollStartY = stage.scrollTop;
+                    stage.classList.add("is-panning");
+                });
+                window.addEventListener("mousemove", (ev) => {
+                    if (!isPanning) return;
+                    stage.scrollLeft = scrollStartX - (ev.clientX - panStartX);
+                    stage.scrollTop = scrollStartY - (ev.clientY - panStartY);
+                });
+                window.addEventListener("mouseup", () => {
+                    if (!isPanning) return;
+                    isPanning = false;
+                    stage.classList.remove("is-panning");
+                });
+            }
+        }
+
+        function setZoom(nextZoom) {
+            currentZoom = Math.max(1, Math.min(2.5, Math.round(nextZoom * 100) / 100));
+            const body = modalEl?.querySelector(".chart-modal-body");
+            const label = modalEl?.querySelector(".chart-zoom-label");
+            const stage = modalEl?.querySelector(".chart-modal-stage");
+            if (body) {
+                body.style.width = `${Math.round(currentZoom * 100)}%`;
+            }
+            if (label) {
+                label.textContent = `${Math.round(currentZoom * 100)}%`;
+            }
+            if (stage) {
+                stage.classList.toggle("is-zoomed", currentZoom > 1.01);
+            }
+        }
+
+        function syncSeriesVisibility() {
+            if (!modalEl) return;
+            modalEl.querySelectorAll(".fl-legend-item[data-series], .ov-donut-row[data-series]").forEach((el) => {
+                const name = el.getAttribute("data-series");
+                el.classList.toggle("is-hidden", hiddenSeries.has(name));
+            });
+            modalEl.querySelectorAll(".chart-modal-body svg [data-series]").forEach((el) => {
+                const name = el.getAttribute("data-series");
+                el.classList.toggle("is-series-hidden", hiddenSeries.has(name));
+            });
+        }
+
+        function showTooltip(clientX, clientY, html) {
+            ensureOverlayElements();
+            tooltipEl.innerHTML = html;
+            tooltipEl.classList.remove("hidden");
+            const pad = 14;
+            const rect = tooltipEl.getBoundingClientRect();
+            let left = clientX + pad;
+            let top = clientY - rect.height - 10;
+            if (left + rect.width > window.innerWidth - 10) {
+                left = clientX - rect.width - pad;
+            }
+            if (top < 10) {
+                top = clientY + 18;
+            }
+            tooltipEl.style.left = `${Math.max(8, left)}px`;
+            tooltipEl.style.top = `${Math.max(8, top)}px`;
+        }
+
+        function hideTooltip() {
+            if (tooltipEl) tooltipEl.classList.add("hidden");
+        }
+
+        function clearSvgHighlights(rootEl) {
+            if (!rootEl) return;
+            rootEl.querySelectorAll(".is-active").forEach((el) => el.classList.remove("is-active"));
+            rootEl.querySelectorAll(".chart-crosshair").forEach((el) => el.remove());
+        }
+
+        function attachInteractiveEvents(container) {
+            container.addEventListener("mousemove", (ev) => {
+                const svg = ev.target.closest("svg.fl-svg-chart, svg.ov-donut-svg");
+                if (!svg || !container.contains(svg)) {
+                    clearSvgHighlights(container);
+                    hideTooltip();
+                    return;
+                }
+
+                // 1) Multi-series line/area chart: snap vertical crosshair to nearest X
+                if (svg.getAttribute("data-chart-type") === "line") {
+                    const pts = Array.from(svg.querySelectorAll(".fl-chart-pt:not(.is-series-hidden)"));
+                    if (!pts.length) {
+                        clearSvgHighlights(svg);
+                        hideTooltip();
+                        return;
+                    }
+                    const ctm = svg.getScreenCTM();
+                    if (!ctm) return;
+                    const svgPt = svg.createSVGPoint();
+                    svgPt.x = ev.clientX;
+                    svgPt.y = ev.clientY;
+                    const localPt = svgPt.matrixTransform(ctm.inverse());
+
+                    let bestDist = Infinity;
+                    let bestX = null;
+                    pts.forEach((pt) => {
+                        const xPx = Number(pt.getAttribute("data-x-px"));
+                        const d = Math.abs(xPx - localPt.x);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            bestX = xPx;
+                        }
+                    });
+
+                    clearSvgHighlights(svg);
+                    if (bestX === null || bestDist > 42) {
+                        hideTooltip();
+                        return;
+                    }
+
+                    const padTop = Number(svg.getAttribute("data-pad-top") || 18);
+                    const plotH = Number(svg.getAttribute("data-plot-h") || 150);
+                    const cross = document.createElementNS(SVG_NS, "line");
+                    cross.setAttribute("class", "chart-crosshair");
+                    cross.setAttribute("x1", bestX.toFixed(1));
+                    cross.setAttribute("x2", bestX.toFixed(1));
+                    cross.setAttribute("y1", String(padTop));
+                    cross.setAttribute("y2", String(padTop + plotH));
+                    svg.appendChild(cross);
+
+                    const matched = pts.filter((pt) => Math.abs(Number(pt.getAttribute("data-x-px")) - bestX) < 0.25);
+                    matched.forEach((pt) => pt.classList.add("is-active"));
+
+                    const xLabel = matched[0]?.getAttribute("data-x") || "";
+                    const rowsHtml = matched
+                        .map((pt) => {
+                            const sName = pt.getAttribute("data-series") || "";
+                            const val = pt.getAttribute("data-val") || "";
+                            const color = pt.getAttribute("data-color") || "#38bdf8";
+                            return `<div class="chart-tip-row"><span class="chart-tip-dot" style="background:${escHtml(color)}"></span><span class="chart-tip-name">${escHtml(sName)}</span><strong class="chart-tip-val fl-mono">${escHtml(val)}</strong></div>`;
+                        })
+                        .join("");
+
+                    showTooltip(
+                        ev.clientX,
+                        ev.clientY,
+                        `<div class="chart-tip-head fl-mono">${escHtml(xLabel)}</div>${rowsHtml}`
+                    );
+                    return;
+                }
+
+                // 2) Bar chart or Donut chart hover
+                const mark = ev.target.closest(".fl-chart-bar-group:not(.is-series-hidden), .fl-donut-arc:not(.is-series-hidden)");
+                clearSvgHighlights(svg);
+                if (!mark) {
+                    hideTooltip();
+                    return;
+                }
+                mark.classList.add("is-active");
+                const xLabel = mark.getAttribute("data-x") || "";
+                const sName = mark.getAttribute("data-series") || "";
+                const val = mark.getAttribute("data-val") || "";
+                const color = mark.getAttribute("data-color") || "#38bdf8";
+                const subLabel = sName && sName !== xLabel ? `<span class="chart-tip-name">${escHtml(sName)}</span>` : "";
+
+                showTooltip(
+                    ev.clientX,
+                    ev.clientY,
+                    `<div class="chart-tip-head fl-mono">${escHtml(xLabel)}</div><div class="chart-tip-row"><span class="chart-tip-dot" style="background:${escHtml(color)}"></span>${subLabel}<strong class="chart-tip-val fl-mono">${escHtml(val)}</strong></div>`
+                );
+            });
+
+            container.addEventListener("mouseleave", () => {
+                clearSvgHighlights(container);
+                hideTooltip();
+            });
+        }
+
+        function openModalForChart(chartWrap) {
+            ensureOverlayElements();
+            const panel = chartWrap.closest(".fl-panel");
+            const panelHeading = panel?.querySelector("h3, h4")?.textContent?.trim();
+            const title = panelHeading || chartWrap.getAttribute("data-chart-title") || "Chart View";
+
+            const body = modalEl.querySelector(".chart-modal-body");
+            const titleEl = modalEl.querySelector(".chart-modal-title");
+            titleEl.textContent = title;
+
+            body.innerHTML = "";
+            const clone = chartWrap.cloneNode(true);
+            clone.classList.add("is-in-modal");
+            // Remove native <title> inside the modal so it doesn't overlap our instant tooltip
+            clone.querySelectorAll("svg title").forEach((t) => t.remove());
+            body.appendChild(clone);
+
+            hiddenSeries.clear();
+            setZoom(1);
+            syncSeriesVisibility();
+            modalEl.classList.remove("hidden");
+            document.body.classList.add("chart-modal-open");
+        }
+
+        function closeModal() {
+            if (!modalEl || modalEl.classList.contains("hidden")) return;
+            modalEl.classList.add("hidden");
+            document.body.classList.remove("chart-modal-open");
+            clearSvgHighlights(modalEl);
+            hideTooltip();
+        }
+
+        // Open expanded interactive view on any dashboard chart click
+        document.addEventListener("click", (ev) => {
+            if (ev.target.closest("#chartExpandModal")) return;
+            const chartWrap = ev.target.closest(".fl-chart-wrap, .ov-donut-layout");
+            if (!chartWrap) return;
+            openModalForChart(chartWrap);
+        });
+
+        // Also enable crisp floating tooltips directly on inline dashboard charts
+        document.addEventListener("DOMContentLoaded", () => {
+            ensureOverlayElements();
+            attachInteractiveEvents(document.body);
+        });
+
+        document.addEventListener("keydown", (ev) => {
+            if (ev.key === "Escape") closeModal();
+        });
+    })();
