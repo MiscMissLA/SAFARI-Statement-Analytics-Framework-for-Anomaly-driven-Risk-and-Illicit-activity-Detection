@@ -7,7 +7,7 @@
 
     <title>SAFARI | Fraud Risk Monitoring</title>
 
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=12">
 </head>
 
 <body>
@@ -50,6 +50,15 @@
 
                 <a href="#governance" data-view="governance">
                     <span>Evaluation &amp; Governance</span>
+                </a>
+
+                <div class="nav-group-label">GRAPH &amp; MULE EXPLORER</div>
+                <a href="#transaction-graph" data-view="transactions">
+                    <span>Transaction Graph</span>
+                </a>
+
+                <a href="#mule-chains" data-view="mule-chains">
+                    <span>Mule Chains</span>
                 </a>
             </nav>
 
@@ -453,15 +462,27 @@
                 <div id="governanceRoot"></div>
             </div>
 
+            <!-- TRANSACTION GRAPH VIEW (AMLSim) -->
+            <div id="view-transactions" class="view-panel hidden">
+                <div id="transactionsRoot"></div>
+            </div>
+
+            <!-- MULE CHAINS VIEW (AMLSim) -->
+            <div id="view-mule-chains" class="view-panel hidden">
+                <div id="muleChainsRoot"></div>
+            </div>
+
         </main>
 
     </div>
 
 
+    <script src="vendor/cytoscape.min.js"></script>
     <script src="script.js?v=10"></script>
     <script src="fl_charts.js?v=3"></script>
     <script src="overview_analytics.js?v=4"></script>
-    <script src="fl_pages.js?v=5"></script>
+    <script src="mule_explorer.js?v=1"></script>
+    <script src="fl_pages.js?v=6"></script>
 
 </body>
 

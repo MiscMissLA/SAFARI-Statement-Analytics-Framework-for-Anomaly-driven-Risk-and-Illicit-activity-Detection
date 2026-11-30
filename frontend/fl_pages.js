@@ -1777,6 +1777,16 @@
             title: "Evaluation & Governance",
             subtitle: "Four-stage governance separation for APP & NPA FL, plus Mule RF & ATO XGBoost holdout provenance.",
         },
+        transactions: {
+            eyebrow: "AMLSIM TRANSACTION NETWORK · CYTOSCAPE",
+            title: "Transaction Graph",
+            subtitle: "Directed transfers from origin accounts to beneficiary accounts with SAR indicator inspection.",
+        },
+        "mule-chains": {
+            eyebrow: "AMLSIM MULE-CHAIN CATALOGUE",
+            title: "Mule Chains",
+            subtitle: "Explore alert-associated transfer topologies (Cycle, Gather → Scatter, Scatter → Gather) and account roles.",
+        },
     };
 
     function switchView(viewKey, scrollTargetId) {
@@ -1809,6 +1819,10 @@
             void loadFLShowcase();
         } else if (normalized === "governance" && !state.govData && !state.govLoading) {
             void loadGovernance();
+        } else if (normalized === "transactions") {
+            void window.SafariMuleExplorer?.initTransactionsView();
+        } else if (normalized === "mule-chains") {
+            void window.SafariMuleExplorer?.initMuleChainsView();
         }
 
         if (scrollTargetId) {
@@ -1824,6 +1838,8 @@
         if (h === "verification" || h === "three-bank-verification") return "verification";
         if (h === "fl" || h === "federated-learning") return "fl";
         if (h === "governance" || h === "evaluation-governance") return "governance";
+        if (h === "transactions" || h === "transaction-graph") return "transactions";
+        if (h === "mule-chains" || h === "mule_chains") return "mule-chains";
         return "overview";
     }
 
@@ -1839,6 +1855,8 @@
                     verification: "#verification",
                     fl: "#federated-learning",
                     governance: "#governance",
+                    transactions: "#transaction-graph",
+                    "mule-chains": "#mule-chains",
                 };
                 if (hashMap[view] && window.location.hash !== hashMap[view]) {
                     history.replaceState(null, "", hashMap[view]);
